@@ -19,7 +19,7 @@ const st = document.createElement('style'); st.id = 'hudfit'; st.textContent = `
 #app #menu #bMenu#bMenu,#app #cot#cot,#app #bFs#bFs{box-sizing:border-box;width:44px;min-width:44px;height:44px;min-height:44px;padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:0;font:700 10px/1 "IBM Plex Sans KR",sans-serif;color:#f0e6d2;border:1px solid #7a6a58;border-radius:10px;background:#1a1714c9;box-shadow:none;letter-spacing:0}
 #app #menu #bMenu#bMenu svg{width:20px;height:20px}#app #menu #bMenu#bMenu.mdot::after{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border:1.5px solid #1a1714}
 #app #cot#cot,#app #bFs#bFs{position:absolute;left:auto;bottom:auto;top:var(--hm,128px);z-index:5}#app #cot#cot{right:calc(max(10px,${R}) + 50px)}#app #bFs#bFs{right:calc(max(10px,${R}) + 100px)}
-#app #cot::before,#app #bFs::before{content:"";width:20px;height:20px;background:center/contain no-repeat ${ic('M3 4h14v9H9l-4 3.500V13H3z')}}#app #bFs::before{background-image:${ic('M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4')}}
+#app #cot::before,#app #bFs::before{content:"";width:20px;height:20px;background:center/contain no-repeat ${ic('M3 4h14v9H9l-4 3.500V13H3z')}}#app #bFs::before{background-image:${ic('M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4')}}#app #bFs.on::before{background-image:${ic('M7 3v4H3M17 7h-4V3M13 17v-4h4M3 13h4v4')}}
 #app.bf #bFs#bFs,#app #bFs[hidden]{display:none!important}
 #app #trk#trk#trk{left:max(10px,${L});top:calc(var(--sb,70px) + 6px);max-width:min(calc(100vw - 166px - max(10px,${L})),230px);font-size:11.5px;padding:4px 8px}
 #app #trk#trk#trk.op{max-width:min(calc(100vw - 166px - max(10px,${L})),260px)}
@@ -33,11 +33,11 @@ const st = document.createElement('style'); st.id = 'hudfit'; st.textContent = `
 #app #menu#menu{top:8px;right:calc(max(10px,${R}) + 120px)}#app #cot#cot,#app #bFs#bFs{top:8px}#app #cot#cot{right:calc(max(10px,${R}) + 170px)}#app #bFs#bFs{right:calc(max(10px,${R}) + 220px)}
 #app #menu#menu.op{max-height:calc(100% - 16px)}
 }`; document.head.append(st);
-const app = $('app'), f = () => { if (!mq.matches) return; const r = $('right').getBoundingClientRect(), a = app.getBoundingClientRect(); app.style.setProperty('--hm', Math.round(r.bottom - a.top + 8) + 'px'); };
+const app = $('app'), f = () => { if (!mq.matches || !$('right')) return; const r = $('right').getBoundingClientRect(), a = app.getBoundingClientRect(); app.style.setProperty('--hm', Math.round(r.bottom - a.top + 8) + 'px'); };
 if (window.ResizeObserver) new ResizeObserver(f).observe($('right')); addEventListener('resize', f); f();
 // 「나 혼자」는 적을 까닭이 없다. 친구가 있거나 끊겼을 때만 적는다
 setInterval(() => { const e = $('coc'); if (e) e.classList.toggle('solo', /나 혼자|혼자 하는/.test(e.textContent)); }, 600);
 // 전체 화면: 주소창이 차지하던 높이를 돌려받는다. 되는 기기에서만 보인다(아이폰은 안 됨)
-const d = document, E = d.documentElement, ok = !!(d.fullscreenEnabled && E.requestFullscreen), b = d.createElement('button'); b.id = 'bFs'; b.textContent = '크게'; b.setAttribute('aria-label', '전체 화면으로 크게 보기'); const sh = () => { b.hidden = !ok || !!d.fullscreenElement; }; sh(); d.addEventListener('fullscreenchange', () => { sh(); setTimeout(() => dispatchEvent(new Event('resize')), 120); });
-for (const ev of ['pointerdown', 'mousedown', 'touchstart']) b.addEventListener(ev, e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); E.requestFullscreen({ navigationUI: 'hide' }).catch(() => { b.hidden = true; }); }); app.append(b);
+const d = document, E = d.documentElement, ok = !!(d.fullscreenEnabled && E.requestFullscreen), b = d.createElement('button'); b.id = 'bFs'; b.textContent = '크게'; b.setAttribute('aria-label', '전체 화면으로 크게 보기'); const sh = () => { const on = !!d.fullscreenElement; b.hidden = !ok && !on; b.textContent = on ? '작게' : '크게'; b.classList.toggle('on', on); b.setAttribute('aria-label', on ? '전체 화면에서 나가기' : '전체 화면으로 크게 보기'); }; sh(); d.addEventListener('fullscreenchange', () => { sh(); setTimeout(() => dispatchEvent(new Event('resize')), 120); });
+for (const ev of ['pointerdown', 'mousedown', 'touchstart']) b.addEventListener(ev, e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); b.blur(); if (d.fullscreenElement) { window.__fsBack = 1; setTimeout(() => { window.__fsBack = 0; }, 1500); return void d.exitFullscreen().catch(() => { window.__fsBack = 0; }); } E.requestFullscreen({ navigationUI: 'hide' }).catch(() => { b.hidden = true; }); }); app.append(b);
 })();
