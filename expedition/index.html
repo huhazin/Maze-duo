@@ -5507,6 +5507,8 @@ function auto(z,t){const now=new Map(),S=[],E=[];for(const h of z.haz){if(h.ink&
  if(S.length||E.length||z.f12au){z.f12s=S.length?S:null;z.f12e=E.length?E:null;z.f12au=S.length||E.length?1:0}}
 FXK.soul=FXK.soul||{};FXK.soul.scribe=(L,T)=>{PEN={L,T,t:T0(),z:zone}};FXK.soul.scribeend=L=>{PEN={L,T:1,t:T0(),end:T0(),z:zone};shake=Math.max(shake,.3)};
 {const d0=drawHaz;drawHaz=function(){const z=zone,A=z.haz;if(!zk(z)||!A.some(own))return d0();z.haz=A.filter(h=>!own(h));d0();z.haz=A}}
+// 혼석은 다른 층에서도 쓴다
+{const d1=drawOver;drawOver=function(){d1();const z=zone;if(!zk(z)&&(PEN||z.f12au)){GC=g;auto(z,T0());if(z.f12s)strokes(z)}}}
 // ── 게임에 붙이는 곳 ──
 if(H3.ok&&H3.ground){const g0=H3.ground,s0=H3.scenery;H3.ground=(z,V)=>zk(z)?ground(z):g0(z,V);H3.scenery=(z,v)=>{s0(z,v);if(zk(z)){H3.mood&&H3.mood(0xfff4d8);scenery(z)}};
  const f1=H3.frame;H3.frame=(q,v,k,E)=>{const z=zone;if(v.bare||!zk(z))return f1(q,v,k,E);GC=q;const t=CALM?0:T0();step(z,T0());low(z,t);auto(z,T0());if(z.f12s||z.f12e)strokes(z);if(z.f12d)for(const d of z.f12d){const u=Math.hypot(d.x-pl.x,(d.y-pl.y)*1.2)<170?1:0;d.o+=(u-d.o)*.1;if(Math.abs(u-d.o)<.004)d.o=u;E.push({kind:'f12house'+d.k,x:d.x,y:d.y,s:d.s,lift:d.l,op:d.o,time:t,dir:0,look:''})}f1(q,v,k,E);over(z,t)}}
@@ -6085,9 +6087,20 @@ function senStone(m){const k=m.sen.k,own=stoneOf[m.src];if(own&&STONE[own].trait
 // ── 전설 ── 층마다 하나, 사냥터를 돌아다닌다(legWalk). 잠들어 있다가 먼저 맞아야 깨어난다. 이기면 그 전설만 주는 혼석을 한 번 얻는다(P.leg)
 const LEGM={
  1:{z:4,k:'bear',src:'늙은 곰',n:'숨소리를 듣는 곰',c:'#c8a078',big:1.95,wake:['늙은 곰이 하얀 눈을 뜬다.','나를 보지는 못한다. 내 발소리가 멎기를 기다린다.'],end:['곰이 땅에 귀를 댄다.','이제 둘레가 조용하다.'],when:'still',tr:'ear',say:['소리로 덮친다','가까운 적 셋을 소리로 찾아 차례로 할퀸다']},
- 2:{z:108,k:'echo',src:'메아리 정령',n:'한발 늦은 메아리',c:'#8fe0ff',big:1.9,wake:['내 그림자가 한발 늦게 움직인다.','스킬을 쓴 자리가 아직 울고 있다.'],end:['마지막 메아리가 돌아오지 않는다.','내 그림자가 나와 함께 멈춘다.'],when:'link',tr:'echo3',say:['되울린다','맞은 자리에서 세 번 되울린다']},
- 3:{z:201,k:'mush',src:'버섯 병사',n:'내일도 웃는 버섯 병사',c:'#ff8a78',big:1.9,wake:['버섯 병사가 활짝 웃는다.','둘레의 버섯 셋이 따라 웃는다.'],end:['웃음이 멎는다.','처음으로 편히 잠든 얼굴이다.'],when:'kill',tr:'again',say:['버섯이 일어난다','쓰러진 자리에서 버섯 병사가 일어나 5초 동안 함께 싸운다']}};
-for(const f in LEGM){const L=LEGM[f],id='l:'+L.k;TRAIT[L.tr]=L.say;ESS.push(E(id,L.z,L.src,L.n+'의 '+ESSN,L.c,0,''));STONE[id]={m:L.n,trait:L.tr,nat:STONE[stoneOf[L.src]].nat,how:L.wake.join(' '),when:L.when,leg:1}}
+ 2:{z:108,k:'echo',src:'메아리 정령',n:'한발 늦은 메아리',c:'#8fe0ff',big:1.9,wake:['내 발소리가 한발 늦게 한 번 더 들린다.','스킬을 쓴 자리가 아직 울고 있다.'],end:['마지막 메아리가 돌아오지 않는다.','이제 발소리는 내 것 하나뿐이다.'],when:'link',tr:'echo3',say:['되울린다','맞은 자리에서 세 번 되울린다']},
+ 3:{z:201,k:'mush',src:'버섯 병사',n:'내일도 웃는 버섯 병사',c:'#ff8a78',big:1.9,wake:['버섯 병사가 활짝 웃는다.','둘레의 버섯 셋이 따라 웃는다.'],end:['웃음이 멎는다.','처음으로 편히 잠든 얼굴이다.'],when:'kill',tr:'again',say:['버섯이 일어난다','쓰러진 자리에서 버섯 병사가 일어나 5초 동안 함께 싸운다']},
+ 4:{k:'pearl',src:'물거품 사제',n:'모두의 숨을 맡은 사제',c:'#8ae0f0',big:1.9,wake:['사제가 볼을 크게 부풀린다. 맡아 둔 숨이 너무 많다.','숨방울 셋이 새어 나와 둘레에 뜬다. 거두어 가면 모자랄 텐데.'],end:['맡아 둔 숨이 모두 주인을 찾아간다.','사제가 비로소 제 숨을 쉰다.'],when:'near',tr:'breath4',say:['물방울이 터진다','큰 물방울이 터지고 체력을 조금 되찾는다']},
+ 5:{k:'smelt',src:'쇳물 거인',n:'화를 삼키는 쇳물 거인',c:'#ff8a3a',big:1.75,wake:['거인이 이를 악문다. 이 사이로 쇳물이 샌다.','맞을 때마다 더 붉어진다. 한 번은 크게 터지고 말 얼굴이다.'],end:['거인이 까맣게 식는다.','다 쏟아 내고 나니 얼굴이 순하다.'],when:'low',tr:'heat5',say:['달아오른다','맞은 자리가 달아올랐다가 잠시 뒤 크게 터진다']},
+ 6:{k:'mirage',src:'모래 정령',n:'아무도 못 알아본 신기루',c:'#f0c070',big:1.9,wake:['똑같은 모습 넷이 동시에 고개를 든다.','셋은 땅을 밟지 않는다. 모래가 이는 발밑은 하나뿐이다.'],end:['셋이 먼저 흩어지고, 하나가 남아 나를 본다.','누가 알아봐 준 것이 처음인 얼굴이다.'],when:'any3',tr:'mirage6',say:['헛것을 남긴다','구른 자리에 내 헛것이 남았다가 터진다']},
+ 7:{k:'gale',src:'바람 하피',n:'맞바람만 타는 하피',c:'#b0d8e8',big:1.9,wake:['하피가 깃털 하나를 놓는다. 깃털은 한쪽으로만 날아간다.','바람을 안고 치면 힘이 흩어진다. 바람을 내 등에 두면 다를 것이다.'],end:['바람이 멎고, 하피가 조용히 내려앉는다.','놓아 보낸 깃털이 이제야 돌아온다.'],when:'roll',tr:'gale7',say:['바람을 등진다','구른 뒤 잠깐 더 세고 빨라진다']},
+ 8:{k:'hex',src:'저주술사',n:'이름을 받아 적는 저주술사',c:'#8affb0',big:1.85,wake:['“성함이 어떻게 되시는지요?” 대답도 전에 받아 적는다.','머리 위에 저주가 자란다. 받은 것은 주인에게 돌려주는 것이 예의다.'],end:['“이런, 제 이름을 적었군요.”','저주술사가 제 이름을 한 번 읽어 보고, 반가운 듯 웃는다.'],when:'kill',tr:'hex8',say:['저주가 옮는다','저주가 가까운 적 셋에게 옮아간다']},
+ 9:{k:'gaze',src:'떠도는 눈',n:'깜박이는 법을 잊은 눈',c:'#e070c0',big:1.9,wake:['커다란 눈이 나를 찾는다. 눈시울이 바싹 말랐다.','움직이는 것만 좇는다. 내가 가만히 있으면 먼저 지칠 눈이다.'],end:['눈이 한 번 깜박인다. 그러고는 감긴다.','눈물이 한 방울 떨어진다. 얼마 만의 잠일까.'],when:'still',tr:'gaze9',say:['감지 않는다','멈춰 서서 싸우면 더 세다']},
+ 10:{k:'duel',src:'재앙의 기사',n:'세 번째 칼을 아껴 둔 기사',c:'#c85a70',big:1.8,wake:['기사가 칼을 세워 인사한다. 오래 기다린 사람의 인사다.','두 번은 시험이다. 세 번째 칼은 피하지 말고 넘어 보라는 눈빛이다.'],end:['기사가 무릎을 꿇고 칼끝을 내린다.','“하나, 둘, 셋.” 끝까지 세어 본 것이 처음인 목소리다.'],when:'near',tr:'duel10',say:['마지막 칼','거의 쓰러진 적을 더 크게 벤다']}};
+// 4~10층 전설의 수치. shut 약점이 드러나기 전에 들어가는 피해의 몫, hp 체력의 배수(그 층 수호자의 0.4배에 곱함), atk 공격의 배수, open 약점이 드러나 있는 초
+//   pearl R 줍는 거리, again 다시 떠오르기까지, stay 이만큼 못 거두면 다른 자리에 다시 떠오른다 · smelt need 이만큼(최대 체력의 몫) 때리면 끓는다, self 저절로 오르는 빠르기, boil 터지기까지, R 넓이 · mirage rest 쉬는 초, hold 헛것이 버티는 초, R 벌려 서는 거리
+//   gale push 바람의 세기, turn 바람이 바뀌는 초, dot 등진 것으로 보는 각 · hex every 저주가 걸리는 사이, t 터지기까지, R 넓이 · gaze every 사이, warn 예고, look 보는 초, far 이보다 움직이면 들킨다 · duel every 사이, step 칼 사이, R 마지막 칼의 넓이, ok 구르기를 쳐 주는 틈
+const LGV={shut:.12,pearl:{hp:1,atk:1,open:4.5,R:34,again:2.5,stay:14},smelt:{hp:1.5,atk:1,open:4,need:.07,self:.03,boil:1.35,R:150},mirage:{hp:1.3,atk:1,open:4,rest:3.5,hold:9,R:135},gale:{hp:1.5,atk:1,push:38,turn:6,dot:.8},hex:{hp:0.9,atk:1,open:4.2,every:4,t:4.2,R:92},gaze:{hp:1,atk:1,open:3.8,every:4.5,warn:.9,look:1.5,far:9},duel:{hp:1.5,atk:1,open:4,every:4.5,step:.62,R:125,ok:.16}};
+for(const f in LEGM){const L=LEGM[f],id='l:'+L.k;TRAIT[L.tr]=L.say;ESS.push(E(id,L.z??(f-1)*100+[0,1,2,3,4,5,6,7,8].find(k=>k!==FL[f].start&&k!==FL[f].boss),L.src,L.n+'의 '+ESSN,L.c,0,''));STONE[id]={m:L.n,trait:L.tr,nat:STONE[stoneOf[L.src]].nat,how:L.wake.join(' '),when:L.when,leg:1}}
 Object.assign(SAY,{
  ear:(c,m,A)=>{near(m.x,m.y,230).slice(0,3).forEach((q,k)=>later(.15+k*.14,()=>{if(q.hp<=0)return;stHit([q],A*.55,ST_C.gold);slash(q.x,q.y,Math.random()*6,34,'#ffd8a0',1.6);quake(q.x,q.y,'#c8a078')}))},
  echo3:(c,m,A)=>{const x=m.x,y=m.y;for(let k=1;k<4;k++)later(k*.35,()=>{ring(x,y,72,ST_C.blue,.4,6);stHit(near(x,y,72),A*.3,ST_C.blue)})},
@@ -6108,20 +6121,67 @@ const LEGB={
   if(m.hp<m.maxHp*.5&&every(m,'k2',6,dt)){tell(m,'메아리가 겹친다!','#8fe0ff');for(let k=0;k<3;k++)aft(m,k*.45,()=>rkC(m,pl.x,pl.y,50,.9,.8))}},
  // 둘레의 버섯이 남아 있는 한 다시 일어난다
  mush(m,dt,d){if(m.up1>0){m.up1-=dt;return true}const n=legMush(m).length;m.quick=1.1+.1*(3-n);if(m.st==='chase'&&d<200&&every(m,'k1',5.5,dt)){tell(m,'포자!','#b0d060');for(let k=0;k<3+(3-n);k++){const a=rnd(0,6.283),R=k?rnd(40,90):0;rkP(m,pl.x+Math.cos(a)*R,pl.y+Math.sin(a)*R,38,.9,3,.35,'#b0d060')}}}};
+const lgOpen=(m,t,w)=>{m.opn=t;m.stun=Math.max(m.stun||0,t);tell(m,w,'#ffe08a');ring(m.x,m.y,90,'#fff',.4,7);shake=Math.max(shake,.22)};
+Object.assign(LEGB,{
+ // 둘레에 뜬 숨방울 셋을 모두 주워야 막이 터진다. 사제는 내가 노리는 방울을 노린다
+ pearl(m,dt){const V=LGV.pearl;if(!m.prl){m.pw=(m.pw??.4)-dt;if(m.pw<=0){m.prl=[];m.pt4=V.stay;const o=rnd(0,6.283);for(let k=0;k<3;k++){const a=o+k*2.094,[x,y]=freeAt(Math.max(130,Math.min(GW-130,m.x+Math.cos(a)*165)),Math.max(140,Math.min(GH-140,m.y+Math.sin(a)*135)),0,48);m.prl.push({x,y})}tell(m,'숨을 모은다','#9fe8ff')}return false}
+  if((m.pt4-=dt)<=0){m.prl=null;m.pw=.6;return false}
+  for(const q of m.prl)if(!q.got&&Math.hypot(q.x-pl.x,q.y-pl.y)<V.R){q.got=1;const n=m.prl.filter(q=>!q.got).length;spark(q.x,q.y,'#cff6ff',16,200);ring(q.x,q.y,40,'#9fe8ff',.35,5);SN.p('coin',{gap:.05});ftext(q.x,q.y-24,n?'숨방울 '+n+'개 남음':'숨이 모자라다!','#cff6ff',true);if(!n){m.prl=null;m.pw=V.again+V.open;lgOpen(m,V.open,'막이 터졌다!')}return false}
+  if(m.st==='chase'&&every(m,'lk1',m.hp<m.maxHp*.5?2:2.8,dt)){const q=m.prl.filter(q=>!q.got).sort((a,b)=>Math.hypot(a.x-pl.x,a.y-pl.y)-Math.hypot(b.x-pl.x,b.y-pl.y))[0];if(q){foe=[m.name,'숨을 지키는 물기둥'];rkC(m,q.x,q.y,58,1,1)}}return false},
+ // 때릴수록 달아오르고, 다 달아오르면 크게 터진 뒤 식어서 물러진다
+ smelt(m,dt){const V=LGV.smelt,h=m.h5??m.hp;m.h5=m.hp;if(m.bo>0){m.bo-=dt;if(m.bo<=0){m.ht=0;for(let k=0;k<4;k++){const a=k*1.571+.6;rkP(m,m.x+Math.cos(a)*105,m.y+Math.sin(a)*95,34,.3,3.2,.35,'#ff7a3a')}lgOpen(m,V.open,'식어서 물러졌다!')}return true}
+  if(!(m.opn>0)){m.ht=Math.min(1,(m.ht||0)+Math.max(0,h-m.hp)/m.maxHp/V.need+V.self*dt);if(m.ht>=1){m.bo=V.boil;m.st='chase';m.cd=1;tell(m,'끓어오른다!','#ff7a3a');foe=[m.name,'끓어 넘친 쇳물'];rkC(m,m.x,m.y,V.R,V.boil,1.7,'#ff7a3a');return true}}
+  if(m.hp<m.maxHp*.5&&m.st==='chase'&&every(m,'lk1',4.5,dt)){const a=toPl(m);for(const k of[-.5,0,.5])lane(m,a+k,260,12,.8,.7)}return false},
+ // 넷 가운데 하나만 진짜다. 진짜의 발밑에서만 모래가 인다. 헛것을 치면 그 자리가 터지고, 두 번 틀리면 처음부터 다시 숨는다
+ mirage(m,dt){const V=LGV.mirage;if(!m.mg){m.pw=(m.pw??1)-dt;if(m.pw>0)return false;const o=rnd(0,6.283),S=[0,1,2,3].map(k=>freeAt(...room(pl.x+Math.cos(o+k*1.571)*V.R,pl.y+Math.sin(o+k*1.571)*V.R*.85),0,46)),t=Math.random()*4|0;spark(m.x,m.y,'#f0c070',26,220);m.mg=[];m.mt0=V.hold;m.x=S[t][0];m.y=S[t][1];m.h6=m.hp;
+   S.forEach(([x,y],k)=>{spark(x,y,'#f0c070',16,150);if(k===t)return;const q=raise(m,m.src,x,y,m.maxHp*.01,0,m.name),f=m.hp/m.maxHp;q.maxHp=m.maxHp*.01;q.hp=q.maxHp*Math.max(.05,f);Object.assign(q,{mir:m,elite:true,rank:3,mt:false,big:m.big,r:m.r,spd:0,cd:99,xp:0,color:m.color,sx7:x,sy7:y});m.mg.push(q)});tell(m,'','#f0c070');say('하나만 진짜다. 발밑을 보자.','#f0c070');return true}
+  const out=()=>{for(const q of m.mg)if(q.hp>0){spark(q.x,q.y,'#f0c070',16,150);q.hp=0}zone.mobs=zone.mobs.filter(q=>q.mir!==m);m.mg=null};
+  if(m.hp<m.h6){out();m.pw=V.rest+V.open;lgOpen(m,V.open,'진짜를 찾았다!');return false}
+  for(const q of m.mg)if(!q.pop&&(q.hp<=0||!zone.mobs.includes(q))){q.pop=1;foe=[m.name,'터지는 헛것'];rkC(m,q.sx7,q.sy7,74,.7,1.1,'#f0c070')}
+  if(m.mg.filter(q=>q.pop).length>1){out();m.pw=V.rest*.6;tell(m,'틀렸다','#f0c070');return true}
+  m.st='chase';m.cd=Math.max(m.cd,.6);if(every(m,'lk2',.22,dt))spark(m.x+rnd(-12,12),m.y+m.r*.7,'#f8dca0',4,46);
+  m.mt0-=dt;if(m.mt0<=0){out();m.pw=V.rest*.5;foe=[m.name,'모래 폭풍'];for(let k=0;k<4;k++)aft(m,k*.4,()=>rkC(m,pl.x,pl.y,56,.8,1,'#f0c070'))}return true},
+ // 한쪽으로만 바람이 분다. 바람을 등지고 쳐야 제대로 들어간다
+ gale(m,dt,d){const V=LGV.gale;if(m.wa===undefined){m.wa=rnd(0,6.283);m.wt=V.turn}m.wt-=dt;if(m.wt<=0){m.wt=V.turn;m.wa+=(Math.random()<.5?-1:1)*rnd(1.6,2.6);tell(m,'바람이 바뀐다','#cfeaff')}
+  const u=Math.cos(m.wa),v=Math.sin(m.wa);if(!(pl.rollT>0)&&!pl.dash)move(pl,u*V.push,v*V.push,dt,true);if(every(m,'lk2',.07,dt)){const x=pl.x+rnd(-260,260),y=pl.y+rnd(-170,170);fx.push({k:'p',x,y,vx:u*420,vy:v*420,t:.45,T:.45,c:'#dff2ff',s:2})}
+  m.opn=((m.x-pl.x)*u+(m.y-pl.y)*v)/(d||1)>V.dot?.12:0;
+  if(m.st==='chase'&&every(m,'lk1',m.hp<m.maxHp*.5?2.4:3.2,dt)){foe=[m.name,'바람칼'];for(const k of[-1,0,1])hz('l',{x:pl.x-u*330-v*k*74,y:pl.y-v*330+u*k*74,a:m.wa,L:660,w:15,t:.95,dmg:m.atk*.9,c:m.color})}
+  if(m.opn>0&&m.st==='chase'&&every(m,'lk3',2.1,dt)){const a=toPl(m)+(Math.random()<.5?1.571:-1.571);for(let k=0;k<8;k++)aft(m,k*.03,()=>move(m,Math.cos(a)*340,Math.sin(a)*340,.03,false))}return false},
+ // 내게 걸린 저주를 그 곁에서 터뜨리면 제가 맞는다
+ hex(m,dt){const V=LGV.hex;if(m.cs>0){m.cs-=dt;if(m.cs<=.85&&!m.csb){m.csb=1;const x=pl.x,y=pl.y;foe=[m.name,'돌아온 저주'];rkC(m,x,y,V.R,.85,1.6,'#8affb0');aft(m,.86,()=>{if(Math.hypot(m.x-x,m.y-y)<V.R+m.r)lgOpen(m,V.open,'제 저주에 걸렸다!')})}return false}
+  if(!(m.opn>0)&&m.st==='chase'&&every(m,'lk1',V.every,dt)){m.cs=V.t;m.csb=0;tell(m,'성함이…','#8affb0');ftext(pl.x,pl.y-58,'저주가 자란다','#8affb0',true)}
+  if(m.hp<m.maxHp*.5&&every(m,'lk2',5,dt))for(let k=0;k<3;k++)aft(m,k*.4,()=>rkC(m,pl.x,pl.y,42,.85,.7,'#8affb0'));return false},
+ // 보고 있을 때 움직이면 들킨다. 끝까지 멈춰 있으면 눈이 지쳐 감긴다
+ gaze(m,dt,d){const V=LGV.gaze;if(!m.gz9){if(!(m.opn>0)&&m.st==='chase'&&every(m,'lk1',V.every,dt)){m.gz9=1;m.gt9=V.warn;zone.shots=zone.shots.filter(b=>b.by!==m);tell(m,'본다…','#ffb0e8');ftext(pl.x,pl.y-58,'멈춰라!','#ffb0e8',true)}else{if(m.hp<m.maxHp*.5&&m.st==='chase'&&every(m,'lk2',3.4,dt))lane(m,toPl(m),480,13,.85,1.1);return false}}
+  m.st='chase';m.cd=Math.max(m.cd,1.2);m.gt9-=dt;if(m.gz9===1){if(m.gt9<=0){m.gz9=2;m.gt9=V.look;m.gp=[pl.x,pl.y];SN.p('warn',{gap:.1})}return true}
+  if(Math.hypot(pl.x-m.gp[0],pl.y-m.gp[1])>V.far||pl.rollT>0||pl.dash){m.gz9=0;foe=[m.name,'들킨 움직임'];tell(m,'거기 있구나','#ff7a9a');const x=pl.x,y=pl.y;fx.push({k:'z',x,y,c:'#ff7ad0',t:.3,T:.3,s:3});pl.rollT=Math.min(pl.rollT,0);hurt(m.atk*1.5);return true}
+  if(m.gt9<=0){m.gz9=0;lgOpen(m,V.open,'눈이 감겼다!')}return true},
+ // 칼 셋. 마지막 칼을 굴러서 넘으면 무릎을 꿇는다
+ duel(m,dt){const V=LGV.duel;if(pl.rollT>0||pl.dash)m.rl=V.ok;else if(m.rl>0)m.rl-=dt;if(m.du>0){m.du-=dt;return true}
+  if(!(m.opn>0)&&m.st==='chase'&&Math.hypot(m.x-pl.x,m.y-pl.y)<260&&every(m,'lk1',V.every,dt)){const s=V.step*(m.hp<m.maxHp*.5?.85:1);m.du=.7+s*2+1;m.cd=1;tell(m,'하나','#ffb0b8');foe=[m.name,'첫째 칼'];rkC(m,pl.x,pl.y,58,.7,.7);aft(m,s,()=>{tell(m,'둘','#ffb0b8');foe=[m.name,'둘째 칼'];rkC(m,pl.x,pl.y,58,.7,.7)});
+   aft(m,s*2+.25,()=>{tell(m,'마지막 칼','#ff7a5a');const x=pl.x,y=pl.y;foe=[m.name,'마지막 칼'];rkC(m,x,y,V.R,.85,1.8);aft(m,.86,()=>{if(m.rl>0&&Math.hypot(pl.x-x,pl.y-y)<V.R+50)lgOpen(m,V.open,'칼을 넘었다!');else tell(m,'다시','#ffb0b8')})});return true}return false}});
+// 평면으로 그리는 것: 숨방울, 달아오름, 저주, 진짜의 발밑에 이는 모래, 눈길
+{const d0=drawOver;drawOver=function(){d0();const m=zone.mobs.find(m=>m.leg&&m.wk&&m.hp>0);if(!m)return;const t=performance.now()/1000;g.save();
+ if(m.prl)for(const q of m.prl)if(!q.got){const y=q.y-14+Math.sin(t*3+q.x)*4;g.globalAlpha=.3;g.fillStyle='#000';g.beginPath();g.ellipse(q.x,q.y+8,13,5,0,0,6.283);g.fill();g.globalAlpha=.5;g.fillStyle='#8ae8ff';g.beginPath();g.arc(q.x,y,16,0,6.283);g.fill();g.globalAlpha=1;g.strokeStyle='#eafcff';g.lineWidth=2.5;g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(q.x-5,y-5,3.5,0,6.283);g.fill()}
+ if(m.leg==='smelt'&&!(m.opn>0)){const h=m.bo>0?1:m.ht||0,w=64;g.globalAlpha=.9;g.fillStyle='#1c1210';g.fillRect(m.x-w/2-2,m.y+m.r+16,w+4,9);g.fillStyle=h>.75?'#ffd060':'#ff7a3a';g.fillRect(m.x-w/2,m.y+m.r+18,w*h,5)}
+ if(m.cs>0){const q=m.cs/LGV.hex.t;g.globalAlpha=.9;g.strokeStyle='#12301c';g.lineWidth=7;g.beginPath();g.arc(pl.x,pl.y-58,13,0,6.283);g.stroke();g.strokeStyle='#8affb0';g.lineWidth=4;g.beginPath();g.arc(pl.x,pl.y-58,13,-1.571,-1.571+6.283*(1-q));g.stroke();g.globalAlpha=.35;g.lineWidth=2;g.setLineDash([8,8]);g.beginPath();g.arc(pl.x,pl.y,LGV.hex.R,0,6.283);g.stroke();g.setLineDash([])}
+ if(m.mg){const y=m.y+m.r*.8;for(let k=0;k<3;k++){const q=(t*.9+k/3)%1;g.globalAlpha=.85*(1-q);g.strokeStyle='#fff0c0';g.lineWidth=4.5-3*q;g.beginPath();g.ellipse(m.x,y,16+q*46,6+q*17,0,0,6.283);g.stroke()}g.fillStyle='#fff4d0';for(let k=0;k<7;k++){const q=(t*1.3+k*.37)%1,a=k*.9+t;g.globalAlpha=1-q;g.fillRect(m.x+Math.cos(a)*(20+q*34)-2,y+Math.sin(a)*9-q*26,4,4)}}
+ if(m.gz9){const a=Math.atan2(pl.y-m.y,pl.x-m.x),L=Math.hypot(pl.x-m.x,pl.y-m.y)+60;g.globalAlpha=m.gz9===2?.34:.15;g.fillStyle=m.gz9===2?'#ff5ac0':'#ffc0ec';g.beginPath();g.moveTo(m.x,m.y-10);g.lineTo(m.x+Math.cos(a-.16)*L,m.y+Math.sin(a-.16)*L);g.lineTo(m.x+Math.cos(a+.16)*L,m.y+Math.sin(a+.16)*L);g.fill()}
+ g.restore()}}
 // 약점을 드러내기 전에는 shut배, 드러낸 동안에는 open배로 아프다. 곰: 돌진이 빗나가 박혀 있을 때, 메아리: 되돌아온 스킬에 제가 맞았을 때, 버섯: 되살림 버섯이 모두 부서졌을 때
-const legOpen=m=>m.leg==='bear'?m.ls==='rest':m.leg==='echo'?m.crk>0:!legMush(m).length,legMul=m=>legOpen(m)?RKV.leg.open:RKV.leg.shut;
-const LEGT={bear:'가죽이 두꺼워 잘 박히지 않는다. 소리를 듣고 달려들 때 비키면 어떨까?',echo:'물처럼 흩어진다. 되돌아온 스킬에 제가 맞게 할 수는 없을까?',mush:'때려도 웃기만 한다. 둘레의 버섯이 힘을 보태는 것 같다.'};
+const legOpen=m=>m.leg==='bear'?m.ls==='rest':m.leg==='echo'?m.crk>0:m.leg==='mush'?!legMush(m).length:m.opn>0,legMul=m=>legOpen(m)?RKV.leg.open:LGV[m.leg]?LGV.shut:RKV.leg.shut;
+const LEGT={bear:'가죽이 두꺼워 잘 박히지 않는다. 소리를 듣고 달려들 때 비키면 어떨까?',echo:'물처럼 흩어진다. 되돌아온 스킬에 제가 맞게 할 수는 없을까?',mush:'때려도 웃기만 한다. 둘레의 버섯이 힘을 보태는 것 같다.',pearl:'물방울 막이 모두 받아 낸다. 둘레에 뜬 숨방울을 다 거두면 숨이 모자라지 않을까?',smelt:'때릴수록 달아오른다. 터질 때만 물러섰다가, 식은 뒤에 치면 어떨까?',mirage:'얼굴은 넷 다 똑같다. 얼굴 말고 발밑을 보면 어떨까?',gale:'맞바람에 힘이 흩어진다. 바람을 등지고 하피를 마주 보면 어떨까?',hex:'저주는 터지는 곳을 가리지 않는다. 저주술사 곁에 바짝 붙어 있으면 어떻게 될까?',gaze:'움직이는 것만 좇는 눈이다. 보고 있을 때 꼼짝하지 않으면 어떨까?',duel:'세 번째 칼이 가장 크다. 물러서지 말고, 떨어지는 순간에 구르면 어떨까?'};
 const legMush=m=>zone.mobs.filter(o=>o.own===m&&o.look==='되살림 버섯'&&o.hp>0);
 // 우연히 스친 것으로는 깨지 않는다. 처음 맞으면 뒤척이기만 하고, 1초 뒤부터 6초 안에 또 맞으면 깨어난다. 자는 동안 되살림 버섯은 부서지지 않는다
 function legBack(m,op){const V=RKV.leg.back[m.leg],h=m.lh0??m.hp;m.lh0=m.hp;if(!V||op){m.shD=0;return}if(m.hp<h)m.shD=(m.shD||0)+(h-m.hp)/m.maxHp;if(!(m.shD>=V[0])||m.up1>0)return;m.shD=0;
   if(m.leg==='echo'){foe=[m.name,'되돌아온 물결'];tell(m,'때린 만큼 돌아온다','#8fe0ff');for(let k=0;k<3;k++)aft(m,k*.4,()=>rkC(m,pl.x,pl.y,58,.8,V[1]));if(!m.bk1){m.bk1=1;say('때릴수록 물결이 거세게 되돌아온다. 무턱대고 때려서는 안 될 것 같다.','#8fe0ff')}}
   else{foe=[m.name,'터지는 웃음'];tell(m,'하하하!','#ff8a78');rkC(m,m.x,m.y,104,.8,V[1]);for(let k=0;k<3;k++)aft(m,.35+k*.3,()=>rkC(m,pl.x,pl.y,46,.8,V[1]*.8));if(!m.bk1){m.bk1=1;say('버섯이 남아 있으면 때릴수록 크게 웃는다.','#ff8a78')}}}
-function legTick(m,dt,d){if(m.leg==='mush')for(const o of zone.mobs)if(o.own===m&&o.look==='되살림 버섯')o.guard=!m.wk;
+function legTick(m,dt,d){if(LGV[m.leg]&&m.wk){if(!(m.opn>0)){m.stun=0;m.frz=0}const a=m.x<96?1:m.x>GW-96?-1:0,b=m.y<110?1:m.y>GH-110?-1:0;if((a||b)&&!zone.big)move(m,a*90,b*90,dt,false)}if(m.leg==='mush')for(const o of zone.mobs)if(o.own===m&&o.look==='되살림 버섯')o.guard=!m.wk;
   if(!m.wk){if(m.pk>0)m.pk-=dt;if(m.hp>=m.maxHp){m.st='idle';return true}if(!(m.pk>0)||m.pk>5){if(!(m.pk>0)){m.pk=6;tell(m,'뒤척인다…','#d8c8b0');say('깊이 잠들어 있다. 한 번 더 때리면 깨어난다. 힘만으로는 이기기 어려워 보인다.','#ffe08a')}m.hp=m.maxHp;m.st='idle';m.stun=0;return true}m.wk=1;legHome(m.lf).w=1;m.st='chase';m.cd=1.2;m.lt=1;m.lsk=null;rkSn(m,'wake',m.leg,()=>SN.p('doomwarn'));shake=.4;ring(m.x,m.y,130,m.color,.8,9);spark(m.x,m.y,m.color,40,260,50);banner(m.name,LEGM[m.lf].wake[0],m.color,3.4);say(LEGM[m.lf].wake[1],m.color)}
-  if(m.crk>0)m.crk-=dt;const op=legOpen(m);legBack(m,op);if(op&&!m.op0)tell(m,'지금이다!','#ffe08a');m.op0=op;m.shT=op?0:(m.shT||0)+dt;if(m.shT>12){m.shT=-18;say(LEGT[m.leg],'#ffe08a')}
+  if(m.crk>0)m.crk-=dt;if(m.opn>0)m.opn-=dt;const op=legOpen(m);legBack(m,op);if(op&&!m.op0)tell(m,'지금이다!','#ffe08a');m.op0=op;m.shT=op?0:(m.shT||0)+dt;if(m.shT>12){m.shT=-18;say(LEGT[m.leg],'#ffe08a')}
   if(m.stun>0&&m.ls!=='rest'){if(m.ls)m.ls="",m.lt=.4;return false}return LEGB[m.leg](m,dt,d)===true}
 function legDie(m){if(m.leg==='mush'){const L=legMush(m);if(L.length){const q=L[Math.random()*L.length|0];spark(m.x,m.y,'#b0d060',30,200);ring(m.x,m.y,60,'#b0d060',.5,6);Object.assign(m,{hp:m.maxHp*.7,x:q.x,y:q.y+22,st:'chase',cd:1.3,up1:1,stun:0,frz:0,poi:null,brn:null,bld:null});if(hits(m.x,m.y,m.r,false)){m.y=q.y}zone.mobs.push(m);m.ups=(m.ups||0)+1;m.atk*=1+RKV.leg.up;m.lh0=m.hp;ring(m.x,m.y,70,'#ff8a78',.6,8);tell(m,'다시 일어났다!','#ff8a78');rkSn(m,'up','mush');if(m.ups===2)say('쓰러질 때마다 버섯 곁에서 일어난다. 버섯이 남아 있는 한 끝나지 않는 걸까?','#ffe08a');return true}}
-  P.leg=P.leg||{};P.leg[m.lf]=1;zone.echoes=null;zone.shots=[];zone.haz=[];zone.mobs=zone.mobs.filter(o=>o.own!==m);banner('전설을 쓰러뜨렸다',LEGM[m.lf].end[0],m.color,3.8);say(LEGM[m.lf].end[1],m.color);rkSn(m,'die',m.leg);SN.p('clear',{at:SN.rank?1.1:0,late:1});shake=.6;save();return false}
+  P.leg=P.leg||{};P.leg[m.lf]=1;zone.echoes=null;zone.shots=[];zone.haz=[];zone.mobs=zone.mobs.filter(o=>o.own!==m&&o.mir!==m);banner('전설을 쓰러뜨렸다',LEGM[m.lf].end[0],m.color,3.8);say(LEGM[m.lf].end[1],m.color);rkSn(m,'die',m.leg);SN.p('clear',{at:SN.rank?1.1:0,late:1});shake=.6;save();return false}
 // 구역을 채운 뒤: 변종 하나와 전설. 기습, 이야기 장면, 이름 있는 적과 겹치지 않는다
 const rkQuiet=z=>z.i===VILLAGE||z.boss||!z.def.mobs.length||z.i===RESCUE||kid||carrying()||z.scene||z.still||z.pulse||z.stare||z.fish||z.chase||z.line||!!quietGoal()||[z.evT,z.ev45,z.ev67,z.ev810].some(t=>t>0)||(ROOMS[z.i]&&ROOMS[z.i].boss)||z.mobs.some(m=>m.nm);
 // 전설의 자리: 위험도 2부터의 사냥터를 한 바퀴 돌며 옮긴다. 한 바퀴를 다 돌기 전에는 같은 곳에 다시 오지 않는다. 캐릭터마다 저장된다(P.lgz[층], 없으면 새로 고른다)
@@ -6137,7 +6197,7 @@ function rkPlace(z){legWalk(z);if(rkQuiet(z))return;
   if(!(clrOn(z.i)&&!clrNeed(z.i))&&z.floor>1&&z.i!==startOf(z.floor)&&Math.random()<RKV.va.p){const L=z.mobs.filter(m=>!m.elite&&MT[m.src]&&mtOn(m)),b=L[Math.random()*L.length|0];if(b){const m=hordeMob(MOBDEF[b.src],b.x,b.y,true);z.mobs[z.mobs.indexOf(b)]=rkVariant(m)}}
   legPlace(z)}
 function legPlace(z){const L=LEGM[z.floor];if(!L||legHome(z.floor).i!==z.i||P.leg&&P.leg[z.floor])return;{const q=legHome(z.floor);q.s=q.m=1;q.o=0}let x,y;const ax=GW*rnd(.25,.75),ay=GH*rnd(.25,.7);for(let k=0;k<60;k++){[x,y]=freeAt(ax,ay,0,170);if(Math.hypot(x-pl.x,y-pl.y)>230&&!hits(x,y,24,false))break}
-  const m=makeMob(MOBDEF[L.src],z.floor>1?z.floor+5:z.d,x,y,true);m.hp=m.maxHp=BAL.B[z.floor][0]*RKV.leg.hp;if(SN.rankWarm)SN.rankWarm(L.k);Object.assign(m,{rank:3,leg:L.k,lf:z.floor,mt:false,name:L.n,color:L.c,big:L.big,r:22,atk:BAL.B[z.floor][1]*RKV.leg.atk,spd:L.k==='mush'?96:84,aggro:0,xp:m.xp*RKV.leg.xp,hpK:RKV.el.hp});z.mobs.push(m);
+  const m=makeMob(MOBDEF[L.src],z.floor>1?z.floor+5:z.d,x,y,true);m.hp=m.maxHp=BAL.B[z.floor][0]*RKV.leg.hp;if(SN.rankWarm)SN.rankWarm(L.k);Object.assign(m,{rank:3,leg:L.k,lf:z.floor,mt:false,name:L.n,color:L.c,big:L.big,r:22,atk:BAL.B[z.floor][1]*RKV.leg.atk,spd:L.k==='mush'?96:84,aggro:0,xp:m.xp*RKV.leg.xp,hpK:RKV.el.hp});if(LGV[L.k]){m.maxHp=m.hp*=LGV[L.k].hp;m.atk*=LGV[L.k].atk}z.mobs.push(m);
   if(L.k==='mush')for(let k=0;k<3;k++){const a=k*2.094+.5;let[u,v]=freeAt(x+Math.cos(a)*130,y+Math.sin(a)*110,0,40);const q=prop(m,'되살림 버섯',u,v,.35,()=>{},o=>{spark(o.x,o.y,'#ff8a78',24,220);ring(o.x,o.y,50,'#ff8a78',.4,6);const n=legMush(m).filter(p=>p!==o).length;ftext(o.x,o.y-30,n?'버섯 '+n+'개 남음':'이제 일어나지 못한다','#ffe08a',true);if(!m.wk)m.hp=m.maxHp-1});q.mt=false;q.lg='cap'}}
 // 갈고리
 function rkPre(m,dt,d,ux,uy){if(m.senF>0)m.senF-=dt;if(m.sayT>0)m.sayT-=dt;if(m.rank===1&&m.ovr===undefined)m.ovr=rkOn(m)?STONE[stoneOf[m.src]].trait:null;if(m.leg)return legTick(m,dt,d);const was=m.o0;m.o0=m.st;if(m.stun>0||m.frz>0||m.st==='idle'||m.hid>0||m.pin||m.pile>0)return false;
@@ -6316,6 +6376,7 @@ function updMob(m,dt){
   const q8=aim8(m,q),dx=q8.x-m.x,dy=q8.y-m.y,dist=Math.hypot(dx,dy)||1,ux=dx/dist,uy=dy/dist;m.t-=dt;m.cd-=dt;if(m.flash>0)m.flash-=dt;
   if(!m.boss&&mtPre(m,dt,dist,ux,uy))return;
   if(m.B){if(m.stCd>0)m.stCd-=dt;if(m.grog>0){m.grog-=dt;m.stun=m.grog;m.st='chase'}else if(m.stun>0&&!m.reel){if(m.stCd>0||m.guard||m.st==='leap'||m.st==='hold')m.stun=0;else{m.reel=1;m.stCd=9}}if(!(m.stun>0))m.reel=0}
+  if(m.leg&&LGV[m.leg]&&m.wk&&!(m.opn>0))m.stun=0;
   if(m.stun>0){m.stun-=dt;if(m.st==='wind'||m.st==='dash'){m.st='chase';m.cd=.6;if(m.boss)m.t=.8}return}
   if(m.B)return updFoe(m,dt,dist,ux,uy);
   if(m.boss)return updBoss(m,dt,dist,ux,uy);
@@ -6888,7 +6949,7 @@ function draw3D(cx,cy,labels){
   if(z.decoy){const d=z.decoy,y=d.y+12-top('허수아비')-5;HB.time(g,d.x-13,y,26,d.t/(d.mir?3:5))}
   for(const m of z.mobs){if(mtHide(m)||m.sc2||m.hnF)continue;const s=m.big||(m.elite?1.22:1),h=top(m.boss?m.name:m.src,s),y=m.y+m.r*.8-h-6-(m.lift||0);
     if(m.hp<m.maxHp&&!m.boss)HB.mob(g,m,m.x,y);
-    if(m.elite&&!masked(m))txt((m.leg?'전설 · ':'')+m.name,m.x,y-8,m.leg?'#ff9ad8':m.rank===2?'#c8a0ff':'#ffc04a');if(m.th){m.cam=[cx,cy,vw];thSack(m,m.x-Math.sin(m.dir||0)*11,m.y-13,t);txt(m.name,m.x,y-9,'#ffd04a')}if(m.echo||m.tr)txt(m.name,m.x,y-5,m.tr?m.color:'#8fe0ff');
+    if(m.elite&&!masked(m))txt((m.leg||m.mir?'전설 · ':'')+m.name,m.x,y-8,m.leg||m.mir?'#ff9ad8':m.rank===2?'#c8a0ff':'#ffc04a');if(m.th){m.cam=[cx,cy,vw];thSack(m,m.x-Math.sin(m.dir||0)*11,m.y-13,t);txt(m.name,m.x,y-9,'#ffd04a')}if(m.echo||m.tr)txt(m.name,m.x,y-5,m.tr?m.color:'#8fe0ff');
     if(m.stun>0){g.fillStyle='#ffe060';for(let k=0;k<3;k++){const a=now/200+k*2.094,x=m.x+Math.cos(a)*11,q=y+7+Math.sin(a)*4;g.beginPath();for(let j=0;j<10;j++){const b=j*.6283,w=j%2?1.6:3.8;g.lineTo(x+Math.sin(b)*w,q-Math.cos(b)*w)}g.fill()}}
     if(m.hex>0){g.strokeStyle='#d080ff';g.lineWidth=2;const a=now/300;for(let k=0;k<3;k++){g.beginPath();g.ellipse(m.x,m.y+m.r*.7,m.r+8,(m.r+8)*.5,0,a+k*2.094,a+k*2.094+1.2);g.stroke()}g.lineWidth=1}}
   drawJob(now);
@@ -7096,6 +7157,13 @@ const GEM={
  quake:{k:'rune',v:[25,38,50],t:'세 번째 공격이 땅을 울려 기절시킨다. 공격력의 {v}%'},
  ear:{k:'rune',only:1,v:[0,0,45],t:'세 번째 공격마다 가까운 적 셋을 소리로 찾아 할퀸다. 공격력의 {v}%'},
  echo3:{k:'rune',only:1,v:[0,0,28],t:'세 번째 공격의 자리가 세 번 되울린다. 한 번에 공격력의 {v}%'},
+ breath4:{k:'rune',only:1,v:[0,0,45],t:'세 번째 공격의 자리에서 큰 물방울이 터지고 체력을 1% 되찾는다. 공격력의 {v}%'},
+ heat5:{k:'rune',only:1,v:[0,0,65],t:'세 번째 공격의 자리가 달아올랐다가 잠시 뒤 크게 터진다. 공격력의 {v}%'},
+ hex8:{k:'rune',only:1,v:[0,0,26],t:'세 번째 공격의 저주가 가까운 적 셋에게 옮아가 더 아프게 맞게 한다. 공격력의 {v}%'},
+ mirage6:{k:'pas',only:1,v:[0,0,130],t:'구르면 그 자리에 내 헛것이 남았다가 터진다. 공격력의 {v}%, 2초에 한 번',u:'헛것이 서 있는 동안 곁의 적이 느려진다'},
+ gale7:{k:'pas',only:1,v:[0,0,24],t:'구른 뒤 2초 동안 피해 +{v}%',u:'그동안 이동 속도도 10% 오른다'},
+ gaze9:{k:'pas',only:1,v:[0,0,16],t:'멈춰 서서 싸우면 피해 +{v}%',u:'이 혼석은 이 전설만 남긴다'},
+ duel10:{k:'pas',only:1,v:[0,0,36],t:'체력이 셋에 하나 아래인 적에게 피해 +{v}%',u:'이 혼석은 이 전설만 남긴다'},
  again:{k:'pas',only:1,v:[0,0,1],t:'적을 쓰러뜨리면 버섯 병사가 일어나 5초 동안 함께 싸운다. 셋까지',u:'이 혼석은 이 전설만 남긴다'},
  swift:{k:'buf',v:[8,12,16],s:'질풍',t:'피해 +{v}%, 이동 속도는 그 두 배로 오른다'},
  rally:{k:'buf',v:[14,20,26],s:'북소리',t:'공격력 +{v}%'},
@@ -7112,9 +7180,9 @@ function gemL(){if(!gemOn()||dmOn||!P.gs)return[];const k=P.gs.join('/')+P.lv;if
 const gemHas=(tr,u)=>gemL().filter(q=>q.tr===tr&&(!u||q.g===2)),gemP=tr=>gemL().reduce((a,q)=>a+(q.tr===tr?q.v*(q.k==='pas'?jgP():1):0),0);
 const gemB=tr=>{let v=0;const T=pl.gb;if(T)for(const q of gemL())if(q.tr===tr&&T[q.id]>0)v+=q.v;return v};
 // 스탯에 드는 것
-const gemCut=()=>{if(!gemOn())return 1;const mx=pl.hp/Math.max(1,pl.gmx||pl.hp);return(1-Math.min(24,gemP('shell'))/100)*(pl.gsh>0?.75:1)*(1-Math.min(32,gemB('vanish'))/100)*(gemB('mend')?.9:1)*(mx<.4&&gemHas('frenzy',1).length?.9:1)},gemSum=k=>gemL().reduce((a,q)=>a+GEMV[k][q.g],0),gemHp=()=>1+gemSum('hp')/100,gemAtk=()=>(1+gemSum('atk')/100)*(1+(gemB('rally')+gemB('swift'))/100),gemSpd=()=>1+gemB('swift')*2/100;
+const gemCut=()=>{if(!gemOn())return 1;const mx=pl.hp/Math.max(1,pl.gmx||pl.hp);return(1-Math.min(24,gemP('shell'))/100)*(pl.gsh>0?.75:1)*(1-Math.min(32,gemB('vanish'))/100)*(gemB('mend')?.9:1)*(mx<.4&&gemHas('frenzy',1).length?.9:1)},gemSum=k=>gemL().reduce((a,q)=>a+GEMV[k][q.g],0),gemHp=()=>1+gemSum('hp')/100,gemAtk=()=>(1+gemSum('atk')/100)*(1+(gemB('rally')+gemB('swift'))/100),gemSpd=()=>1+gemB('swift')*2/100+(pl.g7>0&&gemHas('gale7').length?.1:0);
 // 때리는 순간 더하는 피해(%)
-function gemX(m){if(!gemOn())return 0;let x=0;const J=jgP();for(const q0 of gemL()){const q=J>1&&q0.k==='pas'?Object.assign({},q0,{v:q0.v*J}):q0;if(q.tr==='steal')x+=q.v;else if(q.tr==='ambush'&&m.hp>=m.maxHp){x+=q.v;if(q.g===2&&!m.boss)m.stun=Math.max(m.stun||0,.6)}
+function gemX(m){if(!gemOn())return 0;let x=0;const J=jgP();for(const q0 of gemL()){const q=J>1&&q0.k==='pas'?Object.assign({},q0,{v:q0.v*J}):q0;if(q.tr==='gale7'&&pl.g7>0||q.tr==='gaze9'&&pl.g9>.35||q.tr==='duel10'&&m.hp<m.maxHp/3)x+=q.v;if(q.tr==='steal')x+=q.v;else if(q.tr==='ambush'&&m.hp>=m.maxHp){x+=q.v;if(q.g===2&&!m.boss)m.stun=Math.max(m.stun||0,.6)}
   else if(q.tr==='pack'){let n=0;const M=q.g===2?8:5;for(const o of zone.mobs)if(o.hp>0&&Math.hypot(o.x-pl.x,o.y-pl.y)<(gemFar()?250:170)&&++n>=M)break;x+=n*q.v}else if(q.tr==='frenzy'){const f=pl.hp/Math.max(1,pl.gmx||pl.hp);x+=q.v*Math.max(0,Math.min(1,(1-f)/.7))}}return x}
 const gemPw=m=>m&&m.boss?GEMV.boss:1,gemDmg=(m,k,c)=>{if(m.hp>0){const h=m.hp;strike(m,(pl.gat||0)*k*gemPw(m),c);if(!dmOn)pl.gsum=(pl.gsum||0)+Math.max(0,h-m.hp)}},gemHeal=(p)=>{const mx=pl.gmx||pl.hp;if(pl.hp>0&&pl.hp<mx)pl.hp=Math.min(mx,pl.hp+mx*p/100*(zone.boss?.5:1))};
 // 맞힌 뒤: 룬 연계, 치명타
@@ -7126,6 +7194,9 @@ function gemRune(q,m){const JR=jb('crusher')?JGV.crusher.R:1;const x=m.x,y=m.y,c
   gemFx('rune',q,x,y,a);if(JR>1)ring(x,y,80*JR,'#ffb04a',.35,4);
   if(q.tr==='twice')later(.12,()=>{for(const o of gemFar()?near(x,y,52*JR):near(pl.x+Math.cos(a)*34,pl.y+Math.sin(a)*34,58*JR))gemDmg(o,k,c);later(.01,reap)});
   else if(q.tr==='ear')near(x,y,230*JR).slice(0,JR>1?4:3).forEach((o,j)=>later(.12+j*.13,()=>{if(o.hp<=0)return;gemDmg(o,k,c);slash(o.x,o.y,Math.random()*6,34,'#ffd8a0',1.6);ring(o.x,o.y,o.r+16,c,.25,4);later(.01,reap)}));
+  else if(q.tr==='breath4'){ring(x,y,100*JR,'#9fe8ff',.45,8);spark(x,y,'#9fe8ff',18,220);gemHeal(1);A(near(x,y,100*JR))}
+  else if(q.tr==='heat5'){ring(x,y,40,'#ff9a4a',.7,4);later(.7,()=>{ring(x,y,115*JR,'#ff9a4a',.45,10);spark(x,y,'#ffb060',26,280);for(const o of near(x,y,115*JR))gemDmg(o,k,c);later(.01,reap)})}
+  else if(q.tr==='hex8')near(x,y,210*JR).slice(0,JR>1?4:3).forEach((o,j)=>later(.1+j*.1,()=>{if(o.hp<=0)return;o.curse=Math.max(o.curse||0,3);ring(o.x,o.y,34,'#8affb0',.35,5);gemDmg(o,k,c);later(.01,reap)}))
   else if(q.tr==='echo3')for(let j=1;j<4;j++)later(j*.33,()=>{ring(x,y,72,c,.4,6);for(const o of near(x,y,72*JR))gemDmg(o,k,c);later(.01,reap)});
   else if(q.tr==='pierce')A(zone.mobs.filter(o=>{if(o.hp<=0)return false;const dx=o.x-pl.x,dy=o.y-pl.y,f=dx*Math.cos(a)+dy*Math.sin(a),w=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));return f>0&&f<(gemFar()?330:230)*JR&&w<26*JR+o.r}));
   else if(q.tr==='blast')A(near(x,y,84*JR));
@@ -7144,6 +7215,7 @@ function gemDash(o,k,dt,z){const F=pl.gof=pl.gof||[],s=F[k]=F[k]||{n:.4+k*.45,p:
 // 도는 것: 둘레에 고르게 놓이고 쉬지 않고 돈다. 자리는 pl.go에 남아 그림이 읽어 쓴다
 function gemOrbs(){const O=[];for(const q of gemL())if(q.k==='orb'){const n=q.g+1+(q.tr==='rise'&&pl.gri>0?1:0);for(let j=0;j<n;j++)O.push({q,j})}return O.slice(0,GEMV.max)}
 function gemTick(dt){if(!gemOn()||dmOn){pl.go=null;return}const z=zone;pl.gt=(pl.gt||0)+dt;for(const k of['gsh','gshT','gri'])if(pl[k]>0)pl[k]-=dt;const L=gemL();if(!L.length||pl.hp<=0){pl.go=null;pl.gb={};return}
+  pl.g9=pl.mv||pl.rollT>0||pl.dash?0:(pl.g9||0)+dt;if(pl.g7>0)pl.g7-=dt;if(pl.g6>0)pl.g6-=dt;if(pl.rollT>0&&!pl.gro){pl.g7=2;const q=gemHas('mirage6')[0];if(q&&!(pl.g6>0)){pl.g6=2;const x=pl.x,y=pl.y,k=q.v/100;ring(x,y,30,'#f0c070',.6,4);for(let j=0;j<4;j++)later(j*.15,()=>{spark(x,y-10,'#ffe0a0',5,40);for(const o of near(x,y,90)){o.slow=Math.max(o.slow||0,.4);o.slowK=Math.min(o.slowK||1,o.boss?.85:.6)}});later(.6,()=>{ring(x,y,90,'#f0c070',.4,8);spark(x,y,'#ffe0a0',22,230);for(const o of near(x,y,90))gemDmg(o,k,'#f0c070');later(.01,reap)})}}pl.gro=pl.rollT>0;
   if(!((pl.gsT=(pl.gsT||0)-dt)>0)){pl.gsT=.5;const s=stats();pl.gat=s.atk;pl.gmx=s.maxHp}
   const fight=z.mobs.some(m=>m.hp>0&&m.st!=='idle'&&Math.hypot(m.x-pl.x,m.y-pl.y)<420),re=gemP('regen');if(re&&pl.hp<pl.gmx)gemHeal(re*dt*(pl.hp<pl.gmx*.3&&gemHas('regen',1).length?2:1));
   const B=pl.gb=pl.gb||{},W=pl.gw=pl.gw||{};for(const q of L)if(q.k==='buf'){if(B[q.id]>0)B[q.id]-=dt*(jb('grove')&&inBloom()?JGV.grove.k:1);if(!fight)continue;if((W[q.id]=(W[q.id]===undefined?4:W[q.id])-dt*(jb('berserk')&&pl.hp<pl.gmx*JGV.berserk.hp?JGV.berserk.k:1))>0)continue;W[q.id]=GEMV.wait[q.g];B[q.id]=GEMV.last[q.g];const c=essOf(q.id).c;ftext(pl.x,pl.y-54,GEM[q.tr].s,c,true);gemFx('buf',q,pl.x,pl.y);if(q.tr==='mend')gemHeal(q.v);
@@ -7181,7 +7253,7 @@ function gemFxDraw(f){const p=f.t/f.T;g.save();g.globalAlpha=p;g.strokeStyle=f.c
   else{g.translate(f.x,f.y-8);g.rotate(f.a);if(f.p){const d=60+(f.R-60)*(1-p);for(const[w,o,cc]of[[13,0,f.c],[5,0,'#fff']]){g.strokeStyle=cc;g.lineWidth=w*p+1;g.beginPath();g.moveTo(30,0);g.lineTo(d,0);g.stroke();g.beginPath();g.arc(d-22,o,26,-.8,.8);g.stroke()}}else for(const[w,cc]of[[14,f.c],[5,'#fff']]){g.strokeStyle=cc;g.lineWidth=w*p+1;g.beginPath();g.arc(0,0,f.R*.75,1-2*(1-p)-.5,1.2);g.stroke()}}g.restore()}
 // 장비의 「전투력」과 같은 자로 잰다. 수치는 허수아비와 자동 플레이로 재어 맞춘 어림값이다: [공격, 생존](%)
 const GEMF={crit:[[4,0],[6.5,0],[11,0]],shell:[[0,5],[0,8],[0,13]],regen:[[0,4],[0,6.5],[0,10]],drain:[[0,4.5],[0,7],[1.5,10]],steal:[[5,0],[8,0],[12,0]],ambush:[[2,0],[3,0],[4.5,1]],pack:[[5,0],[8,0],[11,0]],frenzy:[[4.5,0],[7,0],[9.5,3]],
- orb:[[4,0],[7,0],[12,0]],curse:[[5,0],[9,0],[13,0]],rune:[[4.5,.5],[7,1],[10.5,1.5]],trail:[[3.5,0],[6,0],[8,0]],ear:[0,0,[12,1]],echo3:[0,0,[12,1]],again:[0,0,[11,1]],swift:[[1.6,1],[3.3,2],[6,3.5]],rally:[[2.8,0],[5.5,0],[9.5,0]],mend:[[0,4.5],[0,7],[1,10]],vanish:[[0,4],[0,7],[1,12]]};
+ orb:[[4,0],[7,0],[12,0]],curse:[[5,0],[9,0],[13,0]],rune:[[4.5,.5],[7,1],[10.5,1.5]],trail:[[3.5,0],[6,0],[8,0]],ear:[0,0,[12,1]],echo3:[0,0,[12,1]],again:[0,0,[11,1]],breath4:[0,0,[9,4]],heat5:[0,0,[12,1]],hex8:[0,0,[12,1]],mirage6:[0,0,[10,1]],gale7:[0,0,[10,1]],gaze9:[0,0,[12,0]],duel10:[0,0,[12,0]],swift:[[1.6,1],[3.3,2],[6,3.5]],rally:[[2.8,0],[5.5,0],[9.5,0]],mend:[[0,4.5],[0,7],[1,10]],vanish:[[0,4],[0,7],[1,12]]};
 const gemFp=()=>{let a=0,s=0;for(const q of gemL()){const v=(GEMF[q.tr]||GEMF[q.k])[q.g];a+=Math.log(1+v[0]/100);s+=Math.log(1+v[1]/100)}return[a,s]};
 // ── 얻기, 끼우기, 합치기 ──
 const gemUse=(id,g)=>(P.gs||[]).indexOf(id+'|'+g),gemDrop=m=>m.leg||m.sen&&Math.random()<GEMV.va?2:m.elite||m.sen?1:0;
