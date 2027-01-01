@@ -400,7 +400,7 @@ H3.frame = (g, v, k, ents) => { SL.length = 0;
     const p = H3.at(e.x, e.y); { const fr = (e.front || 0) * Math.cos(TILT), A = H3.yaw || 0; m.root.position.set(p[0] + fr * Math.sin(A), (e.lift || 0) + (e.front || 0) * Math.sin(TILT), p[1] + fr * Math.cos(A)); } // 몬스터 앞으로 당겨 그리는 만큼은 돌아간 카메라 쪽으로
  m.root.scale.set(q, q, q); try { posed(m, d, e); } catch (x) { oops(e.kind, x); }
     if (e.sq || e.lx || e.ly || m.reel) { const k = e.sq || 0; m.reel = !!(e.sq || e.lx || e.ly); m.root.rotation.order = 'ZXY'; m.root.rotation.x = e.ly || 0; m.root.rotation.z = -(e.lx || 0); m.root.scale.set(q * (1 + k * 0.6), q * (1 - k), q * (1 + k * 0.6)); } // 맞아서 휘청이는 몸
-    const l = (e.flash ? 'f' : e.ice ? 'i' : '') + '|' + (e.look || ''); if (l !== m.look) { m.look = l; for (const o of m.skin.body) o.material = e.flash ? flashMat : e.ice ? iceMat : charMat; for (const o of m.skin.line) o.material = lines[e.look || ''] || lines['']; } ghPut(m, e.gho); }
+    const l = (e.flash ? 'f' : e.ice ? 'i' : '') + '|' + (e.look || ''); if (l !== m.look) { m.look = l; const LM = H3._.mats && H3._.mats(); for (const o of m.skin.body) { o.material = e.flash ? (LM ? LM.fl : flashMat) : e.ice ? iceMat : LM ? LM.ch : charMat; o.castShadow = o.receiveShadow = !!LM; } for (const o of m.skin.line) o.material = lines[e.look || ''] || lines['']; } ghPut(m, e.gho); }
   if (still) still.visible = !v.bare; for (const c of chunks.values()) c.visible = !v.bare;
   const w = Math.max(16, Math.round(v.w * k * H3.q)), h = Math.max(16, Math.round(v.h * k * H3.q)); fit(w, h);
   const c = H3.at(v.x + v.w / 2, v.y + v.h / 2); look.yaw = H3.yaw || 0; look(v.w / U, v.h / U, c[0], c[1]); look.yaw = 0; if (H3.cut && H3.yaw) { const q = H3.at(H3.cut[0], H3.cut[1]); cam.updateMatrixWorld(); cutV.set(q[0], 1.1, q[1]).project(cam); CUT.uCut.value.set((cutV.x + 1) / 2 * w, (cutV.y + 1) / 2 * h, (cutV.z + 1) / 2 - .002, 50 * k * H3.q); } else CUT.uCut.value.w = 0; R.render(scene, cam); if (H3.yaw && SL.length) sil();
@@ -417,6 +417,7 @@ H3.def('hero', buildHero, poseHero, 1, true, m => [[m.axe, [0, 0.55, 0], [0, 1.5
 H3.kit = { bake, charMat, TH, PI, add, G, S, mat, ball, dome, cyl, cone, torus, lathe, limb, horn, cape, eyes, lerp, ease, part, strike, leap, HITP, heroAtk, poseHero, buildHero, ramp };
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); H3.ok = false; });
 cv.addEventListener('webglcontextrestored', () => { H3.ok = true; });
+H3._ = { defs, R, scene, cam, cv, fit, look, lines, bodyMat, charMat, U, pool, CUT, chunks, still: () => still, H: () => H, cell: z => { const W = H3.sizeW || 26, k = 1 / (32 / U / Math.sqrt(DEPTH)); return (X, Y) => { const t = z.t[(Y * k | 0) * W + (X * k | 0)]; return t === 0 || t === 4; }; } };
 H3.ok = true;
 return H3;
 })();
