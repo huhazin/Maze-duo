@@ -7359,7 +7359,7 @@ FXK.soulPlay=o=>{if(!window.SOULSHOW)return false;const e=essOf(o.id),K=ESK[o.id
 FXK.soulSkip=()=>{const V=window.SOULSHOW&&SOULSHOW.V;if(sPlay&&sPlay.t>.4)sPlay.t=Math.max(sPlay.t,sPlay.re?V.cutRe:V.cut)};FXK.soulOn=()=>!!sPlay;
 let sLast=0;function soulDraw(){const n=performance.now()/1000,d=Math.min(.05,n-sLast);sLast=n;const o=sPlay;if(!o)return;if(!paused)o.t+=d;o.boss=soulAt(o.x,o.y,26);o.me=soulAt(pl.x,pl.y,14);const q=SOULSHOW.frame(o.t,o);if(q.cut&&!o.cutted){o.cutted=1;if(o.win&&!o.calm)shake=Math.max(shake,.3);if(o.onCut)o.onCut()}if(q.done){sPlay=null;if(o.onEnd)o.onEnd()}}
 let lkSt=0,lkMs=0;let lkLow=0,lkSlow=0;const lkWant=()=>SET.lk&&!(SET.lk===2&&lkLow)&&P&&P.adm&&H3.ok&&qvOn()&&!(zone&&zone.big&&zone.i!==FLD)?6:0;
-function lkTick(){const w=lkWant();if(w&&!lkSt){lkSt=1;const ad=(f,n)=>{const q=document.createElement('script');q.src=f;q.onload=n;q.onerror=()=>{lkSt=3};document.head.appendChild(q)};const D=()=>H3._.defs,sn=()=>{const o={};for(const k in D())o[k]=[D()[k].build,D()[k].pose,D()[k].scale];return o};let o0;const F=['looktex.js','look.js','rig.js','np.js','lkelf.js','nb.js','mk1.js','mob1.js','mk2.js','mob2.js','mob3.js','mob4.js','mob5.js','mob6.js','mob7.js','mob8.js','mob9.js','mob10.js','mob11n.js','mob12n.js','mob13.js','mob14.js','mob15.js','mob16.js','mob17.js','mob18.js','mob20.js','lookfield.js'],go=i=>{if(i===3){if(!(window.LOOK&&LOOK.ground)){lkSt=3;return}o0=sn()}if(i>=F.length){const n=sn();for(const k in n)if(o0[k]&&n[k].some((v,j)=>v!==o0[k][j]))lkM.push([k,o0[k],n[k]]);lkSt=2;return}ad(F[i],()=>go(i+1))};go(0)}if(lkSt===2&&LOOK.on!==w){LOOK.set(w);lkBody(w);if(zone&&zone.big){if(H3.vilBig)H3.vilBig.off();blClear()};if(window.NP&&zone&&!zone.big)try{H3.scenery(zone,zone.i===VILLAGE)}catch(e){console.log('새 물건',e)}}}
+function lkTick(){const w=lkWant();if(w&&!lkSt){lkSt=1;const ad=(f,n)=>{const q=document.createElement('script');q.src=f;q.onload=n;q.onerror=()=>{lkSt=3};document.head.appendChild(q)};const D=()=>H3._.defs,sn=()=>{const o={};for(const k in D())o[k]=[D()[k].build,D()[k].pose,D()[k].scale];return o};let o0;const F=['looktex.js','look.js','rig.js','thin.js','np.js','lkelf.js','nb.js','mk1.js','mob1.js','mk2.js','mob2.js','mob3.js','mob4.js','mob5.js','mob6.js','mob7.js','mob8.js','mob9.js','mob10.js','mob11n.js','mob12n.js','mob13.js','mob14.js','mob15.js','mob16.js','mob17.js','mob18.js','mob20.js','lookfield.js'],go=i=>{if(i===3){if(!(window.LOOK&&LOOK.ground)){lkSt=3;return}o0=sn()}if(i>=F.length){const n=sn();for(const k in n)if(o0[k]&&n[k].some((v,j)=>v!==o0[k][j]))lkM.push([k,o0[k],n[k]]);lkSt=2;return}ad(F[i],()=>go(i+1))};go(0)}if(lkSt===2&&LOOK.on!==w){LOOK.set(w);lkBody(w);if(zone&&zone.big){if(H3.vilBig)H3.vilBig.off();blClear()};if(window.NP&&zone&&!zone.big)try{H3.scenery(zone,zone.i===VILLAGE)}catch(e){console.log('새 물건',e)}}}
 // 저절로 맞추기(SET.lk 2): 화질을 끝까지 낮춰도 초당 24장이 안 되는 것이 두 번(3초쯤) 이어지면 지금 그림으로 내려간다. 구역을 옮길 때 다시 올리지 않는다(왔다 갔다 하면 더 불편하다)
 function lkEase(ms){if(SET.lk!==2||lkLow||lkSt!==2)return;if(SET.q?ms>42:qlv===3&&ms>42){if(++lkSlow>=2){lkLow=1;qMode();say('휴대폰이 버거워해서 가벼운 그림으로 바꿨다.','#ffe08a')}}else lkSlow=0}
 // 새 모형과 옛 모형을 갈아 끼운다. lkM: [이름, 옛 [만들기, 움직임, 크기], 새 것]
@@ -10407,7 +10407,7 @@ function coHear(){const R=CO.room;if(!R)return;const now=performance.now(),seen=
     if(f.z!==z||f.vz!==(coN(s.vz,0,1e6)|0))f.vt=now;
     if(SN.farIn&&zone&&coOk()&&z===zone.i)SN.farIn(f,s.s,{p:(typeof sPx==='function'?sPx(f.sx,f.sy):f.sx-pl.x)/420,d:Math.hypot(f.sx-pl.x,f.sy-pl.y)});Object.assign(f,{at:now,nm:String(s.nm||'').slice(0,12),lv:coN(s.lv,1,999)|0,z,vz:coN(s.vz,0,1e6)|0,x:coN(a[0],0,GW),y:coN(a[1],0,GH),dir:coN(a[2],0,1400)/100-7,mv:a[3]===1,hp:coN(a[5],0,1)});coSoulHear(f,s.g);f.gs=1;cgHear(f,s,now);
     f.ver=typeof s.b==='string'?s.b.slice(0,20):'';if(Array.isArray(s.o)){f.pn=coN(s.o[0],0,1e6)|0;f.al=coN(s.o[1],0,999)|0;const q=s.o[2]&&typeof s.o[2]==='object'&&CO.me?s.o[2][CO.me]:undefined,t0=CO.pg&&CO.pg.m.get(q);if(t0!==undefined&&f.pq!==q){f.pq=q;f.rt=now-t0}}csHear(f,s.w,now);fdHear(f,s.fd,now);if(s.mm)fdMm(f,s.mm,now)}
-  for(const[k,f]of CO.F)if(!seen.has(k)){CO.F.delete(k);if(CO.old){CO.old.set(k,f);if(CO.old.size>20)CO.old.delete(CO.old.keys().next().value)}coSnd('leave');if(zone&&f.z===zone.i&&coOk())coNews(f,'접속을 끊었다.')}}
+  for(const[k,f]of CO.F)if(!seen.has(k)){CO.F.delete(k);if(CO.old){CO.old.set(k,f);if(CO.old.size>20)CO.old.delete(CO.old.keys().next().value)}setTimeout(()=>{if(CO.F.has(k))return;coSnd('leave');if(zone&&f.z===zone.i&&coOk())coNews(f,'접속을 끊었다.')},6000)}}
 // 창을 닫으면 바로 나간 것으로, 다른 앱으로 가면 쉬는 중으로 알린다(멈춘 모습이 친구 화면에 남지 않게)
 addEventListener('pagehide',()=>{if(CO.room)CO.room.presence({bye:1})});addEventListener('pageshow',()=>{if(CO.room){CO.room.presence({bye:null});CO.T=0}});document.addEventListener('visibilitychange',()=>{if(!CO.room)return;if(document.hidden)CO.room.presence({z:-1,w:null});else CO.T=0});
 // 다른 사람의 모습: 그 종족과 직업의 기본 차림으로 그린다(장비는 보내지 않는다)
@@ -11295,7 +11295,6 @@ if(window.FXELF&&window.VFX){FXELF(FXK,{get pl(){return pl},get zone(){return zo
  const im=impact;impact=function(m,ux,uy,crit,fin,heavy){if(!VFE.use())return im(m,ux,uy,crit,fin,heavy);const n=fx.length;im(m,ux,uy,crit,fin,heavy);fx.length=Math.min(n,fx.length);if(!fin&&!heavy)m.flash=Math.min(m.flash||0,.05);VFE.hit(m,fin||heavy,m.hp<=0)};
  const sp=spark;spark=function(x,y,c,...a){if(!VFE.skip(c))sp(x,y,c,...a)};
  const rg=ring;ring=function(x,y,R,c,...a){if(!VFE.skip(c))rg(x,y,R,c,...a)}}
-/*VFWARM*/if(window.VFX){const K=Object.keys(VFX.T);let i=0,c=null;const id=setInterval(()=>{if(VFX.why||i>=K.length*2){clearInterval(id);return}if(!VFX.ready())return;if(!c){c=document.createElement('canvas');c.width=c.height=64}const M={a:1,b:0,c:0,d:1,e:0,f:0},L=VFX.swap([]);try{VFX.add({k:K[i>>1],x:32,y:32,h:0,r:20,T:9,hi:'#ffffff',lo:'#888888',a:i&1?.6:0,i:i&1?0:1,b:[.5,0,0,0],lay:1,keep:1,out:0,d:-.5});VFX.draw(c.getContext('2d'),M,M,1,64,64)}finally{VFX.swap(L)}i++},60)}
 /*PERFTEST*/
 // ── 이 기기에서 빠르기 재기 ── (개발3팀, patch_perftest.py가 붙인다. 관리자만) 평원의 같은 자리에서 지금 그림과 새 그림을 번갈아 돌려 한 장면에 걸린 시간을 견준다
 // 재는 동안만 화질을 붙들고, 끝나거나 그만두면 설정을 처음대로 돌린다(저장하지 않는다). 잰 값은 이 화면에만 보이고 밖으로 보내지 않는다
@@ -11545,7 +11544,7 @@ if(window.MENUSKIN)MENUSKIN.start();
 })();
 </script>
 <script src="mq.js"></script><script src="account.js"></script>
-<script>/*NEWVER*/(function(){const V='a4ce996c74';let on=false,NV='',NT='',mode='',later=false,wasTown=false,lastLook=0,box=null;
+<script>/*NEWVER*/(function(){const V='f16684348c';let on=false,NV='',NT='',mode='',later=false,wasTown=false,lastLook=0,box=null;
 const CSS='#nvBox{position:fixed;left:50%;transform:translateX(-50%);z-index:9999;font-family:inherit;word-break:keep-all}'
 +'#nvBox.pill{top:calc(env(safe-area-inset-top,0px) + 4px)}'
 +'#nvBox.pill button{padding:5px 12px;font:600 12px/1.3 inherit;color:#1a1408;background:#ffd76a;border:1px solid #8a6a20;border-radius:999px;box-shadow:0 2px 8px #0008;white-space:nowrap;opacity:.94}'
