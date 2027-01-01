@@ -8838,48 +8838,51 @@ function frame1(ts){coSend(ts);const raw=Math.min(100,ts-last);if(raw<100&&!paus
 // 한 장면에서 오류가 나도 다음 장면은 이어 간다. 다음 장면을 먼저 약속해 두므로 게임이 통째로 멈추지 않는다
 const errs={};function frame(ts){requestAnimationFrame(frame);try{frame1(ts)}catch(e){last=ts;const k=String(e&&e.message);if(!errs[k]){errs[k]=1;console.error('장면 오류',e)}}}
 // ── 함께 하기(원정대) ── 마스터 2027-01-01 18:51 「같이 접속해서 플레이 할수 있는걸루」. 전용 주소에만 들어간다(build_exp.sh)
-// 방 번호로 만난다(rogue/mq.js의 공용 중계). 저장과 진행은 저마다 제 것이고, 같은 구역에 있으면 친구가 보이며 몬스터의 체력을 둘이 함께 깎는다
+// 이 주소로 들어오면 저절로 「모두의 세계」에서 만난다(마스터 20:07 「그냥 링크만 있음 다같이 만날수 있도록」). 번호를 넣으면 그 방 사람끼리만(rogue/mq.js의 공용 중계). 저장과 진행은 저마다 제 것이고, 같은 구역에 있으면 친구가 보이며 몬스터의 체력을 둘이 함께 깎는다
 // 몬스터는 저마다 제 기기에서 움직인다(자리는 서로 다를 수 있다). 같은 몬스터는 「종류#차례」로 맞추고, 내가 준 피해를 알려 서로 빼 준다
 // 받은 값은 믿지 않는다: 숫자는 coN으로 자르고, 글은 화면에 textContent로만 쓴다
-const COV={send:.12,boss:1.6,room:'baekcheung-coop'},CO={room:null,code:'',f:null,T:0,vz:0,d:{},cnt:{},sw:0,swP:0,er:0};
+const COV={send:.16,boss:1.6,room:'baekcheung-coop',world:'world',max:8},CO={room:null,code:'',F:new Map(),T:0,vz:0,d:{},cnt:{},L:[],sw:0,swP:0,er:0};
 const coN=(v,a,b,d)=>{v=+v;return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d===undefined?a:d},coOn=()=>!!CO.room,coOk=()=>coOn()&&zone&&!dmOn&&!(typeof hnOn==='function'&&hnOn())&&!zone.big&&!(P&&(P.bg||P.ct));
-const coSame=()=>{const f=CO.f;return!!(f&&coOk()&&f.z===zone.i&&performance.now()-f.at<4000)};
-function coEnter(){CO.vz=(CO.vz+1)%1e6;CO.d={};CO.cnt={};CO.L=[];if(CO.f)CO.f.base=null}
-function coTick(dt){if(!coOn()||!zone)return;const f=CO.f,same=coSame();
-  // 내가 준 피해를 센다(친구가 준 것을 빼기 전에)
+// 같은 구역에 있는 사람들(가까운 순서로 COV.max명까지)
+const coHere=()=>{if(!coOk())return[];const now=performance.now(),L=[];for(const f of CO.F.values())if(f.z===zone.i&&now-f.at<4000)L.push(f);return L.length>COV.max?L.sort((a,b)=>Math.hypot(a.x-pl.x,a.y-pl.y)-Math.hypot(b.x-pl.x,b.y-pl.y)).slice(0,COV.max):L};
+function coEnter(){CO.vz=(CO.vz+1)%1e6;CO.d={};CO.cnt={};CO.L=[];for(const f of CO.F.values())f.base=null}
+function coTick(dt){if(!coOn()||!zone)return;const H=coHere();
   // 한 번에 쓰러져 목록에서 빠진 몬스터: 남아 있던 체력만큼 내가 준 것으로 센다
-  if(CO.L&&CO.L.length){const S=new Set(zone.mobs);CO.L=CO.L.filter(m=>{if(S.has(m))return true;if(m.cl>0)CO.d[m.cid]=(CO.d[m.cid]||0)+m.cl;return false})}
-  for(const m of zone.mobs){if(m.cid===undefined){(CO.L=CO.L||[]).push(m);const k=String(m.src||m.name||'m').slice(0,24);CO.cnt[k]=(CO.cnt[k]||0)+1;m.cid=k+'#'+CO.cnt[k];m.cl=m.hp;if(m.boss&&same){m.hp*=COV.boss;m.maxHp*=COV.boss;m.cl=m.hp}}
+  if(CO.L.length){const S=new Set(zone.mobs);CO.L=CO.L.filter(m=>{if(S.has(m))return true;if(m.cl>0)CO.d[m.cid]=(CO.d[m.cid]||0)+m.cl;return false})}
+  // 내가 준 피해를 센다(남이 준 것을 빼기 전에)
+  for(const m of zone.mobs){if(m.cid===undefined){CO.L.push(m);const k=String(m.src||m.name||'m').slice(0,24);CO.cnt[k]=(CO.cnt[k]||0)+1;m.cid=k+'#'+CO.cnt[k];m.cl=m.hp;if(m.boss&&H.length){m.hp*=COV.boss;m.maxHp*=COV.boss;m.cl=m.hp}}
     if(m.hp<m.cl)CO.d[m.cid]=(CO.d[m.cid]||0)+(m.cl-Math.max(0,m.hp));m.cl=m.hp}
-  if(same){if(!f.base||f.bv!==f.vz){f.base=Object.assign({},f.d);f.bv=f.vz}
-    for(const m of zone.mobs){if(!(m.hp>0)||m.guard)continue;const v=(f.d[m.cid]||0)-(f.base[m.cid]||0),q=v-(m.cf||0);if(q>0){m.cf=v;m.hp=Math.max(0,m.hp-q);m.cl=m.hp;m.hit=Math.max(m.hit||0,.12);if(m.st==='idle')m.st='chase'}}
+  for(const f of H){if(!f.base||f.bv!==f.vz){f.base=Object.assign({},f.d);f.bv=f.vz;f.cf={}}
+    for(const m of zone.mobs){if(!(m.hp>0)||m.guard)continue;const v=(f.d[m.cid]||0)-(f.base[m.cid]||0),q=v-(f.cf[m.cid]||0);if(q>0){f.cf[m.cid]=v;m.hp=Math.max(0,m.hp-q);m.cl=m.hp;m.hit=Math.max(m.hit||0,.12);if(m.st==='idle')m.st='chase'}}
     f.sx+=(f.x-f.sx)*Math.min(1,dt*12);f.sy+=(f.y-f.sy)*Math.min(1,dt*12);if(f.mv)f.walk+=dt*9;if(f.sw>0)f.sw-=dt}
-  if(pl.swing>0&&!(CO.swP>0))CO.sw=(CO.sw+1)%1e6;CO.swP=pl.swing;coChip()}
-function coSend(ts){if(!coOn()||!P||ts-CO.T<COV.send*1000)return;CO.T=ts;const ok=coOk(),d={};let n=0;if(ok)for(const k in CO.d){if(n++>140)break;d[k]=Math.round(CO.d[k])}const j=typeof jobOf==='function'&&jobOf();
+  if(pl.swing>0&&!(CO.swP>0))CO.sw=(CO.sw+1)%1e6;CO.swP=pl.swing;coChip(H)}
+function coSend(ts){if(!coOn()||!P||!P.intro||slot<0||ts-CO.T<COV.send*1000)return;CO.T=ts;const ok=coOk(),d={};let n=0;if(ok)for(const k in CO.d){if(n++>140)break;d[k]=Math.round(CO.d[k])}const j=typeof jobOf==='function'&&jobOf();
   CO.room.presence({v:1,nm:String(P.name||'').slice(0,12),r:P.race,j:j?j.k:'',lv:P.lv,z:ok?zone.i:-1,vz:CO.vz,p:[Math.round(pl.x),Math.round(pl.y),Math.round(((pl.dir||0)+7)*100),pl.mv?1:0,CO.sw,+(pl.hp/stats().maxHp).toFixed(2)],d}).catch(e=>{if(!CO.er){CO.er=1;console.error('함께 하기: 보내기',e&&e.message)}})}
-function coHear(){const R=CO.room;if(!R)return;const p=R.peers().find(p=>!p.sameTab&&p.presence&&p.presence.v===1&&Array.isArray(p.presence.p));
-  if(!p){if(CO.f&&performance.now()-CO.f.at>5000){CO.f=null;say('친구가 나갔다.','#ffcf8a')}return}
-  const s=p.presence,a=s.p,race=Object.hasOwn(RACE,s.r)?s.r:'barb',now=performance.now();let f=CO.f;
-  if(!f||f.peer!==p.peer){f=CO.f={peer:p.peer,sx:coN(a[0],0,GW),sy:coN(a[1],0,GH),walk:0,sw:0,swn:-1,d:{},race:'',job:'',P:null};say('친구가 들어왔다. 같은 구역에서 만나면 함께 싸운다.','#8fe0ff');SN.p('bell')}
-  const jk=JOB[race]&&typeof s.j==='string'&&Object.hasOwn(JOB[race],s.j)?s.j:'';if(f.race!==race||f.job!==jk){f.race=race;f.job=jk;const o=newSave();o.race=race;o.name='';o.job={};if(jk)o.job[race]={k:jk,st:'',l:1,n:0};f.P=o}
-  const d={};if(s.d&&typeof s.d==='object'){let n=0;for(const k in s.d){if(n++>160)break;if(typeof k==='string'&&k.length<40)d[k]=coN(s.d[k],0,1e12)}}
-  const z=coN(s.z,-1,1e5,-1)|0,sw=coN(a[4],0,1e6)|0;if(f.swn>=0&&sw!==f.swn)f.sw=.3;f.swn=sw;
-  if(f.z!==z){f.sx=coN(a[0],0,GW);f.sy=coN(a[1],0,GH)}Object.assign(f,{at:now,nm:String(s.nm||'').slice(0,12),lv:coN(s.lv,1,999)|0,z,vz:coN(s.vz,0,1e6)|0,x:coN(a[0],0,GW),y:coN(a[1],0,GH),dir:coN(a[2],0,1400)/100-7,mv:a[3]===1,hp:coN(a[5],0,1),d})}
-// 친구의 모습: 그 종족과 직업의 기본 차림으로 그린다(장비는 보내지 않는다)
-function coDraw(E,t){if(!coSame())return;const f=CO.f,keep=P;try{P=f.P;E.push(heroLook({look:'',front:0,x:f.sx,y:f.sy+10,dir:f.dir,run:null,moving:f.mv,swing:Math.min(1,Math.max(0,f.sw/.3)),hit:0,spin:0,roll:0,dash:false,move:null}))}catch(e){}finally{P=keep}}
-function coName(){if(!coSame())return;const f=CO.f,s=(f.nm||'친구')+' Lv.'+f.lv;g.save();g.font='700 10px "IBM Plex Sans KR",sans-serif';g.textAlign='center';g.fillStyle='#000b';g.fillText(s,f.sx+1,f.sy-37);g.fillStyle='#8fe0ff';g.fillText(s,f.sx,f.sy-38);g.fillStyle='#0009';g.fillRect(f.sx-16,f.sy-34,32,4);g.fillStyle='#6fd36f';g.fillRect(f.sx-16,f.sy-34,32*f.hp,4);g.restore()}
-function coChip(){let e=$('coc');if(!coOn()){if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='coc';e.setAttribute('role','status');$('app').append(e)}const f=CO.f,t=!f?'방 '+CO.code+' · 친구를 기다린다':coSame()?'함께 싸우는 중 · '+(f.nm||'친구'):f.z>=0&&ZONES[f.z]?(f.nm||'친구')+' · '+flo(f.z)+'층 '+ZONES[f.z].n:(f.nm||'친구')+' · 다른 곳';if(e.textContent!==t)e.textContent=t}
-async function coJoin(code){code=String(code).replace(/\D/g,'').slice(0,6);if(code.length<4)return'방 번호는 숫자 네 자리 이상이다.';if(typeof mqOpen!=='function')return'이 주소에서는 함께 할 수 없다.';try{if(CO.room)await coBye();const ns=CO.ns||(CO.ns=await mqOpen());CO.room=await ns.join(COV.room+'-'+code);CO.code=code;CO.f=null;CO.room.onPeers(coHear);try{localStorage.setItem('baekcheung-coop',code)}catch(e){}return''}catch(e){return'서버에 닿지 못했다. 인터넷을 확인하자.'}}
-async function coBye(){const R=CO.room;CO.room=null;CO.f=null;CO.code='';try{localStorage.removeItem('baekcheung-coop')}catch(e){}coChip();if(R)try{await R.leave()}catch(e){}}
+function coHear(){const R=CO.room;if(!R)return;const now=performance.now(),seen=new Set();
+  for(const p of R.peers()){if(p.sameTab||!p.presence||p.presence.v!==1||!Array.isArray(p.presence.p))continue;seen.add(p.peer);
+    const s=p.presence,a=s.p,race=Object.hasOwn(RACE,s.r)?s.r:'barb';let f=CO.F.get(p.peer);
+    if(!f){if(CO.F.size>=40)continue;f={peer:p.peer,sx:coN(a[0],0,GW),sy:coN(a[1],0,GH),walk:0,sw:0,swn:-1,d:{},race:'',job:'',P:null,z:-2};CO.F.set(p.peer,f)}
+    const jk=JOB[race]&&typeof s.j==='string'&&Object.hasOwn(JOB[race],s.j)?s.j:'';if(f.race!==race||f.job!==jk){f.race=race;f.job=jk;const o=newSave();o.race=race;o.name='';o.job={};if(jk)o.job[race]={k:jk,st:'',l:1,n:0};f.P=o}
+    const d={};if(s.d&&typeof s.d==='object'){let n=0;for(const k in s.d){if(n++>160)break;if(typeof k==='string'&&k.length<40)d[k]=coN(s.d[k],0,1e12)}}
+    const z=coN(s.z,-1,1e5,-1)|0,sw=coN(a[4],0,1e6)|0;if(f.swn>=0&&sw!==f.swn)f.sw=.3;f.swn=sw;
+    if(f.z!==z){f.sx=coN(a[0],0,GW);f.sy=coN(a[1],0,GH);if(zone&&z===zone.i&&coOk()&&f.z!==-2)say((String(s.nm||'').slice(0,12)||'누군가')+josaOf(String(s.nm||'').slice(0,12)||'누군가','이가')+' 이 구역에 왔다.','#8fe0ff')}
+    Object.assign(f,{at:now,nm:String(s.nm||'').slice(0,12),lv:coN(s.lv,1,999)|0,z,vz:coN(s.vz,0,1e6)|0,x:coN(a[0],0,GW),y:coN(a[1],0,GH),dir:coN(a[2],0,1400)/100-7,mv:a[3]===1,hp:coN(a[5],0,1),d})}
+  for(const[k,f]of CO.F)if(!seen.has(k)&&now-f.at>5000)CO.F.delete(k)}
+// 다른 사람의 모습: 그 종족과 직업의 기본 차림으로 그린다(장비는 보내지 않는다)
+function coDraw(E,t){const keep=P;for(const f of coHere()){try{P=f.P;E.push(heroLook({look:'',front:0,x:f.sx,y:f.sy+10,dir:f.dir,run:null,moving:f.mv,swing:Math.min(1,Math.max(0,f.sw/.3)),hit:0,spin:0,roll:0,dash:false,move:null}))}catch(e){}finally{P=keep}}}
+function coName(){const H=coHere();if(!H.length)return;g.save();g.font='700 10px "IBM Plex Sans KR",sans-serif';g.textAlign='center';for(const f of H){const s=(f.nm||'모험가')+' Lv.'+f.lv;g.fillStyle='#000b';g.fillText(s,f.sx+1,f.sy-37);g.fillStyle='#8fe0ff';g.fillText(s,f.sx,f.sy-38);g.fillStyle='#0009';g.fillRect(f.sx-16,f.sy-34,32,4);g.fillStyle='#6fd36f';g.fillRect(f.sx-16,f.sy-34,32*f.hp,4)}g.restore()}
+function coChip(H){let e=$('coc');if(!coOn()||!P||slot<0){if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='coc';e.setAttribute('role','status');$('app').append(e)}H=H||coHere();const n=CO.F.size,w=CO.code?'방 '+CO.code:'모두의 세계',t=H.length?'함께 싸우는 중 · '+(H.length===1?(H[0].nm||'모험가'):(H.length+1)+'명'):n?w+' · '+(n+1)+'명 접속':w+' · 나 혼자';if(e.textContent!==t)e.textContent=t}
+async function coJoin(code){code=String(code||'').replace(/\D/g,'').slice(0,6);if(code&&code.length<4)return'방 번호는 숫자 네 자리 이상이다.';if(typeof mqOpen!=='function')return'이 주소에서는 함께 할 수 없다.';try{if(CO.room)await coBye(1);const ns=CO.ns||(CO.ns=await mqOpen());CO.room=await ns.join(COV.room+'-'+(code||COV.world));CO.code=code;CO.F.clear();CO.room.onPeers(coHear);try{if(code)localStorage.setItem('baekcheung-coop',code);else localStorage.removeItem('baekcheung-coop')}catch(e){}return''}catch(e){return'서버에 닿지 못했다. 인터넷을 확인하자.'}}
+async function coBye(keep){const R=CO.room;CO.room=null;CO.F.clear();CO.code='';if(!keep)try{localStorage.setItem('baekcheung-coop','off')}catch(e){}coChip();if(R)try{await R.leave()}catch(e){}}
 // 첫 화면의 단추와 창
 (()=>{const st=document.createElement('style');st.textContent='#cob{left:auto!important;right:calc(16px + env(safe-area-inset-right,0px))!important;top:58px!important;white-space:nowrap}#coc{position:absolute;left:50%;top:calc(6px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:6;max-width:62vw;padding:3px 10px;border-radius:999px;background:#0e1a24d9;border:1px solid #3a6a86;color:#bfeaff;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}#cow{position:fixed;inset:0;z-index:99990;display:grid;place-items:center;background:#0009;padding:16px}#cow,#cow *{box-sizing:border-box}#cow[hidden]{display:none}#cow .bx{width:min(100%,360px);background:#14202a;border:1px solid #3a6a86;border-radius:12px;padding:18px;color:#eaf6ff;font-size:15px;line-height:1.55;word-break:keep-all;text-wrap:pretty}#cow h2{margin:0 0 8px;font-size:18px;color:#8fe0ff}#cow p{margin:6px 0}#cow input{display:block;width:100%;margin-top:8px;min-height:48px;padding:0 12px;border-radius:8px;border:1px solid #3a6a86;background:#0a1118;color:#fff;font-size:22px;letter-spacing:.2em;text-align:center}#cow .r{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#cow button{flex:1 1 120px;min-height:44px;border-radius:8px;border:1px solid #3a6a86;background:#1c2c3a;color:#eaf6ff;font-size:15px;font-weight:700}#cow button.p{background:#2a9ad0;border-color:#8fe0ff;color:#04121a}#cow .e{color:#ff9a8a;min-height:1.5em}';document.head.append(st);
   const w=document.createElement('div');w.id='cow';w.hidden=true;w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');document.body.append(w);for(const ev of['keydown','keyup','keypress','pointerdown','mousedown','touchstart','click','wheel'])w.addEventListener(ev,e=>e.stopPropagation());
-  const open=err=>{const on=coOn();w.innerHTML='<div class="bx"><h2>함께 하기</h2>'+(on?'<p>방 <b></b>에 들어와 있다. 친구에게 이 번호를 알려 주자. 게임을 시작해 같은 구역에서 만나면 함께 싸운다.</p><div class="r"><button data-k="bye">방 나가기</button><button data-k="x" class="p">닫기</button></div>':'<p>친구와 같은 번호를 넣으면 만난다. 캐릭터와 저장은 저마다 제 것이고, 같은 구역에 있으면 서로 보이며 몬스터를 함께 잡는다.</p><input id="coI" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="방 번호"><p class="e" role="alert"></p><div class="r"><button data-k="new">새 번호 만들기</button><button data-k="go" class="p">들어가기</button><button data-k="x">닫기</button></div>')+'</div>';if(on)w.querySelector('b').textContent=CO.code;else{w.querySelector('.e').textContent=err||'';w.querySelector('input').focus({preventScroll:true})}w.hidden=false};
-  let busy=false;w.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||busy)return;const k=b.dataset.k;if(k==='x'){w.hidden=true;return}if(k==='bye'){await coBye();btn();return open()}if(k==='new'){w.querySelector('input').value=String(1000+Math.floor(Math.random()*9000));return}
-    if(k==='go'){busy=true;const r=await coJoin(w.querySelector('input').value);busy=false;btn();open(r)}});
-  let ab=null;const btn=()=>{const o=$('opn'),on=o&&!o.hidden&&o.querySelector('button.k.l');if(!on){if(ab){ab.remove();ab=null}return}if(!ab||!ab.isConnected){ab=document.createElement('button');ab.className='k';ab.id='cob';ab.addEventListener('click',e=>{e.stopPropagation();open()});o.append(ab)}const t=coOn()?'함께 · 방 '+CO.code:'함께 하기';if(ab.textContent!==t)ab.textContent=t};
+  const open=err=>{const on=coOn();w.innerHTML='<div class="bx"><h2>함께 하기</h2><p class="s"></p><p>캐릭터와 저장은 저마다 제 것이고, 같은 구역에 있으면 서로 보이며 몬스터를 함께 잡는다.</p><input id="coI" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="방 번호" placeholder="방 번호"><p class="e" role="alert"></p><div class="r"><button data-k="go" class="p">이 번호의 방으로</button><button data-k="world">모두의 세계로</button><button data-k="bye">혼자 하기</button><button data-k="x">닫기</button></div></div>';w.querySelector('.s').textContent=!on?'지금은 혼자 하고 있다.':CO.code?'방 '+CO.code+'에 있다. 같은 번호를 넣은 사람만 만난다.':'모두의 세계에 있다. 이 주소로 들어온 사람은 누구나 만난다.';w.querySelector('.e').textContent=err||'';w.hidden=false};
+  let busy=false;w.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||busy)return;const k=b.dataset.k;if(k==='x'){w.hidden=true;return}if(k==='bye'){await coBye();btn();return open()}if(k==='world'){busy=true;const r=await coJoin('');busy=false;btn();return open(r)}
+    if(k==='go'){const v=w.querySelector('input').value.replace(/\D/g,'');if(v.length<4)return open('방 번호는 숫자 네 자리 이상이다.');busy=true;const r=await coJoin(v);busy=false;btn();open(r)}});
+  let ab=null;const btn=()=>{const o=$('opn'),on=o&&!o.hidden&&o.querySelector('button.k.l');if(!on){if(ab){ab.remove();ab=null}return}if(!ab||!ab.isConnected){ab=document.createElement('button');ab.className='k';ab.id='cob';ab.addEventListener('click',e=>{e.stopPropagation();open()});o.append(ab)}const t=!coOn()?'혼자 하는 중':CO.code?'함께 · 방 '+CO.code:'함께 · 모두의 세계';if(ab.textContent!==t)ab.textContent=t};
   new MutationObserver(btn).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});btn();
-  let c='';try{c=localStorage.getItem('baekcheung-coop')||''}catch(e){}if(/^\d{4,6}$/.test(c))setTimeout(()=>coJoin(c).then(btn),800)})();
+  let c='';try{c=localStorage.getItem('baekcheung-coop')||''}catch(e){}const auto=()=>{let q='';try{q=localStorage.getItem('baekcheung-coop')||''}catch(e){}if(q==='off'||coOn())return;coJoin(/^\d{4,6}$/.test(q)?q:'').then(btn)};setTimeout(auto,800);setInterval(auto,25000)})();
 function start(data){
   resize();const L=chars();P=L.length?migrate(load(L[0])):newSave();
   // 새 버전으로 바뀌는 순간에는 하던 캐릭터를 그대로 잇는다
