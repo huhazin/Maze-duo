@@ -1019,7 +1019,7 @@ H3.def('nw:chip', () => { const root = new TH.Group, a = G(root, 0, 0, 0); add(a
     false;
     if (v === 1) {
      s.position.set(p[0], 0, p[1]);
-     s.scale.set(1, y === 19 ? .6 : 1, 1);
+     s.scale.set(H3.iso && x > 0 && x < 25 ? 1.28 : 1, y === 19 ? .6 : 1, 1);
      wall4(s, x, y);
     } else (R() < .6 ? rubble : oldTree(0))(s);
    }
@@ -1248,7 +1248,7 @@ H3.def('nw:chip', () => { const root = new TH.Group, a = G(root, 0, 0, 0); add(a
   g.globalCompositeOperation = "multiply";
   g.imageSmoothingEnabled = true;
   const qv = H3.yaw && H3.qvm, ox = cam.x + cam.w / 2, oy = cam.y + cam.h / 2, QP = (x, y) => qv ? [ox + qv[0] * (x - ox) + qv[2] * (y - oy), oy + qv[1] * (x - ox) + qv[3] * (y - oy)] : [x, y], up = h => (h || 0) * 15.8;
-  if (qv) { g.save(); g.beginPath(); g.rect(cam.x - 20, cam.y - 20, cam.w + 40, cam.h + 40); g.translate(ox, oy); g.transform(qv[0], qv[1], qv[2], qv[3], 0, 0); g.translate(-ox, -oy); g.drawImage(LM, 0, -120, 832, 760); g.rect(1, -119, 830, 758); g.fillStyle = H3.qvEdge || (H3.qvEdge = (() => { const p = LM.getContext("2d").getImageData(2, 200, 1, 1).data; return "rgb(" + p[0] + "," + p[1] + "," + p[2] + ")"; })()); g.fill("evenodd"); g.restore(); } else
+  if (qv) { g.save(); g.beginPath(); g.rect(cam.x - 20, cam.y - 20, cam.w + 40, cam.h + 40); g.translate(ox, oy); g.transform(qv[0], qv[1], qv[2], qv[3], 0, 0); g.translate(-ox, -oy); g.drawImage(LM, 0, -120, 832, 760); g.rect(0, -120, 832, 760); g.fillStyle = H3.qvEdge || (H3.qvEdge = (() => { const p = LM.getContext("2d").getImageData(2, 200, 1, 1).data; return "rgb(" + p[0] + "," + p[1] + "," + p[2] + ")"; })()); g.fill("evenodd"); g.restore(); } else
   g.drawImage(LM, 0, -120, 832, 760);
   g.globalCompositeOperation = "screen";
   const see = (x, y, r) => qv || x > cam.x - r && x < cam.x + cam.w + r && y > cam.y - r && y < cam.y + cam.h + r;

@@ -7,20 +7,30 @@ const soft = (g, x, y, a, b, al, col) => { const q = g.createRadialGradient(0, 0
 const blob = (g, x, y, a, b, c, s, al) => { g.globalAlpha = al == null ? 1 : al; g.fillStyle = c; g.beginPath(); for (let i = 0; i <= 40; i++) { const t = i / 40 * 6.2832, k = 1 + .07 * sin(t * 3 + s) + .05 * sin(t * 5 + s * 2) + .025 * sin(t * 9 + s); g.lineTo(x + cos(t) * a * k, y + sin(t) * b * k); } g.closePath(); g.fill(); g.globalAlpha = 1; };
 const gray = (v, w) => 'rgb(' + [v + w, v, v - w].map(q => Math.max(0, Math.min(255, Math.round(q)))).join() + ')';
 
+const QU=.7071/Math.sqrt(.613),QW=z=>typeof qvWant==='function'&&qvWant(z);
+// 쿼터뷰의 돌계단: 디딤판은 땅에 눕고 챌판과 오른쪽 옆면은 선다
+const stairs = (g, r, X, w, t0, t1, k0) => { const n = 8, RH = (t1 - t0) / n, b1 = t1 + 40, DP = (b1 - t1 + 14) / n, cx = X + w / 2, poly = (c, P) => { g.fillStyle = c; g.beginPath(); P.forEach(([x, y, h], i) => g[i ? 'lineTo' : 'moveTo'](x - h * QU, y - h * QU)); g.closePath(); g.fill(); };
+  const s = g.createLinearGradient(X + w, 0, X + w + 46, 0); s.addColorStop(0, 'rgba(6,5,20,.5)'); s.addColorStop(1, 'rgba(6,5,20,0)'); g.fillStyle = s; g.fillRect(X + w, t1, 46, b1 - t1);
+  for (let k = 0; k < n; k++) { const h = (n - k) * RH, y0 = b1 - (n - k) * DP, y1 = y0 + DP, v = (222 - k * 10) * k0, B = (a, b, ca, cb) => { poly(ca, [[a, y0, h], [b, y0, h], [b, y1, h], [a, y1, h]]); poly(cb, [[a, y1, h], [b, y1, h], [b, y1, h - RH], [a, y1, h - RH]]); };
+    poly(ink, [[X + w, y0 - 1, h], [X + w, y1 + .8, h], [X + w, y1 + .8, 0], [X + w, y0 - 1, 0]]); poly(gray(v * .36, -5), [[X + w, y0, h - 1], [X + w, y1, h - 1], [X + w, y1, 1], [X + w, y0, 1]]);
+    B(X, X + w, gray(v, 8), gray(v * .56, -4)); poly(gray(Math.min(255, v * 1.15), 9), [[X, y1 - 1.8, h], [X + w, y1 - 1.8, h], [X + w, y1, h], [X, y1, h]]);
+    for (let j = 0; j < 4; j++) { const a = X + 10 + r() * (w - 20); poly('rgba(20,14,26,.32)', [[a, y0, h], [a + 1.3, y0, h], [a + 1.3, y1, h], [a, y1, h]]); }
+    B(cx - 24, cx + 24, '#43527f', '#28324f'); for (const a of [cx - 21.5, cx + 19]) B(a, a + 2.5, '#c8ac6c', '#8f7846'); poly('rgba(20,14,26,.55)', [[X, y1, h - RH + 1], [X + w, y1, h - RH + 1], [X + w, y1, h - RH], [X, y1, h - RH]]); }
+  for (let k = 0; k < 9; k++) { g.fillStyle = k % 2 ? '#2f3a5e' : '#43527f'; g.fillRect(cx - 24 + k * 5.4, b1, 4.6, 4 + r() * 8); } };
 // ── 기사단 폐허 ── 세 단. 위로 갈수록 밝고 반듯하고, 아래로 갈수록 어둡고 허물어졌다
-H3.fort = (z, c, W, H) => { const g = c.getContext('2d'), r = rng(z.i * 57 + 11), rows = []; g.setTransform(K, 0, 0, K, 0, 0);
+H3.fort = (z, c, W, H) => { const q0 = QW(z), g = c.getContext('2d'), r = rng(z.i * 57 + 11), rows = []; g.setTransform(K, 0, 0, K, 0, 0);
   for (let y = 1; y < H - 1; y++) { let n = 0; for (let x = 1; x < W - 1; x++) if (z.t[y * W + x] === 6) n++; if (n > 4) rows.push(y); } if (!rows.length) return;
   const GW = W * T, top = rows[0] * T, low = rows[rows.length - 1] * T + T;
   // 단마다 다른 바닥
   g.fillStyle = 'rgba(255,232,186,.24)'; g.fillRect(T, T, GW - 2 * T, top - T); g.fillStyle = 'rgba(10,10,38,.4)'; g.fillRect(T, low, GW - 2 * T, H * T - low - T);
   for (let i = 0; i < 46; i++) { const x = T + r() * (GW - 2 * T), y = T * 2 + r() * (top - T * 2.6); g.fillStyle = r() < .5 ? 'rgba(255,246,220,.13)' : 'rgba(120,96,70,.12)'; const w = 26 + r() * 20; g.fillRect(Math.round(x / 16) * 16, Math.round(y / 16) * 16, w, 15); }
   for (let i = 0; i < 30; i++) { const x = T * 1.5 + r() * (GW - 3 * T), y = low + 46 + r() * (H * T - low - 90); if (Math.abs(x - GW / 2) < 60) continue; blob(g, x, y, 12 + r() * 26, 5 + r() * 10, r() < .6 ? '#4c6648' : '#2c3350', i, .3); }
-  { const x = GW / 2, y = 4.1 * T; g.lineWidth = 2; for (const [a, col] of [[78, '#f2dca855'], [70, '#3c4a7a66'], [46, '#f2dca855']]) { g.strokeStyle = col; g.beginPath(); g.ellipse(x, y, a, a * .56, 0, 0, 6.3); g.stroke(); } g.fillStyle = '#34406a55'; g.beginPath(); g.moveTo(x - 22, y - 16); g.lineTo(x + 22, y - 16); g.lineTo(x + 20, y + 4); g.lineTo(x, y + 20); g.lineTo(x - 20, y + 4); g.closePath(); g.fill(); g.fillStyle = '#f2dca866'; g.fillRect(x - 1.6, y - 13, 3.2, 27); g.fillRect(x - 9, y + 4, 18, 3); }
+  { const x = GW / 2, y = 4.1 * T; g.lineWidth = 2; for (const [a, col] of [[78, '#f2dca855'], [70, '#3c4a7a66'], [46, '#f2dca855']]) { g.strokeStyle = col; g.beginPath(); g.ellipse(x, y, a, a * (q0 ? 1 : .56), 0, 0, 6.3); g.stroke(); } if (q0) { g.save(); g.transform(.8, -.8, .8, .8, x - (x + y) * .8, y - (y - x) * .8); } g.fillStyle = '#34406a55'; g.beginPath(); g.moveTo(x - 22, y - 16); g.lineTo(x + 22, y - 16); g.lineTo(x + 20, y + 4); g.lineTo(x, y + 20); g.lineTo(x - 20, y + 4); g.closePath(); g.fill(); g.fillStyle = '#f2dca866'; g.fillRect(x - 1.6, y - 13, 3.2, 27); g.fillRect(x - 9, y + 4, 18, 3); if (q0) g.restore(); }
   const UP = 13, DN = 9; // 옆면이 칸의 위아래로 나오는 길이
   rows.forEach((y, ri) => { const Y = y * T, on = x => x > 0 && x < W - 1 && z.t[y * W + x] === 6, t0 = Y - UP, t1 = Y + T + DN, k0 = 1 - ri * .13;
     // 아래 단에 드리운 그림자
     for (let x = 1; x < W - 1; x++) if (on(x)) { const s = g.createLinearGradient(0, t1, 0, t1 + 46); s.addColorStop(0, 'rgba(6,5,20,.78)'); s.addColorStop(.35, 'rgba(6,5,20,.4)'); s.addColorStop(1, 'rgba(6,5,20,0)'); g.fillStyle = s; g.fillRect(x * T, t1, T, 46); }
-    for (let x = 1; x < W - 1; x++) { if (!on(x) || on(x - 1)) continue; let e = x; while (on(e)) e++; const X = x * T, w = (e - x) * T; g.save(); g.beginPath(); g.rect(X, t0 - 6, w, t1 - t0 + 12); g.clip();
+    for (let x = 1; x < W - 1; x++) { if (!on(x) || on(x - 1)) continue; let e = x; while (on(e)) e++; const X = x * T, w = (e - x) * T; g.save(); if (q0) { const a = X, b = w; g.transform(1, 0, QU, QU, -QU * t1, t1 - QU * t1); } g.beginPath(); g.rect(X, t0 - 6, w, t1 - t0 + 12); g.clip();
       g.fillStyle = ink; g.fillRect(X, t0 - 3, w, t1 - t0 + 6);
       for (let k = 0; k < 4; k++) for (let a = X - r() * 24; a < X + w;) { const b = 17 + r() * 16, v = (112 - k * 17 + r() * 16) * k0; g.fillStyle = gray(v, 3 - k * 3); g.fillRect(a + .7, t0 + 13 + k * 10.1, b - 1.5, 8.7); g.fillStyle = 'rgba(255,255,255,.13)'; g.fillRect(a + .7, t0 + 13 + k * 10.1, b - 1.5, 1.4); a += b; }
       const s = g.createLinearGradient(0, t0 + 12, 0, t1); s.addColorStop(0, 'rgba(8,6,24,.5)'); s.addColorStop(.18, 'rgba(8,6,24,0)'); s.addColorStop(.55, 'rgba(8,6,24,0)'); s.addColorStop(1, 'rgba(8,6,24,.55)'); g.fillStyle = s; g.fillRect(X, t0 + 12, w, t1 - t0 - 12);
@@ -32,6 +42,7 @@ H3.fort = (z, c, W, H) => { const g = c.getContext('2d'), r = rng(z.i * 57 + 11)
       g.restore(); }
     // 돌계단: 벽보다 앞으로 흘러내리며 넓어진다. 디딤판은 밝고 챌판은 어둡다
     for (let x = 1; x < W - 1; x++) { if (on(x) || !(on(x - 1) || x === 1 && 0)) continue; let e = x; while (e < W - 1 && !on(e)) e++; if (e >= W - 1) break; const X = x * T, w = (e - x) * T, n = 8, b0 = t0 - 1, b1 = t1 + 34, h = (b1 - b0) / n, cx = X + w / 2, ex = k => 15 * Math.max(0, (k - 3.2) / (n - 3.2));
+      if (q0) { stairs(g, r, X, w, t0, t1, k0); continue; }
       g.fillStyle = 'rgba(6,5,20,.5)'; g.beginPath(); g.moveTo(X - 6, t1 - 6); g.lineTo(X + w + 10, t1 - 6); g.lineTo(X + w + 34, b1 + 12); g.lineTo(X - 20, b1 + 12); g.closePath(); g.fill();
       for (let k = 0; k < n; k++) { const a = b0 + k * h, d = ex(k), v = (218 - k * 13) * k0, l = X - d, q = w + d * 2; g.fillStyle = ink; g.fillRect(l - 2.5, a - 1, q + 5, h + 3.5); g.fillStyle = gray(v, 8); g.fillRect(l, a, q, h * .58); g.fillStyle = gray(Math.min(255, v * 1.14), 9); g.fillRect(l, a, q, 2); g.fillStyle = gray(v * .5, -4); g.fillRect(l, a + h * .58, q, h * .42);
         for (let j = 0; j < 4; j++) { g.fillStyle = 'rgba(20,14,26,.35)'; g.fillRect(l + 12 + r() * (q - 24), a, 1.2, h * .58); } if (r() < .7) { g.fillStyle = 'rgba(20,14,26,.4)'; const s = r() < .5 ? l : l + q - 7; g.fillRect(s, a, 7, 3); }

@@ -76,6 +76,7 @@ const EDGE = {
   heavy: () => [[0.58, 0.6], [0.76, 0.66], [0.82, 0.3], [0.82, -0.3], [0.76, -0.66], [0.58, -0.6]]
 };
 const wrap = (g, x, y0, y1, r, c, n) => { for (let i = 0; i < n; i++) add(g, torus(r, 0.022), c, [x, y0 + (y1 - y0) * i / (n - 1), 0], { r: [PI / 2, 0.2, 0], noLine: true }); };
+const DUAL = 3; // 쌍권총이 시작되는 단계(0부터)
 const WEAPON = {
   hero(g, T) { // 양날 도끼
     add(g, cyl(0.06, 0.068, 2.1, 10), T.h, [0, -0.1, 0]); wrap(g, 0, -0.85, -0.45, 0.07, T.g, 5); add(g, ball(0.11, 12, 9), T.g, [0, -1.17, 0]); add(g, cone(0.08, 0.3, 8), T.g, [0, 1.08, 0]); add(g, cyl(0.13, 0.13, 0.42, 10), T.g, [0, 0.5, 0]);
@@ -110,6 +111,23 @@ const WEAPON = {
     if (T.k === 'leaf') { add(g, cyl(0.36, 0.36, 1.2, 14), T.m, [0, Y, 0], { r: R }); two(k => { add(g, cyl(0.29, 0.29, 0.05, 14), T.e, [k * 0.61, Y, 0], { r: R, noLine: true }); add(g, torus(0.17, 0.02), T.m, [k * 0.645, Y, 0], { r: [0, PI / 2, 0], noLine: true }); add(g, torus(0.375, 0.05), T.g, [k * 0.36, Y, 0], { r: [0, PI / 2, 0] }); D.leaf(g, k * 0.2, Y + 0.3, 0.05, 1, -k * 0.6, T.e, T.h); }); }
     if (T.k === 'heavy') { add(g, box(1.0, 0.7, 0.62), T.m, [0, Y, 0]); two(k => { add(g, box(0.24, 0.84, 0.76), T.e, [k * 0.6, Y, 0]); add(g, box(0.1, 0.78, 0.7), T.g, [k * 0.4, Y, 0]); }); add(g, box(0.3, 0.14, 0.4), T.g, [0, Y + 0.4, 0]); }
     return { h: [0, Y], z: 0.38, tips: [[0.72, 0.95], [0.72, 0.18], [-0.72, 0.95], [-0.72, 0.18]], top: [0, 1.08], low: [0, -1.18], mid: [0, -0.2], w: 0.7 };
+  },
+  gunner(g, T) { // 권총. +x가 총구. 이름이 「쌍권총」인 단계부터는 뒤에 한 자루가 더 엇갈린다
+    const Z = [0, 0, PI / 2], i = TIER.indexOf(T), pair = i < 0 || i >= DUAL, one = (q, k) => {
+      add(q, horn([[-0.5, -0.02, 0], [-0.62, -0.34, 0], [-0.86, -0.84, 0]], 0.2, 12, 0.85), T.h, null, { s: [1, 1, 0.8] }); add(q, ball(0.19, 12, 9), T.g, [-0.87, -0.86, 0], { s: [1, 0.6, 0.85] }); two(j => add(q, ball(0.07, 9, 7), T.g, [-0.65, -0.4, j * 0.17], { s: [1, 1, 0.4], noLine: true }));
+      add(q, box(0.92, 0.5, 0.26), T.m, [-0.18, 0.16, 0]); add(q, box(0.95, 0.09, 0.2), T.g, [-0.16, 0.45, 0]); add(q, torus(0.17, 0.035), T.g, [-0.14, -0.22, 0]); add(q, horn([[-0.14, -0.08, 0], [-0.1, -0.2, 0], [-0.16, -0.3, 0]], 0.035, 7, 0.4), T.g);
+      add(q, horn([[-0.58, 0.36, 0], [-0.7, 0.56, 0], [-0.86, 0.6, 0]], 0.075, 8, 0.5), T.g); // 공이
+      add(q, cyl(0.29, 0.29, 0.46, 18), T.g, [-0.1, 0.16, 0], { r: Z }); N(6, (j, a) => add(q, cyl(0.07, 0.07, 0.48, 8), DARK, [-0.1, 0.16 + sin(a + 0.5) * 0.25, cos(a + 0.5) * 0.25], { r: Z, noLine: true })); // 탄창
+      const B = T.k === 'heavy' ? 0.21 : 0.15, X1 = T.k === 'heavy' ? 1.14 : 1.24; add(q, T.k === 'gem' ? cyl(B, B * 1.12, X1 - 0.28, 6) : cyl(B, B * 1.12, X1 - 0.28, 14), T.m, [(X1 + 0.28) / 2, 0.26, 0], { r: Z }); add(q, box(X1 - 0.4, 0.07, 0.09), T.e, [(X1 + 0.3) / 2, 0.27 + B, 0], NL); add(q, cyl(0.06, 0.06, 0.66, 8), T.g, [0.6, 0.06, 0], { r: Z });
+      add(q, torus(B + 0.02, 0.045), T.g, [X1, 0.26, 0], { r: [0, PI / 2, 0] }); add(q, cyl(B * 0.62, B * 0.62, 0.04, 12), DARK, [X1 + 0.015, 0.26, 0], { r: Z, noLine: true }); add(q, box(0.07, 0.12, 0.05), T.e, [X1 - 0.08, 0.36 + B, 0]);
+      if (T.k === 'moon') add(q, poly([[0.5, 0.05], [0.82, -0.02], [1.16, 0.12], [0.86, -0.2], [0.54, -0.14]], 0.05), T.e, [0, 0, -0.03]); // 총구 밑의 초승달 날
+      if (T.k === 'jag') for (let j = 0; j < 4; j++) add(q, cone(0.075, 0.24, 5), T.e, [0.42 + j * 0.2, 0.5 + B * 0.5, 0], { r: [0, 0, 0.35] });
+      if (T.k === 'gem') { add(q, oct(0.16), L(T.e), [X1 - 0.3, 0.5, 0], { s: [1.5, 0.8, 0.7] }); add(q, oct(0.12), T.e, [X1 - 0.58, 0.48, 0], { s: [1.4, 0.8, 0.7] }); }
+      if (T.k === 'bone') { add(q, cone(0.3, 0.34, 14), T.m, [X1 + 0.02, 0.26, 0], { r: Z }); add(q, torus(0.29, 0.04), T.e, [X1 + 0.18, 0.26, 0], { r: [0, PI / 2, 0] }); }
+      if (T.k === 'leaf') { for (const x of [0.5, 0.86]) add(q, torus(B + 0.03, 0.035), T.h, [x, 0.26, 0], { r: [0, PI / 2, 0], noLine: true }); if (k) D.leaf(q, 0.66, 0.44, 0.05, 0.7, -0.9, T.e, T.h); }
+      if (T.k === 'heavy') add(q, cyl(0.12, 0.12, 0.8, 12), T.m, [0.72, -0.02, 0], { r: Z }); };
+    if (pair) { const b = S(g, 0.06, -0.06, -0.42); b.rotation.set(0, PI, 0.95); b.scale.setScalar(0.94); one(b, 0); } const f = S(g, 0, 0, 0.1); f.rotation.z = 0.5; one(f, 1);
+    return { h: [-0.18, 0.06], z: 0.42, tips: [[1.0, 0.85], [0.7, 0.2], [-0.7, 0.2], [-0.35, -0.95]], top: [0.98, 0.92], low: [-0.35, -1.1], mid: [-0.3, -0.5], w: 0.7 };
   },
   wolf(g, T) { // 발톱 장갑
     add(g, lathe([[0.42, -0.62], [0.36, -0.42], [0.27, -0.1], [0.3, 0.1], [0.34, 0.28], [0.001, 0.42]]), T.h, [0, -0.42, 0], { s: [1, 1, 0.75] }); add(g, torus(0.4, 0.06), T.g, [0, -1.0, 0], { r: [PI / 2, 0, 0], s: [1, 0.78, 1] }); add(g, box(0.72, 0.24, 0.42), T.m, [0, -0.12, 0.03]); add(g, torus(0.31, 0.04), T.g, [0, -0.6, 0], { r: [PI / 2, 0, 0], s: [1, 0.78, 1], noLine: true });
@@ -563,7 +581,7 @@ function fill(g, key, race) {
   if (t === 'L') { [k, d] = L_(id); if (!d) throw Error('없는 전설 장비 ' + id); if (LX[id]) { d.f(g); return 1.15; } } else if (t === 'W') d = TIER[id - 1]; else if (t === 'A') d = TARMOR[id - 1]; else if (t === 'R') d = TRING[id - 1];
   if (GEAR[t]) { if (!TARMOR[id - 1]) throw Error('없는 단계 ' + key); GEAR[t](g, id - 1); return 1.1; }
   if (t === 'S') { d = SEC[id]; if (!d) throw Error('없는 시크릿 장비 ' + id); if (d.k) k = 'W'; else { d(g); return 1.2; } }
-  if (k === 'W') { const q = S(g, 0, 0, 0); q.rotation.z = race === 'wolf' ? -0.28 : race === 'elf' ? 0.35 : -0.6; const a = (WEAPON[race] || WEAPON.hero)(q, d); if (d.x) d.x(q, a); return 1.42; }
+  if (k === 'W') { const q = S(g, 0, 0, 0); q.rotation.z = race === 'gunner' ? 0 : race === 'wolf' ? -0.28 : race === 'elf' ? 0.35 : -0.6; const a = (WEAPON[race] || WEAPON.hero)(q, d); if (d.x) d.x(q, a); return 1.42; }
   if (k === 'A') { ARMOR[d.k](g, d); if (d.x) d.x(g); return 1.2; }
   if (k === 'R') { const b = S(g, 0, -0.34, 0); b.rotation.y = 0.35; BAND[d.b](b, d.c, d.d || d.c); const q = S(g, 0, 0.42, 0.08); d.x(q); return 1.24; }
   const f = t === 'J' ? JUNK[id] : t === 'E' ? ESS[id] : t === 'X' ? ELX[id] : key === 'U:솥' ? cauldron : potion; if (!f) throw Error('없는 아이템 ' + key); f(g); return t === 'E' ? 1.24 : 1.12;

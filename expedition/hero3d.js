@@ -17,7 +17,7 @@ try {
 } catch (e) { return H3; }
 R.setClearColor(0, 0); R.setPixelRatio(1); R.setScissorTest(true);
 const scene = new TH.Scene(), cam = new TH.OrthographicCamera(-1, 1, 1, -1, 0.1, 160);
-scene.add(new TH.HemisphereLight(0xfff4e0, 0x4a3c5c, 0.5));
+const hemi = new TH.HemisphereLight(0xfff4e0, 0x4a3c5c, 0.5); scene.add(hemi); let bounce0 = c => { hemi.groundColor.set(0x4a3c5c); hemi.intensity = .5; if (c) { hemi.groundColor.lerp(new TH.Color(c[0] / 255, c[1] / 255, c[2] / 255), .8); hemi.intensity = .66; } };
 const sun = new TH.DirectionalLight(0xffedd0, 0.56); sun.position.set(-4, 7, 5); scene.add(sun);
 const rim = new TH.DirectionalLight(0x9fc4ff, 0.28); rim.position.set(5, 3, -5); scene.add(rim);
 
@@ -371,11 +371,12 @@ H3.q = 1; // 화질: 느린 기기에서 낮춘다
 function fit(w, h) { if (w > W || h > H) { W = Math.max(W, w); H = Math.max(H, h); R.setSize(W, H, false); } R.setViewport(0, 0, w, h); R.setScissor(0, 0, w, h); }
 function look(v, h, x, z, y) { cam.left = -v / 2; cam.right = v / 2; cam.top = h / 2; cam.bottom = -h / 2; { const A = look.yaw || 0; cam.position.set(x + Math.sin(A) * Math.cos(TILT) * 70, (y || 0) + Math.sin(TILT) * 70, z + Math.cos(A) * Math.cos(TILT) * 70); } cam.lookAt(x, y || 0, z); cam.updateProjectionMatrix(); }
 // 구역이 바뀔 때 한 번: fill이 나무·집·벽을 담으면 하나로 합쳐 둔다
-H3.setStill = fill => { if (still) { scene.remove(still); still.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } still = new TH.Group(); Q = 0.8; fill(still); Q = 1; bake(still); still.traverse(o => { if (o.isMesh) o.frustumCulled = true; }); scene.add(still); };
+const CUT = { uCut: { value: new TH.Vector4(0, 0, 0, 0) } }, cutM = new Map(), cutOf = m => { if (cutM.has(m)) return cutM.get(m); const c = m.clone(), f0 = m.onBeforeCompile; c.onBeforeCompile = (sh, r) => { if (f0) f0.call(m, sh, r); sh.uniforms.uCut = CUT.uCut; sh.fragmentShader = 'uniform vec4 uCut;\n' + sh.fragmentShader.replace(/void main\s*\(\s*\)\s*\{/, `void main() { if (uCut.w > 0. && gl_FragCoord.z < uCut.z) { vec2 q = (gl_FragCoord.xy - uCut.xy) / uCut.w; float a = smoothstep(1., .62, length(q * vec2(1.3, .85))) * 1.05; vec2 b = mod(floor(gl_FragCoord.xy), 4.); float d = mod(b.x * 5. + b.y * 7. + b.x * b.y * 3., 16.) / 16.; if (d < a) discard; }`); }; c.customProgramCacheKey = () => 'cut' + (m.customProgramCacheKey ? m.customProgramCacheKey() : ''); cutM.set(m, c); return c; }, cutV = new TH.Vector3();
+H3.setStill = fill => { if (still) { scene.remove(still); still.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } still = new TH.Group(); Q = 0.8; fill(still); Q = 1; bake(still); still.traverse(o => { if (o.isMesh) { o.frustumCulled = true; o.material = Array.isArray(o.material) ? o.material.map(cutOf) : cutOf(o.material); } }); scene.add(still); };
 // 큰 땅: 조각마다 묶어 세우고, 멀어지면 버린다
 const chunks = new Map(); H3.unchunk = k => { const c = chunks.get(k); if (!c) return; scene.remove(c); c.traverse(o => { if (o.geometry) o.geometry.dispose(); }); chunks.delete(k); };
 H3.chunk = (k, fill) => { H3.unchunk(k); const c = new TH.Group(); Q = 0.8; try { fill(c); } catch (e) { console.error('큰 땅의 물건', e); } Q = 1; bake(c); c.traverse(o => { if (o.isMesh) o.frustumCulled = true; }); chunks.set(k, c); scene.add(c); };
-H3.at = (x, y) => [x / U, y / U / DEPTH]; H3.depth = DEPTH; H3.ents = null;
+H3.bounce = bounce0; const ISO = 1 / Math.sqrt(DEPTH); H3.iso = false; H3.at = (x, y) => H3.iso ? [x / U * ISO, y / U * ISO] : [x / U, y / U / DEPTH]; H3.depth = DEPTH; H3.ents = null;
 // ents: {kind,x,y(발밑),s,look,...자세값}. v: 보이는 게임 영역 {x,y,w,h}, k: 게임 거리 1의 픽셀 수
 const bad = {}, oops = (n, x) => { if (!bad[n]) { bad[n] = 1; console.error('모형 ' + n, x); } }; // 모형 하나의 오류로 화면 전체가 멈추지 않게 한다
 // 가려진 사람의 윤곽: 보이는 곳에 표시를 해 두고, 표시가 없는 곳(집이나 나무 뒤)만 한 가지 색으로 옅게 덧그린다
@@ -394,7 +395,7 @@ H3.frame = (g, v, k, ents) => { SL.length = 0;
     const l = (e.flash ? 'f' : e.ice ? 'i' : '') + '|' + (e.look || ''); if (l !== m.look) { m.look = l; for (const o of m.skin.body) o.material = e.flash ? flashMat : e.ice ? iceMat : charMat; for (const o of m.skin.line) o.material = lines[e.look || ''] || lines['']; } }
   if (still) still.visible = !v.bare; for (const c of chunks.values()) c.visible = !v.bare;
   const w = Math.max(16, Math.round(v.w * k * H3.q)), h = Math.max(16, Math.round(v.h * k * H3.q)); fit(w, h);
-  const c = H3.at(v.x + v.w / 2, v.y + v.h / 2); look.yaw = H3.yaw || 0; look(v.w / U, v.h / U, c[0], c[1]); look.yaw = 0; R.render(scene, cam); if (H3.yaw && SL.length) sil();
+  const c = H3.at(v.x + v.w / 2, v.y + v.h / 2); look.yaw = H3.yaw || 0; look(v.w / U, v.h / U, c[0], c[1]); look.yaw = 0; if (H3.cut && H3.yaw) { const q = H3.at(H3.cut[0], H3.cut[1]); cam.updateMatrixWorld(); cutV.set(q[0], 1.1, q[1]).project(cam); CUT.uCut.value.set((cutV.x + 1) / 2 * w, (cutV.y + 1) / 2 * h, (cutV.z + 1) / 2 - .002, 50 * k * H3.q); } else CUT.uCut.value.w = 0; R.render(scene, cam); if (H3.yaw && SL.length) sil();
   g.drawImage(cv, 0, H - h, w, h, v.x, v.y, v.w, v.h);
 };
 // 인벤토리 인형처럼 모형 하나만 그린다. x·y: 발밑, h: 그릴 크기

@@ -1,20 +1,21 @@
 // 지형마다 다른 맵의 그림. town3d.js 뒤에 읽는다. 바위와 단은 바닥 그림에 칠하고, 바위 위의 돌기둥만 입체로 세운다
 (() => { 'use strict'; const H3 = window.H3; if (!H3 || !H3.ok || !H3.ground) return; const T = 32, K = 1.5, g0 = H3.ground, s0 = H3.scenery;
+const QU=.7071/Math.sqrt(.613),QW=z=>typeof qvWant==='function'&&qvWant(z);
 const rnd = s => () => (s = s * 16807 % 2147483647) / 2147483647;
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const PAL = { 10: { top: '#2c2539', top2: '#3a324b', lip: '#9488ab', face: ['#4a4258', '#3c3549', '#575067'], ink: '#0d0913' } };
-function cave(z, c, W, H) { const g = c.getContext('2d'), P = PAL[z.i] || PAL[10], r = rnd(z.i * 91 + 7), at = (x, y) => x < 0 || y < 0 || x >= W || y >= H || z.t[y * W + x] === 5, up = 15;
+function cave(z, c, W, H) { const q0 = QW(z), g = c.getContext('2d'), P = PAL[z.i] || PAL[10], r = rnd(z.i * 91 + 7), at = (x, y) => x < 0 || y < 0 || x >= W || y >= H || z.t[y * W + x] === 5, up = QW(z) ? 24 : 15;
   // 바위 덩어리의 윤곽: 칸마다 조금씩 다른 돌을 겹쳐 울퉁불퉁하게
   const m = mk(c.width, c.height), q = m.getContext('2d'); q.scale(K, K); q.fillStyle = '#000'; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (z.t[y * W + x] !== 5) continue; const a = (x + .5) * T, b = (y + .5) * T; q.fillRect(a - 13, b - 13, 26, 26); for (let k = 0; k < 7; k++) { const t = k / 7 * 6.283 + r(), R = 8 + r() * 3; q.beginPath(); q.arc(a + Math.cos(t) * R, b + Math.sin(t) * R, 9.5 + r() * 3, 0, 6.3); q.fill(); } if (at(x + 1, y)) q.fillRect(a, b - 13, T, 26); if (at(x, y + 1)) q.fillRect(a - 13, b, 26, T); if (at(x + 1, y) && at(x, y + 1) && at(x + 1, y + 1)) q.fillRect(a, b, T, T); }
   const paint = f => { const o = mk(c.width, c.height), h = o.getContext('2d'); h.drawImage(m, 0, 0); h.globalCompositeOperation = 'source-in'; h.fillStyle = '#000'; h.fillRect(0, 0, o.width, o.height); h.globalCompositeOperation = 'source-atop'; h.setTransform(K, 0, 0, K, 0, 0); f(h); return o; };
-  const full = col => paint(h => { h.fillStyle = col; h.fillRect(0, 0, W * T, H * T); }), ink = full(P.ink), put = (o, dx, dy) => g.drawImage(o, dx * K, dy * K);
+  const full = col => paint(h => { h.fillStyle = col; h.fillRect(0, 0, W * T, H * T); }), ink = full(P.ink), put = (o, dx, dy, d) => { const h = d || 0; g.drawImage(o, (dx + (q0 ? h * QU : 0)) * K, (dy + (q0 ? h * QU : h)) * K); };
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.globalAlpha = .2; for (const d of [6, 11, 16, 21]) put(ink, d * .35, d - 2); g.globalAlpha = 1; // 바위가 드리운 그림자
   const face = paint(h => { for (let x = 0; x < W * T; x += 5) for (let y = 0; y < H * T; y += 26) { h.fillStyle = P.face[r() * 3 | 0]; h.fillRect(x, y + r() * 8 - 8, 5, 30); } h.globalAlpha = .35; h.fillStyle = P.ink; for (let k = 0; k < 900; k++) h.fillRect(r() * W * T, r() * H * T, 1.6, 6 + r() * 9); });
-  for (const [dx, dy] of [[-2, 0], [2, 0], [0, 2.4]]) put(ink, dx, dy); for (let d = 0; d > -up; d -= 2) put(face, 0, d); g.globalAlpha = .1; for (let d = 0; d > -up * .7; d -= 2) put(ink, 0, d); g.globalAlpha = 1;
+  for (const [dx, dy] of [[-2, 0], [2, 0], [0, 2.4]]) put(ink, dx, dy); for (let d = 0; d > -up; d -= 1) put(face, 0, 0, d); g.globalAlpha = .1; for (let d = 0; d > -up * .7; d -= 2) put(ink, 0, 0, d); g.globalAlpha = 1;
   const top = paint(h => { h.fillStyle = P.top; h.fillRect(0, 0, W * T, H * T); for (let k = 0; k < 520; k++) { h.globalAlpha = .25 + r() * .35; h.fillStyle = r() < .6 ? P.top2 : P.ink; const x = r() * W * T, y = r() * H * T, a = 6 + r() * 20; h.beginPath(); h.moveTo(x - a, y); h.lineTo(x - a * .3, y - a * .45); h.lineTo(x + a * .8, y - a * .2); h.lineTo(x + a * .5, y + a * .35); h.closePath(); h.fill(); } });
-  const lip = full(P.lip); for (const [dx, dy] of [[-2, -up], [2, -up], [0, -up - 2], [0, -up + 1.4]]) put(ink, dx, dy); put(lip, 0, -up); // 윗면의 가장자리 빛
-  { const e = mk(c.width, c.height), h = e.getContext('2d'); h.drawImage(top, 0, 0); h.globalCompositeOperation = 'destination-in'; for (const [dx, dy] of [[-2.4, 0], [2.4, 0], [0, -2.6], [0, 1.6]]) h.drawImage(m, dx * K, dy * K); put(e, 0, -up); }
+  const lip = full(P.lip); for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 1.4]]) put(ink, dx, dy, -up); put(lip, 0, 0, -up); // 윗면의 가장자리 빛
+  { const e = mk(c.width, c.height), h = e.getContext('2d'); h.drawImage(top, 0, 0); h.globalCompositeOperation = 'destination-in'; for (const [dx, dy] of [[-2.4, 0], [2.4, 0], [0, -2.6], [0, 1.6]]) h.drawImage(m, dx * K, dy * K); put(e, 0, 0, -up); }
 }
 function fort(z, c, W, H) { const g = c.getContext('2d'), r = rnd(z.i * 57 + 11), rows = []; for (let y = 1; y < H - 1; y++) { let n = 0; for (let x = 1; x < W - 1; x++) if (z.t[y * W + x] === 6) n++; if (n > 4) rows.push(y); } g.setTransform(K, 0, 0, K, 0, 0); if (!rows.length) return;
   // 위로 갈수록 밝고 따뜻하게, 아래로 갈수록 어둡고 차갑게
@@ -27,7 +28,7 @@ function fort(z, c, W, H) { const g = c.getContext('2d'), r = rnd(z.i * 57 + 11)
     for (let x = 1; x < W - 1; x++) { if (on(x) || !on(x - 1)) continue; let e = x; while (!on(e) && e < W - 1) e++; const X = x * T, w = (e - x) * T, n = 6, h = T + 14; // 돌계단: 아래로 내려갈수록 넓고 어둡다
       g.fillStyle = '#17131a'; g.fillRect(X - 3, Y - 4, w + 6, h + 6); for (let k = 0; k < n; k++) { const b = Y - 2 + k * h / n, v = 1.12 - k * .07; g.fillStyle = 'rgb(' + [150 * v, 143 * v, 136 * v].map(Math.round) + ')'; g.fillRect(X, b, w, h / n - 2.6); g.fillStyle = 'rgb(' + [196 * v, 188 * v, 174 * v].map(Math.round) + ')'; g.fillRect(X, b, w, 1.8); for (let j = 1; j < w / 34; j++) { g.fillStyle = '#17131a66'; g.fillRect(X + j * 34 + (k % 2 ? 9 : -5), b, 1.2, h / n - 2.6); } }
       for (const a of [X - 9, X + w - 1]) { g.fillStyle = '#17131a'; g.fillRect(a - 2, Y - 8, 14, h + 13); g.fillStyle = '#8d8682'; g.fillRect(a, Y - 6, 10, h + 9); g.fillStyle = '#c9c0b2'; g.fillRect(a, Y - 6, 10, 9); } } } }
-H3.ground = (z, V) => { const c = g0(z, V), W = c.width / K / T, H = c.height / K / T; if (z.t.includes(5)) cave(z, c, W, H); if (z.t.includes(6) && z.i !== 13) (H3.fort || fort)(z, c, W, H); return c; };
+H3.ground = (z, V) => { const c = g0(z, V), W = c.width / K / T, H = c.height / K / T; H3.qvRaw = 1; try { if (z.t.includes(5)) cave(z, c, W, H); if (z.t.includes(6) && z.i !== 13) (H3.fort || fort)(z, c, W, H); } finally { H3.qvRaw = 0; } return c; };
 // 바위 위에 드문드문 돌기둥을, 계단 양옆에 기둥을 세운다. 이미 막힌 칸이라 길은 그대로다
 H3.scenery = (z, v) => { const N = z.t.length, back = []; if (!H3.fort && (z.t.includes(5) || z.t.includes(6))) { const W = H3.sizeW || 26, H = N / W; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const k = y * W + x, a = z.t[k]; if (a === 5 && (x * 7 + y * 13) % 9 < 2 && [1, -1, W, -W].every(d => z.t[k + d] === 5 || z.t[k + d] === 1)) back.push([k, 5]); if (a === 6 && (z.t[k - 1] === 0 || z.t[k + 1] === 0)) back.push([k, 6]); } }
   for (const [k] of back) z.t[k] = 2; try { s0(z, v); } finally { for (const [k, a] of back) z.t[k] = a; } };
