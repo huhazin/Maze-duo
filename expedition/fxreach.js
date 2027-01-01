@@ -36,4 +36,6 @@ const ham = (a, R, h) => { const P = pal(), pl = E.pl, big = h === 2, hit = big 
 const paw = (a, R, h) => { const P = pal(), pl = E.pl, big = h === 2, run = (b, d) => { const c = cos(b), s = sin(b), m = R * .56, l = R * 1.02; k.claw(pl.x + c * m, pl.y + s * m, b, l, big ? 6.2 : 4.8, P, .2, { cv: big ? 0 : (h ? .35 : -.35), g: 12, d, h: 7, i: 1.2, sp: 2 }); for (let j = 1; j < 4; j++) { const r = R * (.25 + j * .25); smoke(pl.x + c * r, pl.y + s * r, 11 + j * 2, P, .4, { h: 5, a: .42, d: d + j * .025 }); rocks(pl.x + c * r, pl.y + s * r, 1, 80, P.r, P.s[1], 3.5, .5, { up: 130 }); } }; if (big) { run(a - .24, 0); run(a + .24, .03); crack(pl.x + cos(a) * R * .8, pl.y + sin(a) * R * .8, 38, P, .8, { i: .8 }); } else run(a, 0); };
 let Q = []; const du = FXK.dsUnder; FXK.dsUnder = z => { if (Q.length && !E.paused) { const t = now(), q = Q; Q = []; for (const o of q) if (o.z !== z) continue; else if (o.t <= t) o.f(); else Q.push(o); } du(z); if (F.use() && E.P.race === 'barb') k.drawMD(); };
 FXK.reach = o => { if (!F.use()) return false; const f = { barb: axe, dwarf: ham, wolf: paw }[o.race]; if (!f) return false; if (o.R < 60) rs0(o.h, 1); else f(o.a, o.R, o.h); return true; };
+// 친구의 몸으로 도는 동안 갈아 끼우는 것(개발3팀, coop/patch_cofx.py): 지금 값, 처음 값, 넣기
+F.ST.push([() => [Q], z => [[]], v => { [Q] = v; }]);
 };

@@ -1300,7 +1300,7 @@ H3.def('nw:chip', () => { const root = new TH.Group, a = G(root, 0, 0, 0); add(a
   set(x, y, rows, env) { H3.unchunk && H3.unchunk("vil"); const t = new Uint8Array(520); rows.forEach((l, j) => [ ...l ].forEach((c, i) => c !== "." && (t[j * 26 + i] = +c))); Object.assign(BV, { x: x, y: y, up: null, c: null, z: { i: 12, t: t, ex: { n: 1, e: 1 }, look: 12, f: 1, npcs: [], mobs: [], def: env && env.ZONES ? env.ZONES[12] : { mobs: [] } } }); },
   ground(g, x, y, w, h) {
    if (!BV.z || x > BV.x + WW || y > BV.y + HH || x + w < BV.x || y + h < BV.y) return;
-   if (!BV.c) { BV.z.npcs = vfolk(); if (!BV.z.npcs.some(n => n.id === "shaman")) BV.z.npcs.push({ id: "shaman", x: 21.9 * T, y: 7.3 * T }); const k = BV.x + "," + BV.y + "|" + BV.z.t.join("") + "|" + BV.z.npcs.map(n => n.id + (n.x | 0) + "," + (n.y | 0)).join(); if (k === GK) BV.c = GC; else { const c = H3.ground(BV.z, 12), q = c.getContext("2d"); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = "soft-light"; q.fillStyle = "rgba(255,240,190,.55)"; q.fillRect(0, 0, c.width, c.height); q.globalCompositeOperation = "destination-in"; q.drawImage(vfade(208, 160, 0, m => m), 0, 0, c.width, c.height); q.globalCompositeOperation = "source-over"; BV.c = c; GC = c; GK = k; } }
+   if (!BV.c) { BV.z.npcs = vfolk(); if (!BV.z.npcs.some(n => n.id === "shaman")) BV.z.npcs.push({ id: "shaman", x: 21.9 * T, y: 7.3 * T }); const k = BV.x + "," + BV.y + "|" + BV.z.t.join("") + "|" + BV.z.npcs.map(n => n.id + (n.x | 0) + "," + (n.y | 0)).join(); if (k === GK) BV.c = GC; else { const V0 = H3.vilG, c = V0 ? document.createElement('canvas') : H3.ground(BV.z, 12); if (V0) { c.width = V0.width; c.height = V0.height; c.getContext('2d').drawImage(V0, 0, 0); } const c_ = 0, q = c.getContext("2d"); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = "soft-light"; q.fillStyle = "rgba(255,240,190,.55)"; q.fillRect(0, 0, c.width, c.height); q.globalCompositeOperation = "destination-in"; q.drawImage(vfade(208, 160, 0, m => m), 0, 0, c.width, c.height); q.globalCompositeOperation = "source-over"; BV.c = c; GC = c; GK = k; } }
    g.drawImage(BV.c, BV.x, BV.y, WW, HH);
   },
   build() {
@@ -1319,7 +1319,7 @@ H3.def('nw:chip', () => { const root = new TH.Group, a = G(root, 0, 0, 0); add(a
    const see = on && BV.up && !v.bare && v.x < BV.x + WW && v.x + v.w > BV.x && v.y < BV.y + HH + 60 && v.y + v.h > BV.y - 120, t = performance.now() / 1e3;
    if (see) { for (const [x, y, i] of MILL) E.push({ kind: "windmill", x: x * T + BV.x, y: y * T + BV.y, time: t + i * 1.7 }); E.push({ kind: "fountain", x: 416 + BV.x, y: 326 + BV.y, time: t }); }
    f1(g, v, k, E);
-   if (see) { const keep = LM, n0 = NZ; LM = BV.m; NZ = null; g.save(); g.translate(BV.x, BV.y); g.beginPath(); g.rect(0, -120, WW, HH + 120); g.clip(); try { v1(g, { x: v.x - BV.x, y: v.y - BV.y, w: v.w, h: v.h }, t, null); } catch (e) { console.error("큰 땅의 마을", e); } g.restore(); LM = keep; NZ = n0; }
+   if (see && !H3.iso) { const keep = LM, n0 = NZ; LM = BV.m; NZ = null; g.save(); g.translate(BV.x, BV.y); g.beginPath(); g.rect(0, -120, WW, HH + 120); g.clip(); try { v1(g, { x: v.x - BV.x, y: v.y - BV.y, w: v.w, h: v.h }, t, null); } catch (e) { console.error("큰 땅의 마을", e); } g.restore(); LM = keep; NZ = n0; }
   };
  }
 })();

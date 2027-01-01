@@ -4,14 +4,23 @@
 window.FXELF = (FXK, E) => {
 'use strict';
 const V = window.VFX, rn = (a, b) => a + Math.random() * (b - a), TAU = 6.2832, PI = Math.PI, sin = Math.sin, cos = Math.cos, CL = v => Math.max(0, Math.min(1, v)), now = () => performance.now() / 1000;
-const F = window.VFE = { on: 1, mute: 0 };
+const F = window.VFE = { on: 1, mute: 0, solo: 0, ST: [] };
+// 친구의 몸으로 들어갈 때와 나올 때. G는 친구마다 하나
+F.enter = G => { const o = [V.swap(G.vL || []), F.ST.map(m => m[0]())]; const n = G.vS; F.ST.forEach((m, i) => m[2](n ? n[i] : m[1](G.z))); return o; };
+F.leave = (G, o) => { G.vL = V.swap(o[0]); G.vS = F.ST.map(m => m[0]()); F.ST.forEach((m, i) => m[2](o[1][i])); };
 let ok = 0; // 이번 장면에 새 그림을 쓸 수 있는가
 // 종족마다 따로 된 파일이 F.R에 제 그림을 건다(fxbarb.js 등). { pal, scan, skip }
 F.R = { elf: {} }; const me = () => E.P && F.R[E.P.race], elf = () => E.P && E.P.race === 'elf', use = () => !!(F.on && ok && me()), eu = () => use() && elf();
 F.use = use; F.eu = eu;
 const QN = [1, .75, .5, .4], K = () => QN[E.qlv || 0], cnt = n => n, boss = () => !!(E.zone && E.zone.boss);
 // 가리는 조각은 보스방에서 옅게: 보스의 몸과 적의 예고가 보여야 한다
-const A = o => { if (boss() && o.a && o.lay !== 0 && !o.gd) o.a *= .55; return V.add(o); };
+// 까만 땅(마녀의 숲, 거미 동굴, 망자의 길 등)에서는 검은 연기와 돌이 묻히므로 가장자리에 옅은 빛을 두르고 그늘을 들어 올린다. 밝은 땅은 그대로(디렉터 2027-01-02 03:39)
+const hx = c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)), dkC = {}; let dkZ = null, dkV = 0;
+const dk = () => { const d = E.zone && E.zone.def; if (d !== dkZ) { dkZ = d; const c = d && /^#[0-9a-f]{6}$/i.test(d.f) ? hx(d.f) : null; dkV = c ? CL((82 - c[0] * .3 - c[1] * .59 - c[2] * .11) / 24) : 0; } return F.dkOff ? 0 : dkV; };
+const lift = (c, a, m) => { if (!/^#[0-9a-f]{6}$/i.test(c || '')) return c; const q = c + a + '|' + m; return dkC[q] || (dkC[q] = '#' + hx(c).map(v => Math.min(255, Math.round(v * m + a)).toString(16).padStart(2, '0')).join('')); };
+const DKK = { smoke: 1, boom: 1, rock: 1 }, rim = o => { const q = Math.round(dk() * 4) / 4; if (!q || !DKK[o.k] || o.nr) return; if (o.k === 'rock') { const b = o.b || [0, 0, 0, 0]; o.b = [b[0], b[1], b[2], .6 * q]; o.hi = lift(o.hi, 8 * q, 1 + .22 * q); o.lo = lift(o.lo, 16 * q, 1); } else { o.hi = lift(o.hi, 26 * q, 1 + .7 * q); o.lo = lift(o.lo, 22 * q, 1 + .6 * q); } };
+F.dk = dk;
+const A = o => { rim(o); if (boss() && o.a && o.lay !== 0 && !o.gd) o.a *= .55; return V.add(o); };
 const dirOf = (vx, vy, vh) => { const M = V.M, U = V.U; return M ? Math.atan2(M.b * vx + M.d * vy - U.d * (vh || 0), M.a * vx + M.c * vy) : 0; };
 // 빛깔: h 밝은, l 어두운, s 연기 둘, b 폭발의 불빛
 const SH = { h: '#d2b0ff', l: '#4d18b0', H: '#f0e4ff', L: '#7a30e8', s: ['#3c3050', '#08050e'], b: [.62, .3, 1, 0] }, LF = { h: '#cdeb96', l: '#2f6a18', H: '#f4ffe0', L: '#5a9a28', s: ['#3c4238', '#070806'], b: [.55, .9, .25, 0] }, VN = { h: '#b8f070', l: '#1c6a18', H: '#f0ffd0', L: '#4a9a20', r: '#6a6a3a', s: ['#3c4430', '#070905'], b: [.55, 1, .2, 0] }, HK = { h: '#ffcf8a', l: '#8a4410', H: '#fff2d8', L: '#d07a20', s: ['#4a4038', '#0c0907'], b: [1, .62, .2, 0] };
@@ -145,10 +154,12 @@ const hide = (o, L, f) => { const S = L.map(([a, k]) => [a, k, a[k]]); for (cons
 const s0 = FXK.sk10b; FXK.sk10b = (z, pl) => eu() ? hide(0, [[z, 'aim10']], () => s0 ? s0(z, pl) : true) : s0 ? s0(z, pl) : false;
 const mats = () => { const g = E.g, m = g.getTransform(); let u = m; if (window.QVS && QVS.on()) { g.save(); QVS.at(0, 0, () => { u = g.getTransform(); }); g.restore(); } return [{ a: m.a, b: m.b, c: m.c, d: m.d, e: m.e, f: m.f }, { a: u.a, b: u.b, c: u.c, d: u.d }]; };
 let ql = -1; const layer = l => { const g = E.g, [M, U] = mats(); if (!l) V.tick(now()); V.draw(g, M, U, l, g.canvas.width, g.canvas.height); };
-const u0 = FXK.dsUnder; FXK.dsUnder = z => { ok = F.on && me() && V.ready() ? 1 : 0; if (ok && ql !== E.qlv) { ql = E.qlv; V.quality(ql, QN[ql]); } if (!use()) { if (u0) u0(z); return; } const pl = E.pl; if (!V.M) { const [M, U] = mats(); V.M = M; V.U = U; } { const X = E.fx, f = me() && me().skip; if (me() && me().pre) me().pre(X); if (!elf() && me() && me().pal) for (let i = X.length; i--;) { const q = X[i]; if (q.k === 'i' && !q.fxe) { X.splice(i, 1); if (!E.paused) hitPop(q); } } if (f) for (let i = X.length; i--;) if (X[i].k === 's' && f(X[i].c)) X.splice(i, 1); } if (Z.z !== z) V.clear(); if (elf()) { scan(z, pl); wrun(pl); } else { Z.z = z; if (me().scan) me().scan(z, pl); } const J = z.jx; if (J && J.length) z.jx = J.filter(o => !MINE[o.k]); try { hide(0, [[z, 'vine10'], [pl, 'twin10'], ...(me() && me().hide ? me().hide(z, pl) : [])], () => { if (u0) u0(z); }); } finally { z.jx = J; } layer(0); };
+const u0 = FXK.dsUnder; FXK.dsUnder = z => { ok = F.on && me() && V.ready() ? 1 : 0; if (ok && ql !== E.qlv) { ql = E.qlv; V.quality(ql, QN[ql]); } if (!use()) { if (u0 && !F.solo) u0(z); return; } const pl = E.pl; if (!V.M) { const [M, U] = mats(); V.M = M; V.U = U; } { const X = E.fx, f = me() && me().skip; if (me() && me().pre) me().pre(X); if (!elf() && me() && me().pal) for (let i = X.length; i--;) { const q = X[i]; if (q.k === 'i' && !q.fxe) { X.splice(i, 1); if (!E.paused) hitPop(q); } } if (f) for (let i = X.length; i--;) if (X[i].k === 's' && f(X[i].c)) X.splice(i, 1); } if (Z.z !== z) V.clear(); if (elf()) { scan(z, pl); wrun(pl); } else { Z.z = z; if (me().scan) me().scan(z, pl); } const J = z.jx; if (J && J.length) z.jx = J.filter(o => !MINE[o.k]); try { hide(0, [[z, 'vine10'], [pl, 'twin10'], ...(me() && me().hide ? me().hide(z, pl) : [])], () => { if (u0 && !F.solo) u0(z); }); } finally { z.jx = J; } layer(0); };
 F.top = () => { if (use()) layer(1); };
 Object.assign(F, { J2, DW, MINE });
 F.kit = { E, boss, V, rn, now, CL, K, cnt, spark, ember, rocks, wave, soot, smoke, puff, boom, flare, crack, thorn, drop, lance, gather, gust, A, dirOf, hide };
+// 친구의 몸으로 도는 동안 갈아 끼우는 것(개발3팀, coop/patch_cofx.py): 지금 값, 처음 값, 넣기
+F.ST.push([() => [jc, jt, wt, rt, Object.assign({}, Z)], z => [null, 0, 0, 0, { z }], v => { let q; [jc, jt, wt, rt, q] = v; for (const k in Z) delete Z[k]; Object.assign(Z, q); }]);
 // 결과 연기 그림(246KB)은 첫 화면이 뜬 뒤에 부른다
 setTimeout(() => V.load('vfxtex.js'), 1500);
 };

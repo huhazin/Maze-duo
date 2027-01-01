@@ -80,4 +80,6 @@ F.R.barb = { pal, skip: c => !!SK[c] || c === '#ffd070' && !!(E.zone && E.zone.d
   const D = z.drum10; if (D) { const P = BR; if (!Z.d) { puff(D.x, D.y, 50, 7, 22, P, .7); } if (D.b > .85 && Z.db < .5) { wave(D.x, D.y, 165, P, .5, .22, { i: .65 }); wave(D.x, D.y, 90, P, .36, .15, { i: .5, d: .05 }); puff(D.x, D.y, 150, 11, 20, P, .7, { a: .45, h: 4 }); spark(D.x, D.y, 7, P, 130, .5, { h: 34, up: 180 }); } Z.db = D.b; Z.d = 1; } else if (Z.d) { puff(D ? D.x : pl.x, pl.y, 1, 1, 1, BR, .1); Z.d = null; Z.db = 0; }
 } };
 Z.db = 0;
+// 친구의 몸으로 도는 동안 갈아 끼우는 것(개발3팀, coop/patch_cofx.py): 지금 값, 처음 값, 넣기
+F.ST.push([() => [S, bt, roar, U, second, hc, hc2, hT, lt, rT, Object.assign({}, Z)], z => [null, 0, null, null, null, null, 0, 0, 0, 0, { z }], v => { let q; [S, bt, roar, U, second, hc, hc2, hT, lt, rT, q] = v; for (const k in Z) delete Z[k]; Object.assign(Z, q); }]);
 };

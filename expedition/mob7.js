@@ -34,6 +34,8 @@ M.def(PN,bip({sd:71,H:.50,T:.62,w:.27,bw:.25,lt:.115,at:.095,al:.62,hs:1.3,ft:1.
   const fu=s.fu==null?1-(t%16)/16*.6:s.fu,n=Math.max(0,Math.min(1,fu))*12;m.seg.forEach((g,i)=>{g.visible=i<n});const p=FC.getPointAt(Math.max(0,Math.min(1,fu)));m.fl.position.copy(p);m.fl.scale.setScalar(.85+.2*sin(t*23)+.15*sin(t*37));m.sp.forEach((g,i)=>{const q=(t*2.2+i/5)%1,a=i*2.5+Math.floor(t*2.2+i/5)*1.7;g.position.set(p.x+cos(a)*.28*q,p.y+.22*q-.3*q*q,p.z+sin(a)*.28*q);g.scale.setScalar(1.1*(1-q)+.01)})},op.scale*1.06);
 // 두목에서 갈라져 나온 두 자세(구르기, 박히기)도 새 몸으로. 식은 판의 것과 같다
 const H3=window.H3,rg=M.reg[PN],nb=rg.n.build,np=rg.n.pose,sc=op.scale*1.06,put=(n,f)=>{if(D0[n])M.def(n,nb,f,sc)};
+// 그을린 두목: 심지가 다 타 버려 온몸이 검댕이 된 채 달아난다
+put('fx:powderRun',(m,s)=>{np(m,Object.assign({},s,{fu:0}));m.fl.visible=false;m.sp.forEach(g=>g.visible=false)});
 put('fx:hnBall',(m,s)=>{np(m,Object.assign({},s,{wind:0,swing:0,moving:false,fu:.05}));m.tilt.rotation.x=s.sp||0;m.tilt.position.y=1.02;m.up.rotation.set(.55,0,0);m.head.rotation.set(.75,0,0);m.legs.forEach((l,i)=>l.rotation.set(-1.9,0,(i?1:-1)*.2));for(const[k,h]of[[1,m.L],[-1,m.R]]){h.s.rotation.set(-1.3,0,k*-.45);h.f.rotation.set(-1.5,0,0)}});
 put('fx:hnStuck',(m,s)=>{np(m,Object.assign({},s,{wind:0,swing:0,moving:false}));const t=s.time,k=s.kick==null?1:s.kick;m.tilt.rotation.set(1.5+.05*sin(t*17)*k,0,.07*sin(t*13)*k);m.tilt.position.y=1.12;m.tilt.position.z=.2;m.up.rotation.set(.06,0,0);m.legs.forEach((l,i)=>l.rotation.set(.35+.75*sin(t*15+i*PI)*k,0,(i?1:-1)*.22));for(const[q,h]of[[1,m.L],[-1,m.R]]){h.s.rotation.set(-.6+.5*sin(t*11+q)*k,0,q*1.1);h.f.rotation.set(-.8,0,0)}})}
 M.use(window.MOBOLD?0:1)})();

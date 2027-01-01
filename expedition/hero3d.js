@@ -328,6 +328,7 @@ function make(name) {
   const d = defs[name];
   if (!d.tpl) { Q = d.fine ? 1 : 0.62; d.tpl = d.build(); Q = 1; bake(d.tpl.root); d.pose(d.tpl, { dir: 0, walk: 0, time: 0, swing: 0, edge: '#d8dce4' }); const b = new TH.Box3().setFromObject(d.tpl.root); d.top = b.max.y; }
   const m = d.used ? cloneModel(d.tpl) : d.tpl; d.used = true;
+  if (H3.rig) H3.rig(d, m);
   m.skin = { body: [], line: [] }; m.root.traverse(o => { if (m.skin[o.userData.k]) m.skin[o.userData.k].push(o); }); for (const o of m.skin.body) o.material = charMat; m.look = null; scene.add(m.root); return m;
 }
 const take = (name, i) => { const l = pool[name] || (pool[name] = []); return l[i] || (l[i] = make(name)); };
