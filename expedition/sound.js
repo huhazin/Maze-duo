@@ -1244,6 +1244,102 @@ def('td.burst',2.1,1,K=>{body(K,0,105,.28,2.1);crack(K,0,820,.12,2,9);K.n({f:110
 def('td.hide',1.1,.66,K=>{wet(K,0,1);K.n({f:[500,1700,900],q:.9,a:.16,d:.3,g:1.5});body(K,.2,135,.12,1.4);for(let k=0;k<12;k++)K.n({t:.1+k*.05,f:620+K.r()*900,q:4,a:.002,d:.022,g:.9,p:(k%2?1:-1)*k*.06})},.3);
 [0,1,2,3,4].forEach(i=>def('td.hiss'+i,.5,.4+i*.03,K=>{wet(K,0,.6);K.n({f:2300+i*420,q:.8,a:.004,d:.12,g:1.3});body(K,0,190+i*10,.04,.9);for(let k=0;k<5;k++)K.n({t:.03+k*.032,f:900+i*210+K.r()*260,q:6,a:.001,d:.014,g:1.4*(1-k*.16)})},.2));
 [0,1,2].forEach(i=>def('td.pop'+i,1.1+i*.45,[.74,.88,1][i],K=>{body(K,0,140-i*18,.13+i*.06,1.7+i*.2);crack(K,0,1150-i*130,.07+i*.02,1.6,6+i*2);K.n({f:1500-i*250,q:.45,a:.001,d:.11+i*.07,g:2.2});wet(K,.03,1.2);for(let k=0;k<6+i*8;k++)K.n({t:.08+K.r()*(.25+i*.3),f:800+K.r()*2100,q:3,a:.001,d:.022,g:.4+K.r()*.9,p:K.r()*1.6-.8});if(i)debris(K,.1,.4+i*.2,8+i*6,1500,.7)},.25+i*.1));
+// ── 57차 ── 마스터가 고른 결(2027-01-02 01:07): 찢기는 불길과 검은 연기가 바탕, 큰 기술에만 번개와 빛기둥
+// 이미 있는 스킬 소리의 터지는 순간(초)에 결을 입힌다. 스킬마다의 재질은 그대로 두고, 터진 뒤 0.4초 동안 그 재질이 찢기며 삭게 한다
+const TNM={fire:[1000,1,'em'],rock:[640,.95,'de'],wind:[1900,.85,'le'],dark:[520,1,'wh'],star:[1500,.8,'st'],leaf:[1400,.85,'le'],ice:[2400,.8,'ic'],iron:[1700,.85,'sp'],gun:[1150,1,'em'],blood:[560,.95,'we'],beast:[760,1,'cl']};
+const tnTear=(K,t,m,g)=>{const[f0,w,k]=TNM[m],G=g*w;for(let i=0;i<15;i++){const u=i/15,x=t+.014+u*.4+K.r()*.012;K.n({t:x,f:f0*(1.45-u*.85)*(.75+K.r()*.5),q:.9,a:.004,d:.024+K.r()*.03,g:1.7*G*(1-u*.78)*(.5+K.r()*.65),p:K.r()*.9-.45})}
+  K.n({t:t+.004,f:[f0*1.6,f0*.62,f0*.36],q:.7,a:.008,d:.38,g:1.25*G,r:.25});K.n({t:t+.06,w:'lowpass',f:[700,230],a:.09,d:.4,g:.95*G,r:.3});
+  for(let i=0;i<8;i++){const x=t+.08+i*.05+K.r()*.02,v=G*(1-i*.09);if(k==='em')K.n({t:x,f:1500+K.r()*2300,q:2.4,a:.0005,d:.013,g:.75*v,p:K.r()-.5});else if(k==='de')K.n({t:x,f:500+K.r()*800,q:3,a:.0006,d:.028,g:1.05*v,p:K.r()-.5});else if(k==='le')K.n({t:x,f:2300+K.r()*2000,q:1.8,a:.002,d:.022,g:.7*v,p:K.r()-.5});else if(k==='wh')K.n({t:x,f:900+K.r()*500,q:5,a:.012,d:.04,g:.9*v,p:K.r()-.5});
+   else if(k==='st')starBit(K,x,['e7','b6','g#6','e6'][i%4],.17*v,.09);else if(k==='ic')ringy(K,x,[2100+K.r()*1600,4300],7,.03,.45*v);else if(k==='sp')K.m({t:x,f:1700+K.r()*1500,k:[1,1.47,2.56],d:.04,g:.2*v,p:K.r()-.5});else if(k==='we')K.n({t:x,f:380+K.r()*380,q:4,a:.002,d:.022,g:1.1*v});else K.n({t:x,f:[1900+K.r()*600,900],q:2,a:.002,d:.03,g:.75*v,p:K.r()-.5})}},
+ // 큰 기술: 번개가 먼저 금을 긋고, 빛기둥이 서며(낮은 금관 셋), 땅이 더 오래 운다
+ tnBig=(K,t,g)=>{if(t>.03)crack(K,t-.03,5200,.03,1.1*g,7);else crack(K,t,5200,.02,1*g,5);K.n({t,w:'lowpass',f:[6200,900,260],a:.0006,d:.45,g:1.15*g,r:.5});low(K,t+.002,37,.6,.7*g);for(let i=0;i<11;i++)crack(K,t+.04+i*.04,4500-i*220,.018,.95*g*(1-i*.07),4);for(const[n,v]of[['d3',.34],['a3',.28],['d4',.2]])I.brass(K,t+.006,hz(midi(n)),.42,v*g,{r:.5});rumble(K,t+.06,72,.7,.8*g)};
+// 이름 [때, 재질, 세기, 큰 기술이면 1]. 걷거나 치유하거나 버티는 소리는 건드리지 않는다
+const TNX=(()=>{const o={},a=(l,...v)=>l.split(' ').forEach(n=>o[n]=v);
+ a('sk.barb.0',.48,'wind',.4);a('sk.barb.1',.1,'rock',1);a('sk.barb.2',.28,'fire',.5);a('sk.elf.0',.01,'wind',.6);a('sk.elf.2',.1,'wind',.55);a('sk.fairy.0',.01,'star',.5);a('sk.fairy.2',.855,'star',1,1);a('sk.dwarf.1',.1,'rock',.9);a('sk.dwarf.2',.32,'fire',.6);a('sk.wolf.0',.33,'beast',.9);a('sk.wolf.1',.02,'beast',.55);a('sk.gunner.2',.55,'gun',.5);
+ a('j.berserk1.e',0,'blood',1);a('j.crusher1.e',0,'rock',1);a('j.wind1.e',0,'wind',1);a('j.shadow1.e',0,'dark',1);a('j.astral1.e',0,'star',1);a('j.grove1.e',0,'leaf',1);a('j.runist1.e',0,'fire',1);a('j.bulwark1.e',0,'rock',1);a('j.feral1.e',.11,'beast',1);a('j.rime1.e',0,'ice',1);
+ a('s10.ram s10.break s10.pull s10.yank',.0,'rock',.9);o['s10.pull'][0]=.16;a('s10.kegpop s10.pothit',0,'fire',.9);a('s10.potboom',0,'fire',1.1,1);a('s10.magend',.02,'iron',.9);a('s10.toypop',0,'iron',.9);a('s10.tossed',0,'beast',.9);a('s10.claw0 s10.claw1',0,'beast',.7);a('s10.vinepop',0,'leaf',1);a('s10.peck',0,'wind',.7);a('s10.piercego',0,'wind',1);a('s10.blinkpop s10.linkpop',0,'star',.9);a('s10.stormpop s10.pouchpop',0,'gun',1);a('s10.buck',0,'gun',.8);
+ a('jx.berserk2.c',.12,'blood',.9);a('jx.berserk3.e',0,'blood',1.1,1);a('jx.crusher2.e',0,'rock',1.1,1);a('jx.crusher3.e0 jx.crusher3.e1 jx.crusher3.e2',0,'rock',.8);a('jx.crusher3.e3',0,'rock',1.1,1);a('jx.wind2.e',0,'wind',1);a('jx.wind3.c',.36,'wind',.8);a('jx.shadow2.e',0,'dark',1);a('jx.shadow3.e',0,'dark',1.1,1);a('jx.astral2.e',0,'star',1.1,1);a('jx.astral3.c',.36,'star',.55);a('jx.grove2.c',.37,'leaf',.9);a('jx.grove3.c',.5,'leaf',.6);a('jx.runist2.c',.08,'fire',.7);a('jx.runist3.e0 jx.runist3.e1',0,'iron',.9);a('jx.bulwark2.e',0,'rock',1);a('jx.bulwark3.e',0,'rock',1.1,1);a('jx.feral2.e',0,'beast',1);a('jx.feral3.c',.01,'blood',.4);a('jx.rime2.c',.3,'ice',.7);a('jx.rime3.e',0,'ice',1.1,1);a('jx.outlaw2.e',0,'gun',1.1);a('jx.outlaw3.c',.06,'gun',.8);a('jx.outlaw1.h0 jx.outlaw1.h1 jx.outlaw1.h2',0,'gun',.3);a('jx.noon1.u jx.noon1.e',.02,'gun',.8);a('jx.noon2.s0 jx.noon2.s1 jx.noon2.s2',0,'gun',.8);a('jx.noon3.e',0,'gun',1.1,1);
+ for(const[n,m]of[['golem','rock'],['crys','ice'],['root','leaf'],['tide','wind'],['dragon','fire'],['sand','rock'],['storm','wind'],['dull','iron'],['abyss','dark'],['doom','blood']]){a('u.'+n+'.e',.01,m,1,1);if(!/tide|dragon|sand|abyss/.test(n))a(`u.${n}.h0 u.${n}.h1 u.${n}.h2`,.01,m,.42)}o['u.root.e'][0]=.1;
+return o})();
+for(const n in TNX)if(S[n]&&!S[n].tn){const q=S[n],[t,m,g,B]=TNX[n],f=q.fn;q.tn=f;q.fn=K=>{f(K);tnTear(K,t,m,g);if(B)tnBig(K,t,g)};q.len=Math.max(q.len,t+(B?1.3:.75))}
+// ── 59차 ── 전직 필살기(그림자 사수 「밤의 장막」)와 근거리의 늘어나는 무기 셋. 때는 planning/ult/ult.js, planning/reach/reach.js의 것
+// 게이지가 가득: 심장이 두 번 뛰고 활시위가 팽팽히 당겨진 뒤 쇠 종이 한 번 선다. 싸움 소리 위로 들리되 길지 않게
+const ulHeart=(K,t,g)=>{[[0,1],[.15,.75]].forEach(([x,v])=>{body(K,t+x,150,.09,1.6*g*v);K.n({t:t+x,f:330,q:1.3,a:.002,d:.07,g:1.4*g*v})})};
+def('ul.full',1.9,.9,K=>{ulHeart(K,0,1);K.n({t:.08,f:[420,1900],q:2.2,a:.26,d:.03,g:1.3});tick(K,.36,1);iron(K,.36,392,.5,.9);I.toll(K,.36,hz(midi('g4')),1.1,.7,{r:.5});I.toll(K,.37,hz(midi('d5')),1,.55,{r:.5});I.brass(K,.37,hz(midi('g3')),.35,.3,{r:.4});K.n({t:.36,w:'highpass',f:3200,a:.002,d:.16,g:.4})},.9);
+// 덜 찼을 때 누르면: 빈 시위
+def('ul.no',.35,.5,K=>{body(K,0,210,.05,1.1);K.n({f:[900,480],q:1.4,a:.001,d:.05,g:1.3});woody(K,.05,.05,300,.5)});
+// 밤이 내린다: 쾅 하고 덮이고, 1.5초 동안 숨을 들이마시듯 조여 오다가 1.52초에 모두 멎는다(그 빈 곳에 lift가 온다)
+def('ul.cast',1.75,1,K=>{tick(K,0,.9);body(K,0,118,.26,1.8);low(K,0,46,.5,1.1);crack(K,.002,1300,.1,1.1,10);K.n({t:.01,f:[2600,300],q:.7,a:.004,d:.34,g:1.8,r:.4});ghost(K,.08,1.1,.8);[.42,.82,1.12,1.34].forEach((t,k)=>ulHeart(K,t,.55+k*.16));K.n({t:.35,f:[260,2300],q:.9,a:1.14,d:.025,g:1.5});K.n({t:.7,w:'highpass',f:[1800,5200],a:.8,d:.02,g:.4});K.o({t:.3,f:[98,147],w:'sawtooth',a:1.18,d:.025,g:.3,lp:[260,1500]})},.5);
+// 화살이 꽂힐 때마다 한 음씩 오른다
+['d4','e4','f4','g4','a4','a#4','c5','d5'].forEach((n,i)=>def('ul.pin'+i,.4,.62,K=>{const f=hz(midi(n));K.n({f:[3000,1100],q:.9,a:.0008,d:.04,g:1.7});body(K,.004,190+i*9,.06,1.3);crack(K,.004,2100,.02,.8,3);ringy(K,.004,[f*2,f*3.02,f*4.4],9,.05,1)},.2));
+// 밤이 걷힌다: 번개가 금을 긋고, 묵직한 불이 터지고, 낮은 금관이 선다
+def('ul.lift',3.2,1,K=>{tick(K,0,1.5);crack(K,0,3000,.05,1.7,9);body(K,.012,96,.34,2);body(K,.018,186,.2,1.6);low(K,.012,40,.8,1.3);K.n({t:.01,w:'lowpass',f:[6200,1900,320],a:.002,h:.08,d:.8,g:1.8,r:.5});tnTear(K,.02,'fire',1.1);tnTear(K,.05,'dark',.9);tnBig(K,.01,1);I.choir(K,.05,hz(midi('d4')),.9,.28,{a:.05});I.choir(K,.05,hz(midi('a4')),.9,.2,{a:.05});rumble(K,.1,70,1.6,.9);debris(K,.3,1.4,30,1100,.6)},1.6);
+// 빛기둥: 가까운 것부터 차례로 서므로 음도 차례로 오른다
+['d3','f3','a3','c4','d4','f4'].forEach((n,i)=>def('ul.pil'+i,1.1,.8,K=>{const f=hz(midi(n));tick(K,0,1);body(K,0,132+i*12,.14,1.6);crack(K,.002,1900+i*140,.07,1.2,7);K.n({t:.004,f:[900+i*80,2600+i*160,700],q:.8,a:.012,d:.26,g:1.7,r:.3});I.brass(K,.004,f,.16,.34,{r:.35});flameUp(K,.01,.45,.7)},.6));
+// 보스: 꽂힌 화살 모두가 한 기둥으로
+def('ul.boss',3.4,1,K=>{for(let k=0;k<6;k++){crack(K,k*.028,2600-k*180,.02,1.2,4);body(K,k*.028,210-k*12,.05,.9)}const t=.17;tick(K,t,1.6);body(K,t,88,.4,2.1);body(K,t+.006,170,.24,1.7);low(K,t,38,.9,1.3);K.n({t,w:'lowpass',f:[6800,2200,300],a:.002,h:.12,d:1,g:1.9,r:.5});tnBig(K,t,1.1);tnTear(K,t,'fire',1.2);['d3','a3','d4','f4'].forEach((n,k)=>I.brass(K,t+.01,hz(midi(n)),.6,.34-k*.04,{r:.5}));flameUp(K,t,1.3,1);debris(K,t+.2,1.6,34,1000,.7)},1.7);
+// ── 늘어나는 무기 ── 뻗는 시간이 0.2초라 그 안에 나가는 소리와 닿는 소리가 모두 들어간다
+const rcLink=(K,t,f,g,p=0)=>{K.m({t,f,k:[1,1.47,2.31,3.6],d:.045,g:.34*g,p});K.n({t,f:f*2.4,q:2,a:.0005,d:.012,g:1.1*g,p})};
+// 야만전사의 사슬 도끼: 쩔그렁 풀려 나가 철컥 걸리고, 감기며 돌아온다
+for(let i=0;i<2;i++)def('rc.barb'+i,.62,.66,K=>{K.n({f:[500,1500,700],q:.8,a:.05,d:.1,g:1.2});for(let k=0;k<7;k++)rcLink(K,.004+k*.012,1050+(k%3)*190+i*80+K.r()*60,.7+k*.05,(k%2?1:-1)*.3);iron(K,.085,330-i*30,.12,1);body(K,.085,150-i*8,.1,1.5);crack(K,.087,1700,.03,.8,4);for(let k=0;k<8;k++)rcLink(K,.17+k*.028-k*k*.0009,900+(k%3)*150+K.r()*80,.5-k*.03,(k%2?1:-1)*.2)},.25);
+def('rc.barb2',1,.78,K=>{K.n({f:[380,1300,480],q:.7,a:.1,d:.2,g:1.7,p:-.3});for(let k=0;k<18;k++)rcLink(K,k*.0165,950+(k%4)*170+K.r()*70,.75,Math.sin(k*.36)*.7);for(const[t,p]of[[.06,-.5],[.14,.2],[.21,.6]]){iron(K,t,294,.1,.6);body(K,t,140,.09,1.1)}tick(K,.25,.9);iron(K,.25,247,.26,1.2);body(K,.25,112,.18,1.7);crack(K,.252,1400,.07,1.1,8)},.4);
+// 드워프의 마디 망치: 딸깍딸깍딸깍 튀어나가 쾅
+const rcJoint=(K,t,f,g)=>{tick(K,t,.7*g);K.m({t,f,k:[1,1.62,2.7],d:.03,g:.45*g});body(K,t,f*.3,.025,.9*g)};
+for(let i=0;i<2;i++)def('rc.dwarf'+i,.7,.74,K=>{[0,.016,.031,.045].forEach((t,k)=>rcJoint(K,t,620+k*130+i*50,.8+k*.1));tick(K,.06,1);body(K,.06,126-i*8,.15,1.8);body(K,.064,240,.08,1.2);iron(K,.06,262-i*20,.14,.9);crack(K,.062,1300,.05,1.1,6);[.17,.2,.226].forEach((t,k)=>rcJoint(K,t,900-k*140,.4))},.3);
+def('rc.dwarf2',1.3,.86,K=>{[0,.015,.029,.042,.054].forEach((t,k)=>rcJoint(K,t,560+k*120,.9+k*.1));tick(K,.072,1.3);body(K,.072,92,.28,2);body(K,.078,178,.16,1.5);low(K,.072,44,.4,1);iron(K,.072,196,.3,1.2);crack(K,.074,1150,.14,1.4,13);K.n({t:.072,w:'lowpass',f:[4200,380],a:.001,d:.3,g:1.4});debris(K,.14,.6,16,1100,.7);[.3,.33,.355].forEach((t,k)=>rcJoint(K,t,820-k*130,.4))},.5);
+// 늑대인간의 발톱 자국: 사각 땅을 할퀴며 달려 나간다. 세 번째는 두 손이 엇갈려 쫙
+const rcRake=(K,t,d,f,g,p)=>{for(let k=0;k<3;k++)K.n({t:t+k*.007,f:[f*(1+k*.22),f*(1.7+k*.2),f*.8],q:2.2,a:d*.3,d:d*.6,g:1.5*g,p:p+(k-1)*.25});for(let k=0;k<d*120;k++)K.n({t:t+K.r()*d,f:1400+K.r()*2600,q:3,a:.0005,d:.006+K.r()*.006,g:.9*g*K.r(),p:p+(K.r()-.5)*.6})};
+for(let i=0;i<2;i++)def('rc.wolf'+i,.4,.56,K=>{const p=i?.3:-.3;rcRake(K,0,.085,1300+i*220,1.1,p);body(K,.05,205+i*16,.05,1.3);crack(K,.05,2200,.02,.8,4);debris(K,.07,.14,6,1900,.5)},.15);
+def('rc.wolf2',.8,.74,K=>{rcRake(K,0,.09,1150,1.2,-.5);rcRake(K,.055,.1,1500,1.3,.5);tick(K,.1,.9);body(K,.1,148,.12,1.7);K.n({t:.1,f:[3600,900],q:.7,a:.001,d:.14,g:2});crack(K,.1,1900,.06,1.3,8);tnTear(K,.1,'beast',.5)},.3);
+// ── 60차 ── 파괴자의 필살기 「무너지는 산」. 때는 planning/ult/ult.js의 crusher(up .5, fall .6, stay 3)
+// 뛰어오름 0초에 땅이 터지고, 몸이 바람을 가르며 오르고, 0.5초부터 산이 굴러 내려온다. 1.04초에 모두 멎고 1.1초에 hit이 온다
+def('mt.up',1.5,1,K=>{tick(K,0,1.1);body(K,0,128,.18,1.9);low(K,0,48,.3,1);slab(K,.003,260,1.4);crack(K,.002,1300,.1,1.3,11);debris(K,.05,.5,18,1200,.8);
+  K.n({t:.04,f:[380,1700],q:.9,a:.4,d:.06,g:1.5});K.n({t:.06,w:'highpass',f:[1600,4200],a:.38,d:.05,g:.35});
+  K.n({t:.5,f:[1500,260],q:.8,a:.5,d:.03,g:2});K.n({t:.5,w:'lowpass',f:[420,1100],a:.52,d:.025,g:1.6});for(let k=0;k<26;k++){const t=.5+.53*Math.pow(k/26,.7);slab(K,t,300+K.r()*220,.25+.55*k/26);K.n({t,f:700+K.r()*900,q:2,a:.0008,d:.02,g:1.1*k/26,p:K.r()-.5})}
+  K.o({t:.5,f:[196,98],w:'sawtooth',a:.5,d:.03,g:.3,lp:[500,1400]})},.3);
+// 부딪힘: 산 하나가 통째로 땅에 박힌다. 쇠나 번개보다 돌의 무게가 앞선다
+def('mt.hit',3.8,1,K=>{tick(K,0,1.7);body(K,0,92,.42,2.2);body(K,.006,178,.26,1.9);body(K,.012,330,.12,1.3);low(K,0,36,1,1.4);slab(K,.002,210,2);slab(K,.03,300,1.4);crack(K,.002,1150,.3,1.8,26);K.n({w:'lowpass',f:[5600,1700,260],a:.001,h:.1,d:1,g:1.9,r:.5});tnTear(K,.01,'rock',1.2);tnBig(K,.01,.9);['d2','a2','d3'].forEach((n,k)=>I.brass(K,.02,hz(midi(n)),.7,.36-k*.05,{r:.5}));rumble(K,.1,72,2.2,1.2);debris(K,.15,2.1,54,1000,1)},1.7);
+// 저절로 깨지기 0.5초 앞: 남은 바위가 덜덜 떨린다
+def('mt.shake',.7,.55,K=>{for(let k=0;k<13;k++){const t=k*.037;slab(K,t,330+(k%2)*60,.3+.04*k);K.n({t,f:1100+K.r()*900,q:2,a:.0006,d:.014,g:.5+.05*k})}rumble(K,0,130,.45,.5)},.2);
+def('mt.small',1.5,.8,K=>{tick(K,0,.9);body(K,0,140,.15,1.6);slab(K,.002,280,1.3);crack(K,.002,1500,.12,1.3,12);tnTear(K,.01,'rock',.7);debris(K,.05,.9,26,1300,.9)},.6);
+// 세 번째 공격으로 깨면: 쩍 갈라지고, 속의 불이 솟구치며 바위가 사방으로 날아간다
+def('mt.big',3.2,1,K=>{for(let k=0;k<4;k++)crack(K,k*.022,2500-k*260,.02,1.5,4);const t=.085;tick(K,t,1.6);body(K,t,104,.34,2.1);body(K,t+.006,205,.2,1.7);low(K,t,42,.7,1.2);slab(K,t,240,1.7);K.n({t,w:'lowpass',f:[6400,2100,320],a:.002,h:.08,d:.8,g:1.8,r:.5});tnTear(K,t,'rock',1.1);tnTear(K,t+.02,'fire',1);tnBig(K,t,1);flameUp(K,t,1,1);['d3','a3','d4','f#4'].forEach((n,k)=>I.brass(K,t+.01,hz(midi(n)),.45,.36-k*.04,{r:.45}));debris(K,t+.1,1.7,46,1200,1)},1.5);
+// ── 55차 ── 약 올리는 고블린(tz.)과 나를 읽는 보스(bm.)
+// 킥킥: 숨이 막히는 「ㅋ」과 짧은 콧소리를 번갈아. tzK(시작, 높이, 몇 번, 간격, 크기)
+const tzK=(K,t,f,n,w,g)=>{for(let k=0;k<n;k++){const x=t+k*w+K.r()*.008,u=1-k/n*.45,F=f*(1-.05*k+K.r()*.05);K.n({t:x,f:2500+K.r()*500,q:1.6,a:.0008,d:.016,g:g*1.3*u});kid(K,x+.022,F,2,g*u,0,.9);K.n({t:x+.03,f:F*3.4,q:3,a:.004,d:.03,g:g*.6*u})}},
+ tzSlap=(K,t,g,p)=>{K.n({t,f:1500,q:.8,a:.0006,d:.022,g:g*1.9,p});K.n({t,f:520,q:1.3,a:.0008,d:.045,g:g*1.6,p});body(K,t,210,.04,g*.8)};
+// 놀리기(1초): 엉덩이를 두 번 두드리고 「메롱」
+[0,1,2].forEach(i=>def('tz.tell'+i,1.1,.72,K=>{tzSlap(K,.03,1,-.15);tzSlap(K,.19,1.15,.15);const f=[620,700,560][i];if(i===2)tzSlap(K,.3,.9,0);kid(K,.4,f,4,1,0,1);kid(K,.56,f*1.42,i===1?4:7,1.15,0,1.1);if(i===1)kid(K,.72,f*1.2,5,1,0,1);K.n({t:.58,f:[1500,2600],q:1.5,a:.05,d:.1,g:.5})},.1));
+// 달아나기(2.5초): 맨발이 잰걸음으로 멀어지며 킥킥거린다. 넘어지거나 친구에게 닿으면 끊긴다
+def('tz.run',2.6,.5,K=>{for(let k=0;k<21;k++){const t=k*.115+K.r()*.008,g=1.15-.7*k/21;tzSlap(K,t,g*.55,k%2?.2:-.2);debris(K,t+.01,.05,2,1900,g*.45)}tzK(K,.2,640,4,.1,.75);tzK(K,1.1,600,4,.1,.5)},.15);
+// 친구 셋을 데려옴: 「저놈이야!」 한 번, 셋이 차례로 대답
+def('tz.back',1.5,.66,K=>{kid(K,0,560,3,1.1,0,1);kid(K,.14,820,7,1.3,0,1.1);[[.5,430,-.6],[.66,520,.55],[.8,380,0]].forEach(([t,f,p])=>{kid(K,t,f,5,1.1,p,.9);K.n({t,f:900,q:1.4,a:.004,d:.07,g:.7,p});body(K,t+.1,150,.06,.8)})},.25);
+// 궁수의 웃음(1초)
+[0,1,2].forEach(i=>def('tz.laugh'+i,1.1,.58,K=>{const f=[760,690,830][i];tzK(K,0,f,[5,6,4][i],[.115,.1,.13][i],1);if(i!==1)tzK(K,.68,f*1.1,2,.11,.7)},.12));
+// 폴짝(0.24초)
+[0,1].forEach(i=>def('tz.hop'+i,.5,.5,K=>{thump(K,0,170,.55,.5);K.n({f:[700,1900+i*200,1100],q:1.1,a:.05,d:.13,g:1.1});tzSlap(K,.24,.8,0);debris(K,.25,.08,4,1700,.6)},.06));
+// 등을 맞아 앞으로 넘어짐: 발이 꼬이고, 배로 미끄러지고, 「아이쿠」
+[0,1].forEach(i=>def('tz.down'+i,1.1,.8,K=>{thump(K,0,158-i*14,1.1);K.n({f:2300,q:.8,a:.0006,d:.022,g:1.5});kid(K,.05,760+i*60,5,1.2,0,1.1);skid(K,.09,.34,1);body(K,.1,118,.1,1.3);kid(K,.42,540,3,1.5,0,1);kid(K,.53,410,5,1.5,0,.9);debris(K,.12,.4,9,1500,.7)},.12));
+// 엉덩방아: 엉덩이가 먼저 철퍼덕, 활이 떨어져 구르고, 작은 끙
+[0,1].forEach(i=>def('tz.butt'+i,1.1,.8,K=>{K.n({f:[420,260],q:1,a:.001,d:.11,g:2.1});body(K,0,104+i*10,.13,1.7);low(K,0,64,.16,1);tzSlap(K,.004,1.3,0);debris(K,.03,.2,7,1100,.7);kid(K,.1,880-i*70,4,1.1,0,1.1);[.3,.4,.47].forEach((t,k)=>slab(K,t,430+k*60,.55-.14*k,.35));kid(K,.56,430,7,.75,0,.6)},.12));
+// 갚음: 주머니가 터져 금화가 두 배로 쏟아지고 밝은 두 음
+def('tz.paid',1.3,.62,K=>{K.n({f:[600,1500],q:1,a:.002,d:.06,g:1.4});body(K,0,160,.06,1);for(let k=0;k<11;k++)coin(K,.03+k*.036+K.r()*.012,2100+K.r()*1100,1.15-.07*k,(k%2?1:-1)*.3);stGlass(K,.1,'d6',.9,.5);stGlass(K,.22,'a6',1,.8)},.25);
+const bmGrind=(K,t,d,f0,f1,g)=>{const n=Math.round(d*30);for(let k=0;k<n;k++){const u=k/n,x=t+d*u+K.r()*.01,f=f0+(f1-f0)*u,v=g*(.45+.75*u)*(.7+K.r()*.6);K.n({t:x,f:f*(.9+K.r()*.25),q:2.6,a:.002,d:.03,g:1.7*v});K.n({t:x,f:f*2.9*(.9+K.r()*.3),q:2,a:.001,d:.014,g:.8*v})}};
+const bmHeart=(K,t,g)=>{[[0,1],[.17,.72]].forEach(([x,v])=>{body(K,t+x,104,.11,1.5*g*v);K.n({t:t+x,f:270,q:1.3,a:.003,d:.08,g:1.3*g*v})})};
+const bmEmber=(K,t,d,n,g)=>{for(let k=0;k<n;k++)K.n({t:t+K.r()*d,f:1500+K.r()*2400,q:2.4,a:.0005,d:.014,g:g*(.3+K.r()*.7),p:K.r()-.5})};
+// 읽힘: 어느 보스든 눈이 켜지는 같은 두 음(반음이 부딪힘)이 먼저 나고, 몸의 소리가 1.2초 동안 차오르다 멎는다
+const bmEye=(K)=>{K.n({f:[5200,2600],q:2,a:.001,d:.05,g:1.3});stGlass(K,0,'e5',1.7,.9);stGlass(K,.11,'f5',1.9,1.1);stGlass(K,.115,'e5',1,1);K.m({t:.11,f:hz(midi('f4')),k:[1,2.01,3.02],d:.9,g:.16})},
+ bmUp=(K,f)=>{for(let k=0;k<9;k++){const u=k/9;K.n({t:.2+u*.86,w:'lowpass',f:f*(1+u),a:.03,d:.08,g:.5+u*1.1})}};
+def('bm.read.gol',1.7,.84,K=>{bmEye(K);bmGrind(K,.18,.92,240,620,2.1);bmUp(K,260);body(K,.16,96,.16,1)},.35);
+def('bm.read.drake',1.7,.84,K=>{bmEye(K);growl(K,.14,.95,1.05);K.n({t:.16,f:[380,1500],q:.9,a:.75,d:.16,g:1.2});bmUp(K,230);bmEmber(K,.3,.8,9,.8)},.35);
+def('bm.read.king',1.8,.84,K=>{bmEye(K);warden(K,.16,.9,300,820,24,.9);I.choir(K,.12,hz(midi('e3')),1,.5,{a:.5});I.choir(K,.12,hz(midi('f3')),1,.4,{a:.6});bmUp(K,210)},.45);
+// 읽고도 놓침: 몸이 무너지고, 부딪히던 음이 풀려 맑게 올라간다. 지금 때리라는 신호
+const bmFree=(K,t)=>{[['e5',0],['a5',.09],['e6',.18]].forEach(([n,d])=>stGlass(K,t+d,n,1.7,.9));iron(K,t,1320,.25,.5)};
+def('bm.open.gol',2,.9,K=>{thump(K,0,112,1.4,1.4);crack(K,0,1300,.12,1.4,9);debris(K,.05,.7,16,700,1.2);bmFree(K,.16);body(K,.5,84,.16,1);slab(K,.78,240,.9);body(K,1.0,92,.12,.7)},.3);
+def('bm.open.drake',2,.9,K=>{thump(K,0,124,1.3,1.3);K.n({f:[1900,700],q:.9,a:.001,d:.1,g:1.5});skid(K,.05,.5,1);bmFree(K,.16);growl(K,.34,.4,.7);body(K,.62,90,.14,1);bmEmber(K,.2,.8,8,.8)},.3);
+def('bm.open.king',2,.9,K=>{thump(K,0,118,1.25,1.3);iron(K,0,560,.35,1.6);iron(K,.34,690,.25,1);bmFree(K,.16);cloth(K,.3,.35,1.2);warden(K,.4,.35,280,760,22,.6);iron(K,.72,610,.2,.7)},.35);
+// 마지막: 가장 많이 한 버릇을 말할 때. 심장 두 번, 낮은 종, 그리고 눈이 켜지던 음 하나
+def('bm.last',3,.8,K=>{bmHeart(K,0,1.2);bmHeart(K,.72,1.3);I.toll(K,1.1,hz(midi('e2')),1.8,1,{r:.6});stGlass(K,1.15,'e5',1.3,1.5);stGlass(K,1.5,'f5',.8,1.3)},.5);
 const WHO={bella:[.88,225,0,.085],gordon:[1.12,92,.3,.12],shaman:[1.02,128,.55,.1],maren:[.86,238,0,.095],torby:[.6,360,.15,.07],kaira:[.92,185,0,.09],iren:[.9,205,0,.11],noa:[1,140,.1,.12],first:[1.02,112,.1,.13],me:[1,130,0,.09],isla:[.94,172,.22,.125],mio:[.6,335,0,.075],mio2:[.6,335,0,.085],somni:[.86,212,.4,.135],duna:[.64,292,0,.08],bardan:[1.38,80,.35,.155],
 // 12층 종이 사람
 bandi:[.9,214,0,.098,'p'],six:[.6,318,.1,.068,'p'],dure:[1.1,112,.28,.14,'p'],umb:[.84,252,0,.08,'p'],
@@ -1274,7 +1370,7 @@ function apply(){if(!ctx)return;const t=ctx.currentTime;gA.gain.setTargetAtTime(
 function unlock(){if(!AC)return null;if(!ctx){try{ctx=new AC({latencyHint:'interactive'})}catch(e){ctx=new AC}
     gA=ctx.createGain();gA.gain.value=0;const l=ctx.createDynamicsCompressor();l.threshold.value=-6;l.knee.value=5;l.ratio.value=8;l.attack.value=.007;l.release.value=.18;SND.an=ctx.createAnalyser();SND.an.fftSize=2048;gA.connect(l);const h=ctx.createGain(),ws=ctx.createWaveShaper(),cv=new Float32Array(1025);h.gain.value=.4;for(let i=0;i<1025;i++){const x=(i/512-1)*2.5,q=Math.abs(x);cv[i]=q<.7?x:Math.sign(x)*(.7+.27*Math.tanh((q-.7)/.27))}ws.curve=cv;l.connect(h);h.connect(ws);ws.connect(SND.an); // 여러 소리가 겹쳐도 찢어지지 않게 끝을 둥글린다
     SND.an.connect(ctx.destination);
-    SND.duck=ctx.createGain();smG=ctx.createGain();smG.connect(gA);SND.duck.connect(smG);gH=ctx.createGain();gH.connect(SND.duck);gM=ctx.createGain();gM.connect(gH);gS=ctx.createGain();gD=ctx.createGain();gS.connect(gD);gD.connect(gA);smB=ctx.createGain();smB.connect(gS);gV=ctx.createGain();gV.connect(gA);apply();
+    SND.duck=ctx.createGain();smG=ctx.createGain();smG.connect(gA);SND.duck.connect(smG);gH=ctx.createGain();gH.connect(SND.duck);gM=ctx.createGain();gM.connect(gH);gS=ctx.createGain();gB=ctx.createGain();gB.connect(gS);gD=ctx.createGain();gS.connect(gD);gD.connect(gA);smB=ctx.createGain();smB.connect(gS);gV=ctx.createGain();gV.connect(gA);apply();
     warm(CORE);if(want){const w=want;want=null;music(w)}}
   if(ctx.state!=='running'&&!document.hidden)ctx.resume().catch(()=>{});return ctx}
 // 자주 쓰는 소리는 미리, 나머지는 처음 부를 때 만든다. 한 번에 하나씩이라 게임이 끊기지 않는다
@@ -1285,9 +1381,12 @@ const need=n=>!S[n]?need(n.replace(/\.atk\d$/,'.atk')+'.0'):cache[n]?Promise.res
 // 효과음: o = {v 크기, p 좌우 -1~1, k 높낮이, gap 같은 소리 사이 최소 간격(초), late 늦어도 되는지}
 let swing=null,gH=null,grp={t:-9,n:0,c:0},var0=0;
 function sX(u,v){return SND.sx?SND.sx(u,v):u} // 땅의 거리를 화면의 가로 거리로
-function p(n,o={}){if(fdOn&&/^st\.drop\d/.test(n)&&ctx&&ctx.state==='running')return fdRare(+n[7]>2?2:+n[7]>1?1:0,o);if(o.d>380)o={...o,v:(o.v??1)*Math.max(.25,1-(o.d-380)/600)};if(n.includes('.gunner')&&!S[n]&&n[0]!=='v')n=n.replace('.gunner','.elf');if(GI)[n,o]=giP(n,o);if(ctx&&ctx.currentTime<smQ&&!/^(sm|v|y)\./.test(n))return;if(!o.nw&&n.startsWith('nw.'))return night(n,o);if(!S[n]){const m=/^v\.(\w+)\.(atk\d|skill|hurt|die)$/.exec(n);if(m&&RV[m[1]])vox(m[1],m[2],o);return}farTap(n);lis.forEach(f=>f(n));if(!ctx||ctx.state!=='running'||set.mute)return;const t=ctx.currentTime;if(t<boomT&&(n==='doomboom'||n==='boomL')||t-senT<.05&&(n==='warn'||n==='beamup'))return;if(t-(last[n]??-9)<(o.gap??.045))return;last[n]=t;const b=cache[n];
+function p(n,o={}){if(fdOn&&/^st\.drop\d/.test(n)&&ctx&&ctx.state==='running')return fdRare(+n[7]>2?2:+n[7]>1?1:0,o);if(o.d>380)o={...o,v:(o.v??1)*Math.max(.25,1-(o.d-380)/600)};if(n.includes('.gunner')&&!S[n]&&n[0]!=='v')n=n.replace('.gunner','.elf');if(GI)[n,o]=giP(n,o);if(ctx&&ctx.currentTime<smQ&&!/^(sm|v|y)\./.test(n))return;if(!o.nw&&n.startsWith('nw.'))return night(n,o);if(!S[n]){const m=/^v\.(\w+)\.(atk\d|skill|hurt|die)$/.exec(n);if(m&&RV[m[1]])vox(m[1],m[2],o);return}farTap(n);if(ctx&&ctx.currentTime<ulQ&&n.startsWith(ulN))return;lis.forEach(f=>f(n));if(!ctx||ctx.state!=='running'||set.mute)return;const t=ctx.currentTime;if(t<boomT&&(n==='doomboom'||n==='boomL')||t-senT<.05&&(n==='warn'||n==='beamup'))return;if(t-(last[n]??-9)<(o.gap??.045))return;last[n]=t;const b=cache[n];
   if(!b){need(n).then(b=>{if(ctx.currentTime-t<(o.late??.18))fire1(n,b,o)}).catch(()=>{});return}fire1(n,b,o)}
-function fire1(n,b,o){const jc=/^j\..+\.c$/.test(n);if(live>26||jc&&!jobQ)return;const s=ctx.createBufferSource(),g=ctx.createGain(),vo=/^(v|y|t|m|roar)\./.test(n);s.buffer=b;s.playbackRate.value=(o.k||1)*(/^(sw|hit|kill|gold|junk|eshot|step|m|v|boom|h|n)\b/.test(n)?.94+Math.random()*.12:1);g.gain.value=(o.v??1)*(n.startsWith('sw.')?.6:1);if(/^u\..+\.e$|^u\.(golem|sand|dull)\.h/.test(n))usrc={g,t:ctx.currentTime,v:g.gain.value};if(jc)jobG={g};if(/^b\.r\d/.test(n))bigR={g,t:ctx.currentTime};if(n==='d.stun')stunG={g,t:ctx.currentTime};if(n.startsWith('sw.'))swing={g,t:ctx.currentTime};s.connect(g);let x=g;if(o.p&&ctx.createStereoPanner){const q=ctx.createStereoPanner();q.pan.value=Math.max(-.8,Math.min(.8,o.p));g.connect(q);x=q}x.connect(vo?gV:gS);live++;s.onended=()=>{live--;x.disconnect()};s.start(o.at?ctx.currentTime+o.at:0);
+// 스킬이 터지는 동안 비켜날 소리(휘두르기, 평타, 몬스터의 화살과 터짐). 위험을 알리는 warn과 목소리는 그대로 둔다
+let gB=null;const rmBK=/^(sw|h|hit|e|tz|kill|r)[.\d]|^(eshot|charge|slam|block)$/;
+function room(n,o){const q=TNX[n];if(!gB||!q||q[2]<.85||(o.d||0)>380)return;const a=ctx.currentTime+(o.at||0)+q[0],g=gB.gain;g.cancelScheduledValues(a);g.setTargetAtTime(.3,a,.012);g.setTargetAtTime(1,a+.42,.14)}
+function fire1(n,b,o){const jc=/^j\..+\.c$/.test(n);if(live>26||jc&&!jobQ)return;const s=ctx.createBufferSource(),g=ctx.createGain(),vo=/^(v|y|t|m|roar)\./.test(n);s.buffer=b;s.playbackRate.value=(o.k||1)*(/^(sw|hit|kill|gold|junk|eshot|step|m|v|boom|h|n)\b/.test(n)?.94+Math.random()*.12:1);g.gain.value=(o.v??1)*(n.startsWith('sw.')?.6:1);if(/^u\..+\.e$|^u\.(golem|sand|dull)\.h/.test(n))usrc={g,t:ctx.currentTime,v:g.gain.value};if(jc)jobG={g};if(/^b\.r\d/.test(n))bigR={g,t:ctx.currentTime};if(n==='d.stun')stunG={g,t:ctx.currentTime};if(n.startsWith('sw.'))swing={g,t:ctx.currentTime};s.connect(g);let x=g;if(o.p&&ctx.createStereoPanner){const q=ctx.createStereoPanner();q.pan.value=Math.max(-.8,Math.min(.8,o.p));g.connect(q);x=q}x.connect(vo?gV:rmBK.test(n)?gB:gS);room(n,o);live++;s.onended=()=>{live--;x.disconnect()};s.start(o.at?ctx.currentTime+o.at:0);
   if(/^(roar|legend|bosskill|clear|doomboom|die|knock3)/.test(n)){const d=SND.duck.gain,t=ctx.currentTime;d.cancelScheduledValues(t);d.setTargetAtTime(.35,t,.05);d.setTargetAtTime(1,t+b.duration*.55,.5)}}
 // 맞았을 때 부른다: o = { race 종족, crit 치명타, fin 3타, skill 기술, heavy 묵직한 기술, nat 성질, big 정예·수호자, p 좌우 }
 // 한 번에 여럿이 맞으면 세 번까지 살짝 어긋나게 겹쳐 「드드득」 들리게 한다. 닿는 순간 휘두르는 소리와 음악은 잠깐 물러난다
@@ -1672,6 +1771,32 @@ let cgT=0,cgD=0;function calgate(o){if(!o||!ctx||ctx.state!=='running')return tr
   if(t>cgD&&o.g<620){cgD=t+3+Math.random()*2.5;p('cg.door'+(Math.random()*2|0),{p:x*.6,v:Math.max(.15,1-o.g/620),late:.4})}return true}
 // fx3(무엇 mt·st·ar, 결 1~5,{x}): 새 스킬 이펙트의 세 박자. 부른 때가 모임의 시작이고 0.1초 뒤에 터진다
 function fx3(w,s,o={}){const n='fx.'+w+'.'+s;if(!S[n])return false;p(n,{p:rkP(o),v:o.v??1,gap:.05,late:.05});return true}
+// 전직 필살기. k: full 게이지가 가득, no 덜 찼을 때 누름, cast 밤이 내림, pin 화살이 꽂힘{i 몇 번째}, lift 밤이 걷힘, pil 빛기둥{i 몇 번째, boss}, warm 미리 그려 둠
+let ulQ=-9,ulN='jx.shadow3.';
+function mount(k,o={}){if(k==='warm'){warm(['mt.up','mt.hit','mt.shake','mt.small','mt.big','ul.full','ul.no']);return true}const n='mt.'+k;if(!S[n])return false;const now=ctx?ctx.currentTime:0;
+  if(k==='up'){ulN='jx.crusher2.';ulQ=now+1.6;ulRoom(.3,0,1.05);if(SND.duck){const d=SND.duck.gain;d.cancelScheduledValues(now);d.setTargetAtTime(.3,now,.06);d.setTargetAtTime(1,now+2.2,.5)}}
+  if(k==='hit')ulRoom(.25,0,.9);if(k==='big'||k==='small'){ulN='jx.crusher3.e';ulQ=now+.03;if(k==='big')ulRoom(.3,0,.8)}
+  p(n,{p:o.p||0,gap:.1,late:k==='shake'?.15:.5});return true}
+function ulRoom(v,at,d){if(!gB||!ctx)return;const a=ctx.currentTime+at,g=gB.gain;g.cancelScheduledValues(a);g.setTargetAtTime(v,a,.02);g.setTargetAtTime(1,a+d,.2)}
+function ult(k,o={}){const P2=k==='pil'?(o.boss?'ul.boss':'ul.pil'+Math.min(5,((o.i||1)-1)>>1)):k==='pin'?'ul.pin'+Math.min(7,(o.i||0)>>1):'ul.'+k;
+  if(k==='warm'){warm(['ul.full','ul.cast','ul.lift','ul.boss','ul.no',...[0,1,2,3,4,5,6,7].map(i=>'ul.pin'+i),...[0,1,2,3,4,5].map(i=>'ul.pil'+i)]);return true}
+  if(!S[P2])return false;
+  if(k==='cast'){ulN='jx.shadow3.';ulQ=ctx?ctx.currentTime+3:-9;ulRoom(.25,0,1.6);if(SND.duck){const d=SND.duck.gain,t=ctx.currentTime;d.cancelScheduledValues(t);d.setTargetAtTime(.3,t,.06);d.setTargetAtTime(1,t+2.6,.5)}}
+  if(k==='lift')ulRoom(.25,0,1.1);if(k==='full')ulRoom(.4,0,.75);
+  p(P2,{p:o.p||0,v:k==='pin'?.7:k==='pil'&&!o.boss?Math.max(.45,1-(o.i||1)*.06):1,gap:k==='pil'?.07:.05,late:k==='full'||k==='lift'?.6:.25});return true}
+// 늘어나는 무기. { race, h 몇 번째 공격(0~2), R 뻗은 길이, p 좌우 }. 본래 길이(50) 안쪽이면 예전 소리만 난다
+let rcN=0;
+function reachS(o){if(!/^(barb|dwarf|wolf)$/.test(o.race))return false;if(o.R<58)return false;const k=o.h===2?2:rcN++%2;p('rc.'+o.race+k,{p:o.p||0,v:Math.min(1,.6+o.R/300),gap:.06,late:.12});return true}
+// ── 55차 ── tease(때,{x,y}): tell 놀림 · run 달아남 · back 친구를 데려옴 · laugh 궁수가 웃음 · hop 폴짝 · down 넘어짐 · butt 엉덩방아 · paid 갚음 · stop · warm
+// mind(때,{x,y,f 층,k 버릇}): read 읽힘(음악이 잠깐 물러남) · open 비틀거림 · last 마지막에 버릇을 말함 · warm
+let tzRun=null;function tease(k,o={}){const N={tell:3,run:0,back:0,laugh:3,hop:2,down:2,butt:2,paid:0};if(k==='warm'){warm(SND.list.sfx.filter(n=>n.startsWith('tz.')));return true}
+  if(k==='stop'||k==='down'||k==='back'||k==='paid'){if(tzRun){tzRun.stop(.04);tzRun=null}if(k==='stop')return true}if(!(k in N))return false;if(!ctx)return true;
+  const far=Math.hypot(o.x||0,o.y||0),v=Math.max(.45,1-far/1300),x=rkP(o);if(k==='tell'){warm(['tz.run','tz.back','tz.down0','tz.down1','tz.paid'])}else if(k==='laugh')warm(['tz.hop0','tz.hop1','tz.butt0','tz.butt1','tz.paid']);
+  if(k==='run'){if(tzRun)tzRun.stop(.04);tzRun=cue('tz.run');return true}
+  p('tz.'+k+(N[k]?Math.random()*N[k]|0:''),{p:x,v,k:k==='paid'?1:.96+Math.random()*.08,gap:.12,late:k==='down'||k==='butt'?.15:.35});return true}
+function mind(k,o={}){const w=o.f>=10?'king':o.f>=5?'drake':'gol',n=k==='last'?'bm.last':'bm.'+k+'.'+w;if(k==='warm'){warm(['bm.read.'+w,'bm.open.'+w,'bm.last']);return true}if(!S[n])return false;if(!ctx)return true;
+  const d=SND.duck.gain,t=ctx.currentTime,[a,h]={read:[.35,1.1],open:[.6,.7],last:[.25,2.2]}[k];if(!(typeof smQ!=='undefined'&&smQ>t)){if(typeof soft!=='undefined')soft=t+.08;d.cancelScheduledValues(t);d.setTargetAtTime(a,t,.05);d.setTargetAtTime(1,t+h,.35)}
+  p(n,{p:rkP(o)*.6,gap:.4,late:k==='read'?.25:.5});if(k==='read')warm(['bm.open.'+w,'bm.last']);return true}
 // 잇달아 터지고 부딪힐 때 몇 번째인지. 0.4초 쉬면 처음부터
 function seq(){const t=ctx?ctx.currentTime:0;seqN=t-seqT<.4?seqN+1:0;seqT=t;return seqN}
 function ct(w,o={}){const n=o.n||0,t=ctx?ctx.currentTime:0;if(w==='lootLand')return true;else if(w==='loot'){if(ctx&&n>9)ltPour(n)}else if(w==='grab')p(o.m==='hold'?'ct.hold':'ct.pull',{late:.3});else if(w==='ripe')p('ct.ripe'+(n>6?2:n>3?1:0),{gap:.2,late:.2});else if(w==='mix'){if(o.k===elL)return true;elL=o.k||null;if(elL&&S['mix.'+elL]){p('mix.'+elL,{late:.2});warm(['el.'+elL])}}else if(w==='pop'){const ctP0=t-ctT<.4?1:0;if(o.k&&S['el.'+o.k]&&(o.k!==elK||ctP0===0)){elK=o.k;elL=null;p('el.'+o.k,{v:Math.min(1,.55+n*.05),late:.15})}if(ctP0&&t-ctT<.04)return true;ctP=ctP0?ctP+1:0;ctT=t;p('ct.pop'+(n>5?2:n>2?1:0),{v:Math.pow(.86,Math.min(ctP,5)),k:1+Math.min(ctP,6)*.045,gap:.04,late:.15});if(ctx&&n>2){const d=SND.duck.gain;d.cancelScheduledValues(t);d.setTargetAtTime(n>5?.4:.6,t,.015);d.setTargetAtTime(1,t+.28,.25)}}else if(w==='boom'){const n=seq();p('ct.boom',{v:n?.72:1,k:1+Math.min(n,6)*.05,gap:.07,late:.2})}else if(w==='bite'){const n=seq(),d=o.x!==undefined?Math.max(-1,Math.min(1,o.x/420)):0;p('bite.'+({poison:'psn'}[o.k]||o.k),{v:Math.max(.5,.9-n*.05),k:1+Math.min(n,9)*.035,gap:.035,late:.15,p:d})}else if(w==='lvup')p('ct.lv'+(n>13?2:n>5?1:0),{late:.2,gap:.5});else if(w==='giant')return giant(o);else if(w==='fog')p('el.fog',{late:.4});else if(w==='fuse')p('ct.fuse',{gap:.12,late:.2});else return false;return true}
@@ -1679,7 +1804,7 @@ let smW=false;function scene(floor,town,boss,race,bossRoom,nt){if(op)return;if(!
 const SWH={barb:'hit',gunner:'hit.arrow',elf:'hit.arrow',fairy:'hit.dust',dwarf:'hit.blunt',wolf:'hit.claw'};
 // 혼석 id를 성질로
 const EL={regen:'holy',gold:'blade',hp:'web',speed:'wind',burn:'fire',poison:'poison',roll:'web',crit:'blade',atk:'war',slow:'ice',leech:'blood',cool:'dark',boom:'fire',guard:'stone',golem:'stone',crys:'crystal',root:'web',tide:'water',dragon:'fire',sand:'sand',storm:'thunder',dull:'dark',abyss:'dark',doom:'fire'};
-const SND=window.SND={has:n=>!!S[n],pond,camp,fdGate,toad,field,mate,spill,calgate,fx3,legend,legDrop,bossChest,grade,link,far,farOut,farIn,runStep,places,placesSeen,placeKind,placeGround,refine,stoneGet,soulDrop,ss,ssLook,job2,gunjob,gun,s10,p,hit,f12,f13,f14,f15,hunt,drops,mid,rob,robWarm,stride,land,landNow:()=>({on:LD.on,w:LD.w,c:LD.c,g:Object.fromEntries(Object.entries({...LD.tr,...Object.fromEntries(Object.entries(LD.bd).map(([k,q])=>['bed.'+k,q]))}).map(([k,q])=>[k,q.g?+q.g.gain.value.toFixed(2):-1]))}),ct,ctWarm,slay,slayWarm,slayOn:false,soul,soulWarm,ally,allyWarm,react,reactWarm,job,jobWarm,rank,rankWarm,big,bigWarm,vow,vowWarm,nwWarm,nwUrge,music,talk,hush,scene,opening,unlock,warm,need,set,keep:2,loading:null,SWH,EL,BID,WHO,
+const SND=window.SND={has:n=>!!S[n],tease,mind,ult,mount,reach:reachS,pond,camp,fdGate,toad,field,mate,spill,calgate,fx3,legend,legDrop,bossChest,grade,link,far,farOut,farIn,runStep,places,placesSeen,placeKind,placeGround,refine,stoneGet,soulDrop,ss,ssLook,job2,gunjob,gun,s10,p,hit,f12,f13,f14,f15,hunt,drops,mid,rob,robWarm,stride,land,landNow:()=>({on:LD.on,w:LD.w,c:LD.c,g:Object.fromEntries(Object.entries({...LD.tr,...Object.fromEntries(Object.entries(LD.bd).map(([k,q])=>['bed.'+k,q]))}).map(([k,q])=>[k,q.g?+q.g.gain.value.toFixed(2):-1]))}),ct,ctWarm,slay,slayWarm,slayOn:false,soul,soulWarm,ally,allyWarm,react,reactWarm,job,jobWarm,rank,rankWarm,big,bigWarm,vow,vowWarm,nwWarm,nwUrge,music,talk,hush,scene,opening,unlock,warm,need,set,keep:2,loading:null,SWH,EL,BID,WHO,
   get list(){return{sfx:Object.keys(S),music:Object.keys(LEN)}},LEN,base:'bgm/',get now(){return cur},on(f){lis.push(f)},
   ok:!!(AC&&OC),_:{cache,I,studio,run,hz,midi,hash,seed,knock,MR,OC},voice(v){if(!v||v===VST)return VST;VST=v;for(const n in cache)if(/^v\./.test(n)){delete cache[n];delete busy[n]}return v},vnames,style(v){if(!v||v===STY)return STY;STY=v;for(const n in cache)if(/^(h|kill|k|el|bite|gi|jx\.(berserk[23]\.[ce]|\w+\.(e\d?|h\d|s\d|u)|grove2\.c|bulwark2\.c|feral2\.c)|gn\.(six|shot\d+|close)|s10\.(tossed|claw\d|vinepop|peck|piercego|blinkpop|linkpop|stormpop|buck|pouchpop|ram|yank|pull|break|kegpop|pothit|potboom|magset|magend|toypop)|f13\.(snap|stuck|skip\d|eel|curl|roll\d|bump\d|claw|burst)|f14\.(pop|stab|strike\d|again\d|step\d)|f15\.(knock\d|four|shut|clank\d|yank|march\d|gape|fist\d|last|frame|mark\d|mfour)|f12\.(cut\d|dive|fall|card\d|tear\d|snip)|hs\.(near|me|wood\d?|stuck|splash\w)|gs\.(stick|fall|break|slam)\d|gs\.burst|ct\.(p|b|h|lv))\b|^ct\.(pop|pull|boom|hold)/.test(n))delete cache[n];return v},change(k,v){set[k]=v;apply();try{localStorage.setItem(KEY,JSON.stringify(set))}catch(e){}},drawS};
 // 브라우저는 손이 닿기 전에는 소리를 막는다. 첫 터치에서 켜고, 화면을 떠나면 멈춘다
