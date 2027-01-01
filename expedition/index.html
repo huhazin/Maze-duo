@@ -708,7 +708,7 @@ function soulFix(w){const bad=w.on.filter((id,k)=>id&&soulSlot(id)!==k);if(!bad.
 const soulOn=()=>P.soul.on.filter((id,k)=>id&&soulOpen(k)),soulAll=()=>ESS.filter(e=>!e.m&&soulN(e.id)),soulOf=f=>ESS.find(e=>!e.m&&e.z===bossOf(f));
 const hasStone=id=>!essOf(id).m&&soulN(id)>0;
 const smMask=id=>!!(zone&&zone.sm&&!zone.sm.demo&&!zone.sm.have&&zone.sm.id===id&&!zone.sm.cutted);
-const skillAt=i=>{const id=i>2&&soulOpen(i-3)&&P.soul.on[i-3];return id&&!smMask(id)?{id,l:soulLv(id)}:null}; // 4·5번째 칸만 혼석 스킬이다
+const skillAt=i=>{const q=i===8?5:i;if(q>5||q<0||((q===3||q===4)&&!soulOpen(q-3)))return null;const t=saTok(q);if(t.slice(0,5)!=='soul:')return null;const id=t.slice(5);return hasStone(id)&&!smMask(id)?{id,l:soulLv(id)}:null}; // 4·5번째 칸만 혼석 스킬이다
 const ev=id=>{const o=essAll().find(o=>o.id===id);return Math.min(EVCAP[id]||1e9,(o?essVal(id,o.l)*(o.h||1):0)+gv(id)+bp(id))};
 const EVCAP={cool:50,roll:60,slow:60,guard:45,leech:12}; // 혼석과 장비를 합친 한도
 // 동료: 1층에서는 한 명만 동행한다. 두 번째 자리는 더 높은 층에서 연다.
@@ -2305,7 +2305,7 @@ const SMD=[['new','처음 얻음'],['again','다시 이겨 얻음'],['lose','안
 function smDemo(k,f){const e=soulOf(f);if(!e||!window.SOULSHOW)return false;const z=zone,x=13*T,y=(f===11||f===12?10:6)*T,big=SDR.big.includes(f),B=f===1?{n:'1층 수호자 강철 골렘',c:'#8a93a6'}:FL[f].b;smLeave(z);
   const m=makeMob([B.n,'boss',B.c,''],f+5,x,y,false);Object.assign(m,{boss:true,r:30,hp:0,maxHp:1});try{fall(m)}catch(x){}
   const s=smGo({id:e.id,f,x,y,win:k!=='lose',re:k!=='new',sure:k==='sure',have:k==='again'||k==='sure',up:k==='sure',lv:k==='sure'?2:1,miss:big?9:7,demo:1},z);s.told=1;s.post.push([SMV.say,()=>{if(k==='new')banner(f+'층 돌파',B.n,B.c,3)}]);return true}
-function soulKeep(id){const l0=soulLv(id);P.soul.own[id]=soulN(id)+1;if(!P.seen.includes(id))P.seen.push(id);if(!l0){const k=soulSlot(id);if(!P.soul.on[k]&&soulOpen(k))P.soul.on[k]=id}return l0}
+function soulKeep(id){const l0=soulLv(id);P.soul.own[id]=soulN(id)+1;if(!P.seen.includes(id))P.seen.push(id);if(!l0){const k=soulSlot(id);if(!P.soul.on[k]&&soulOpen(k)&&!saAnySoul()&&!saTok(3+k))P.soul.on[k]=id}return l0}
 function soulGet(id){const e=essOf(id),l0=soulKeep(id),l=soulLv(id),first=!l0;
   if(!(SN.soulDrop&&SN.soulDrop('take')))SN.p(l>l0?'absorb':'stone',{late:.6});ring(pl.x,pl.y,70,e.c,.7,8);ring(pl.x,pl.y,40,'#fff',.4,3);spark(pl.x,pl.y,e.c,34,200,40);
   if(first)banner('새 스킬 · '+ESK[id].n,ESK[id].d,e.c,3);else if(l>l0)banner(ESK[id].n+' '+ROMAN[l],'같은 혼석이 모여 스킬이 더 강해졌다',e.c,2.6);
@@ -2539,13 +2539,14 @@ function jobSkTick(dt){if(pl.jr>0&&(pl.jr-=dt)<=0)jobFx('berserk','x');const J=p
 let jobMX=0,jobMY=0,jobBK='';
 function jobBtn(){if(dmOn)return;const b=$('bS5');if(!b)return;const S=jobSkills()[0],key=(S.id||'')+(JOB[P.race]?1:0);if(key!==jobBK){jobBK=key;b.hidden=!S.open;b.style.setProperty('--rc',S.c);b.setAttribute('aria-label',S.n);b.innerHTML=S.open?(UI.ICON[S.id]?UI.icon(S.id,30):'<span class="sn">'+S.n.replace(' ','<br>')+'</span>')+'<span class="cd" hidden></span>':'';b.dataset.cd='';if(S.id&&SN.jobWarm)SN.jobWarm(S.id)}
   if(!S.open)return;const v=pl.sk[5]||0,T=S.cd*cdMul(),c=v>0?Math.ceil(v)+'|'+Math.round((1-v/T)*30):'';if(c!==b.dataset.cd){b.dataset.cd=c;const e=b.lastChild;e.hidden=!c;if(c){e.textContent=Math.ceil(v);e.style.background='conic-gradient(#0000 '+Math.max(0,1-v/T)*360+'deg,#000b 0)'}}}
+const ONEB={golem:1.15,crys:1.9,tide:1.15,sand:1.6,storm:1.4,dull:1.35,abyss:1.2,scribe:1.5};
 function skill(i){
   if(i===3&&hnOn()&&HN.sn&&!paused)return hnSneeze();
-  if(i>4){if(!paused&&!dbOn('frz')&&!rxOff())jobCast(i-5);return}
-  if(paused||dbOn('frz')||rxOff()||pl.jc)return;const es=skillAt(i);
-  if(es){if(pl.sk[i]>0||pl.rollT>0||pl.dash)return;const k=ESK[es.id];pl.sk[i]=k.cd*cdMul();if(jb('astral'))starSk(i);stUse(i);pl.lkA=STW.link;nova();skillUsed(i);ftext(pl.x,pl.y-46,k.n,essOf(es.id).c);if(!(SN.soul&&SN.soul(es.id,'c')))SN.p('e.'+(SN.EL[es.id]||'war'),{late:.35});runSoul({id:es.id,big:i>3,on:1},()=>cast(es.id,(1+SOULV.pw*(es.l-1))*skMul(),essOf(es.id).c));return}
+  if(i>4&&i<8){if(!paused&&!dbOn('frz')&&!rxOff())jobCast(i-5);return}if(!saBase&&saCast(i))return;
+  if(paused||dbOn('frz')||rxOff()||pl.jc)return;const es=saBase?null:skillAt(i);
+  if(es){if(pl.sk[i]>0||pl.rollT>0||pl.dash)return;const k=ESK[es.id];pl.sk[i]=k.cd*cdMul();if(jb('astral'))starSk(i);stUse(i);pl.lkA=STW.link;nova();skillUsed(i);ftext(pl.x,pl.y-46,k.n,essOf(es.id).c);if(!(SN.soul&&SN.soul(es.id,'c')))SN.p('e.'+(SN.EL[es.id]||'war'),{late:.35});runSoul({id:es.id,big:i>3,on:1},()=>cast(es.id,(1+SOULV.pw*(es.l-1))*skMul()*(ONEB[es.id]||1),essOf(es.id).c));return}
   if(i>2){say(soulOpen(i-3)?'빈 칸이다. 캐릭터 창의 「'+ESSN+'」에서 스킬을 끼우자.':SOULV.gate[i-3]+'층 수호자(층의 보스)를 이기면 열리는 칸이다.','#ffb060');return}
-  {const q=sk10At(i);if(q)return sk10Go(i,q)}
+  {const q=!saBase&&sk10At(i);if(q)return sk10Go(i,q)}
   if(P.lv<SKS()[i].lv){say('「'+SKS()[i].n+'」은 Lv.'+SKS()[i].lv+'에 열린다.');return}
   if(pl.sk[i]>0||pl.rollT>0||pl.dash)return;pl.sk[i]=SKS()[i].cd*cdMul();stUse(i);nova();if(!bigLit(i))skillUsed(i);else{const g0=pl.bgG;pl.bgG=9;skillUsed(i);pl.bgG=g0}jobSk(i);
   if(i===0)pl.first=.9;if(!(bigLit(i)&&SN.big))SN.p('sk.'+P.race+'.'+i,{late:.3});if(P.race!=='wolf'||i<2)SN.p('v.'+P.race+'.skill',{v:.8});const k=SKS()[i];if(!bigLit(i))ftext(pl.x,pl.y-46,k.n,k.c);ctPress(i);const sc=mkCtx(i),bq=dmOn?bigOn()&&bigSet(i).slice(-1)[0]:bigLit(i);pl.lkA=STW.link;const AX=pl.stX?JOBV.astral:null;pl.stX=0;const go=q=>runSk(sc,()=>BASIC[P.race][i](skMul()*q*(AX?AX.big:1),k.c,formOf(i)||{},sc.R*(AX?AX.wide:1)));go(1);ctCast(i);runSk(sc,()=>{skCast(sc,go);if(bq)bigGo(sc,bq)});if(rx(2)&&i!==MOVEI[P.race]&&!(pl.reA>0)&&Math.random()<RELV.again.p){pl.reA=RELV.again.cd;later(.35,()=>{ftext(pl.x,pl.y-60,'되울림','#d8b0ff');go(RELV.again.mul)})}
@@ -3224,7 +3225,45 @@ const SK10={barb:[
  {k:'toy',n:'태엽 병정',b:'태엽\n병정',lv:36,cd:16,c:'#ffe08a',d:'북을 치며 적의 눈길을 끄는 병정을 세운다. 태엽이 다 풀리면 터진다'}]};
 const sk10L=()=>SK10[P.race]||[],sk10At=i=>{const q=i<3&&P.sk10&&P.sk10[P.race]&&P.sk10[P.race][i];return q?sk10L().find(s=>s.k===q&&P.lv>=s.lv)||null:null};
 // 단추에 보이는 것: 새 스킬이면 그것, 아니면 기본 스킬
-const skDef=i=>sk10At(i)||SKS()[i];
+const skDef=i=>sk10At(i)||saShow(i)||SKS()[i];
+
+const SACAP=1,SACD=8,SANM=['1번','2번','3번','4번','5번','구르기 자리'];let saBase=0;
+const saA=()=>(P&&P.sk10&&P.sk10[P.race])||[];
+// 칸에 든 것: 'b0'~'b2' 기본 스킬, 새 스킬의 k, 'roll', 'soul:<id>', '' 빈 칸
+const saTok=i=>{const v=saA()[i];if(v==='none')return'';if(i<3)return v==null?'b'+i:String(v);if(i<5){if(v)return String(v);const id=P.soul&&P.soul.on&&P.soul.on[i-3];return id?'soul:'+id:''}return v==null?'roll':String(v)};
+const saOpen=i=>i<3||i>4||soulOpen(i-3);
+const saDef=t=>{if(!t)return null;if(t==='roll')return{t:'roll',k:'_roll',n:'구르기',b:'구르기',c:'#cfc6b4',cd:1,lv:0,d:'가려는 쪽으로 굴러 피한다. 구르는 동안에는 맞지 않는다'};
+ if(/^b[0-2]$/.test(t)){const j=+t[1],B=SKR[P.race][j];return{t:'base',j,k:'_b'+j,ic:P.race+j,n:B.n,b:B.b||B.n,c:B.c,cd:SKS()[j].cd,lv:B.lv||0,d:B.d}}
+ if(t.slice(0,5)==='soul:'){const id=t.slice(5);if(!ESK[id]||!hasStone(id))return null;const K=ESK[id];return{t:'soul',id,k:'_'+id,n:K.n,b:K.b,c:essOf(id).c,cd:K.cd,lv:0,d:K.d}}
+ const S=sk10L().find(q=>q.k===t);return S?{t:'new',S,k:S.k,ic:'s10'+S.k,n:S.n,b:S.b,c:S.c,cd:S.cd,lv:S.lv||0,d:S.d}:null};
+const saAll=()=>[0,1,2,3,4,5].map(saTok),saAnySoul=()=>saAll().some(t=>t.slice(0,5)==='soul:');
+// 1~3번 단추에 보일 것(제자리의 기본 스킬과 새 스킬은 예전 그대로 그린다)
+const saShow=i=>{const t=saTok(i);if(t==='b'+i)return null;const d=saDef(t);if(d&&d.t==='new')return null;return d||{t:'none',k:'_none',n:'빈 칸',b:'빈 칸',c:'#5a4f44',cd:1,lv:0,d:''}};
+function saWrite(E){const a=[null,null,null,null,null,null];P.soul.on=P.soul.on.map(()=>null);for(let i=0;i<6;i++){const t=E[i];if(i<3)a[i]=t==='b'+i?null:t===''?'none':t;else if(i<5){if(t.slice(0,5)==='soul:'){P.soul.on[i-3]=t.slice(5);a[i]=null}else a[i]=t||null}else a[5]=t==='roll'?null:t===''?'none':t}(P.sk10=P.sk10||{})[P.race]=a;skKey[0]=skKey[1]=skKey[2]='';soulKey[0]=soulKey[1]=''}
+function saPut(i,t){if(zone&&zone.mobs.some(m=>m.hp>0&&m.st!=='idle')){say('싸우는 동안에는 스킬을 갈아 끼울 수 없다.','#ffb060');return}
+ if(!saOpen(i))return;const d=saDef(t);if(t&&(!d||P.lv<d.lv))return;const E=saAll(),j=t?E.indexOf(t):-1;if(j===i)return;if(j>=0){if(!saOpen(j))return;E[j]=E[i]}E[i]=t||'';
+ if(d&&d.t==='soul'){let n=1;for(let q=0;q<6;q++)if(q!==i&&E[q].slice(0,5)==='soul:'){if(n>=SACAP)E[q]='';else n++}}
+ saWrite(E);for(const q of[0,1,2,3,4,SACD])pl.sk[q]=0;SN.p('equip',{v:.8});save()}
+// 통틀어 SACAP개. 넘치면 5번, 4번, 그 밖의 차례로 남기고, 비운 4번에는 배운 스킬을 채운다
+function saNorm(){if(!P||!P.soul||!P.soul.on)return;const E=saAll(),L=[4,3,0,1,2,5].filter(i=>E[i].slice(0,5)==='soul:');if(L.length<=SACAP)return;for(const i of L.slice(SACAP)){E[i]='';if(i===3){const S=sk10L().find(q=>P.lv>=q.lv&&!E.includes(q.k));if(S)E[3]=S.k}}saWrite(E)}
+// 칸을 눌렀을 때: 1이면 여기서 끝, 0이면 예전 길로
+function saCast(i){const s=i===SACD?5:i;if(s>5)return 0;const t=saTok(s);if(s<3&&t==='b'+s)return 0;if((s===3||s===4)&&!saA()[s])return 0;const d=saDef(t);if(d&&d.t==='soul')return 0;if(s<3&&d&&d.t==='new')return 0;
+ if(paused||dbOn('frz')||rxOff()||pl.jc)return 1;if(!d){say('빈 칸이다. 캐릭터 창의 「'+ESSN+'」에서 스킬을 끼우자.','#ffb060');return 1}
+ if(d.t==='roll'){rollPress=true;return 1}if(P.lv<d.lv){say('「'+d.n+'」은 Lv.'+d.lv+'에 열린다.');return 1}
+ if(d.t==='new'){sk10Go(i,d.S);return 1}
+ const j=d.j,o=pl.sk[j];pl.sk[j]=pl.sk[i]||0;saBase=1;try{skill(j)}finally{saBase=0;pl.sk[i]=pl.sk[j];pl.sk[j]=o}return 1}
+const saK=()=>{if(saTok(5)==='roll')rollPress=true;else skill(SACD)};
+const saKLab=()=>{const d=saDef(saTok(5));if(!d)return'빈 칸';const v=pl.sk[SACD]||0;return v>0?String(Math.ceil(v)):d.b.replace('\n',' ')};
+function saBtn(i){const v=saA()[i];if(!v||v==='none'||!soulOpen(i-3))return 0;const d=saDef(String(v)),b=$('bS'+i),k=i-3,key='sa'+v+(d?'':'x');
+ if(soulKey[k]!==key){soulKey[k]=key;soulCd[k]='';b.className='sk soul'+(d?' nat':' lock mt');b.style.setProperty('--rc',d?d.c:'#5a4f44');b.setAttribute('aria-label',d?d.n:'빈 칸');b.innerHTML=(d?(d.ic&&UI.ICON[d.ic]?UI.icon(d.ic,30):'<span class="sn">'+d.b.replace('\n','<br>')+'</span>'):'<span class="sn">빈 칸</span>')+'<span class="cd" hidden></span>'}
+ if(!d)return 1;if(d.t==='roll')pl.sk[i]=Math.max(0,pl.rollCd||0);const w=pl.sk[i],T=d.t==='roll'?Math.max(w,1):d.cd*cdMul(),c=w>0?Math.ceil(w)+'|'+Math.round((1-w/T)*30):'';if(c!==soulCd[k]){soulCd[k]=c;const e=b.lastChild;e.hidden=!c;if(c){e.textContent=Math.ceil(w);e.style.background='conic-gradient(#0000 '+Math.max(0,1-w/T)*360+'deg,#000b 0)'}}return 1}
+const saIc=d=>{try{return d&&d.ic&&UI.ICON[d.ic]?'<i class="s10i">'+UI.icon(d.ic,26)+'</i>':''}catch(e){return''}};
+function sk10Html(){if(!sk10L().length)return'';if(sk10I>5)sk10I=0;const E=saAll(),cur=E[sk10I],o=saDef(cur);
+ let h='<div class="s10"><h3>들고 나갈 스킬</h3><div class="s10box"><p class="s10cap">지금 끼운 스킬 · 바꿀 칸을 누른다</p><div class="s10a">'+E.map((t,i)=>{const d=saDef(t),op=saOpen(i);return'<button data-a="s10i" data-v="'+i+'" aria-pressed="'+(i===sk10I)+'"'+(op?'':' disabled')+' style="--rc:'+(d?d.c:'#5a4f44')+'"><small>'+SANM[i]+'</small>'+saIc(d)+'<b>'+(!op?SOULV.gate[i-3]+'층 보스 뒤':d?(P.lv<d.lv?'Lv.'+d.lv:d.b.replace('\n',' ')):'빈 칸')+'</b></button>'}).join('')+'</div></div>'
+ +(E.includes('roll')?'':'<p class="s10cap s10warn">구르기를 들지 않았다. 피할 기술이 있는지 확인하자.</p>')
+ +'<p class="s10cap s10cap2">'+SANM[sk10I]+'에 끼울 수 있는 스킬</p><div class="s10b">'+['b0','b1','b2'].concat(sk10L().map(q=>q.k),['roll'],soulAll().filter(e=>ESK[e.id]).map(e=>'soul:'+e.id)).map(t=>{const d=saDef(t);if(!d)return'';const on=cur===t,lk=P.lv<d.lv,at=E.indexOf(t);return'<button data-a="s10p" data-v="'+t+'" aria-pressed="'+on+'"'+(lk?' disabled':'')+' style="--rc:'+d.c+'">'+saIc(d)+'<b>'+d.n+'</b><small>'+(lk?'Lv.'+d.lv+'에 배운다':on?'끼워져 있다':at>=0?SANM[at]+'에 있다 · 누르면 바꾼다':d.t==='soul'?'보스 스킬 · 하나만 든다':'누르면 끼운다')+'</small></button>'}).join('')+(cur?'<button data-a="s10p" data-v="" style="--rc:#5a4f44"><b>비우기</b><small>이 칸을 비운다</small></button>':'')+'</div>'
+ +(o?'<div class="s10d">'+(o.t==='base'||o.t==='new'?'<img class="s10v" alt="" src="s10clip/'+(o.t==='base'?P.race+o.j:o.k)+'.webp" onerror="this.remove()">':'')+'<p><b>'+o.n+'</b> '+o.d+'.</p></div>':'')+'</div>';return h+jkBox()}
+{const e=document.createElement('style');e.textContent='.s10a{grid-template-columns:repeat(3,1fr)}.s10a button:disabled{opacity:.45}.s10warn{color:#ffb060;margin-top:8px!important}';document.head.appendChild(e)}
 function sk10Put(i,k){const a=(P.sk10=P.sk10||{})[P.race]=(P.sk10[P.race]||[null,null,null]).slice();if(k&&!sk10L().some(s=>s.k===k&&P.lv>=s.lv))return;if(zone&&zone.mobs.some(m=>m.hp>0&&m.st!=='idle')){say('싸우는 동안에는 스킬을 갈아 끼울 수 없다.','#ffb060');return}
   const j=k?a.indexOf(k):-1;if(j>=0&&j!==i)a[j]=a[i];a[i]=k||null;P.sk10[P.race]=a;pl.sk[i]=0;if(j>=0)pl.sk[j]=0;skKey[0]=skKey[1]=skKey[2]='';SN.p('equip',{v:.8});save()}
 const sk10Act=(c,f)=>runSk({i:-1,job:1,zk:new Map(),R:1,tk:new Map(),hits:new Set()},f);
@@ -3270,7 +3309,7 @@ let s10Z=null;function sk10Tick(dt){if(zone!==s10Z){s10Z=zone;S10S('stop');if(sk
 // 성장 창의 맨 위: 배운 스킬 가운데 셋을 고른다
 let sk10I=0;const sk10Tx=s=>s.b.replace('\n',' ');
 const s10Ic=(s,i)=>{try{const k=s&&s.k?'s10'+s.k:P.race+i;return k&&UI.ICON[k]?'<i class="s10i">'+UI.icon(k,26)+'</i>':''}catch(e){return''}};
-function sk10Html(){const L=sk10L();if(!L.length)return'';const S=[0,1,2].map(i=>skDef(i)),B=SKR[P.race][sk10I],q=sk10At(sk10I),o=q||B;let h='<div class="s10"><h3>들고 나갈 스킬</h3><div class="s10box"><p class="s10cap">지금 끼운 스킬 · 바꿀 칸을 누른다</p><div class="s10a">'+S.map((s,i)=>'<button data-a="s10i" data-v="'+i+'" aria-pressed="'+(i===sk10I)+'" style="--rc:'+s.c+'"><small>'+(i+1)+'번</small>'+s10Ic(sk10At(i),i)+'<b>'+(P.lv<s.lv?'Lv.'+s.lv:sk10Tx(s))+'</b></button>').join('')+'</div></div><p class="s10cap s10cap2">'+(sk10I+1)+'번 칸에 끼울 수 있는 스킬</p><div class="s10b">'+[B].concat(L).map(s=>{const k=s.k||'',on=(q?q.k:'')===k,lk=P.lv<s.lv,at=k?[0,1,2].find(i=>i!==sk10I&&(sk10At(i)||{}).k===k):undefined;return'<button data-a="s10p" data-v="'+k+'" aria-pressed="'+on+'"'+(lk?' disabled':'')+' style="--rc:'+s.c+'">'+s10Ic(s,sk10I)+'<b>'+s.n+'</b><small>'+(lk?'Lv.'+s.lv+'에 배운다':at!==undefined?at+1+'번에 끼워져 있다':on?'끼워져 있다':'누르면 끼운다')+'</small></button>'}).join('')+'</div><div class="s10d"><img class="s10v" alt="" src="s10clip/'+(o.k||P.race+sk10I)+'.webp" onerror="this.remove()"><p><b>'+o.n+'</b> '+o.d+'.</p></div></div>';return h+jkBox()}
+function sk10Html0(){const L=sk10L();if(!L.length)return'';const S=[0,1,2].map(i=>skDef(i)),B=SKR[P.race][sk10I],q=sk10At(sk10I),o=q||B;let h='<div class="s10"><h3>들고 나갈 스킬</h3><div class="s10box"><p class="s10cap">지금 끼운 스킬 · 바꿀 칸을 누른다</p><div class="s10a">'+S.map((s,i)=>'<button data-a="s10i" data-v="'+i+'" aria-pressed="'+(i===sk10I)+'" style="--rc:'+s.c+'"><small>'+(i+1)+'번</small>'+s10Ic(sk10At(i),i)+'<b>'+(P.lv<s.lv?'Lv.'+s.lv:sk10Tx(s))+'</b></button>').join('')+'</div></div><p class="s10cap s10cap2">'+(sk10I+1)+'번 칸에 끼울 수 있는 스킬</p><div class="s10b">'+[B].concat(L).map(s=>{const k=s.k||'',on=(q?q.k:'')===k,lk=P.lv<s.lv,at=k?[0,1,2].find(i=>i!==sk10I&&(sk10At(i)||{}).k===k):undefined;return'<button data-a="s10p" data-v="'+k+'" aria-pressed="'+on+'"'+(lk?' disabled':'')+' style="--rc:'+s.c+'">'+s10Ic(s,sk10I)+'<b>'+s.n+'</b><small>'+(lk?'Lv.'+s.lv+'에 배운다':at!==undefined?at+1+'번에 끼워져 있다':on?'끼워져 있다':'누르면 끼운다')+'</small></button>'}).join('')+'</div><div class="s10d"><img class="s10v" alt="" src="s10clip/'+(o.k||P.race+sk10I)+'.webp" onerror="this.remove()"><p><b>'+o.n+'</b> '+o.d+'.</p></div></div>';return h+jkBox()}
 const s10css=document.createElement('style');s10css.textContent='.s10box{padding:8px;border-radius:10px;background:#ffd0601a;border:1px solid #ffd06066}.s10cap{margin:0 0 6px!important;font-size:12px;opacity:.85}.s10cap2{margin:14px 0 0!important}.s10a button{background:#2a2216}.s10a button[aria-pressed=true]{background:#4a3a14}.s10b button{border-style:dashed}.s10d{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding:8px;border-radius:10px;background:#0006}.s10v{width:100%;max-width:360px;aspect-ratio:3/2;object-fit:cover;border-radius:8px;align-self:center}.s10d p{margin:0}.s10i{display:block;line-height:0;margin:2px 0}.s10i svg,.s10i img,.s10i canvas{width:26px;height:26px}.s10{margin:0 0 14px}.s10 h3{margin:0 0 8px}.s10a{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.s10b{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px;margin-top:10px}.s10 button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;min-height:52px;border-bottom:3px solid var(--rc);word-break:keep-all}.s10 button[aria-pressed=true]{outline:2px solid #ffd060;outline-offset:-2px}.s10 button:disabled{opacity:.45}.s10 small{opacity:.75}.s10 p{word-break:keep-all;text-wrap:pretty;margin:8px 0 0}';document.head.appendChild(s10css);
 Object.assign(FXK,{s10Ent:S10ART.s10Ent,s10Lift:S10ART.s10Lift,sk10:S10ART.sk10});Object.assign(UI.ICON,S10ART.icons);
 // ── 거너 ── 여섯째 캐릭터(마스터 2027-01-01 20:09). 여섯 발을 쏘고 장전한다. 구르면 바로 장전되고 첫 발이 더 아프다. 가까울수록 아프다
@@ -3567,14 +3606,14 @@ function sk10bTick(dt){const z=zone;if(z.wl){for(const l of z.wl)l.t-=dt;z.wl=z.
   g.restore()}}
 const skKey=['','',''],cdKey=['','',''];
 const bgK=['','',''];function bigBtn(i,b){const q=bigLit(i),f=q?Math.max(0,q.t/BIGV.t):0,key=q?q.k+Math.round(f*30):'';if(key===bgK[i])return;bgK[i]=key;if(FXK.stReady)return FXK.stReady(i,f,q?BIGK[q.k].c:null);b.classList.toggle('lit',!!q);if(q){b.style.setProperty('--bc',BIGK[q.k].c);b.style.setProperty('--bf',f*360+'deg')}}
-function skillBtn(i){const q10=sk10At(i);if(q10){const b=skB[i],key='s10'+q10.k;if(key!==skKey[i]){skKey[i]=key;cdKey[i]='';bgK[i]='';b.className='sk nat';b.style.setProperty('--rc',q10.c);b.setAttribute('aria-label',q10.n);b.innerHTML=(UI.ICON['s10'+q10.k]?UI.icon('s10'+q10.k,30):'<span class="sn">'+q10.b.replace('\n','<br>')+'</span>')+'<span class="cd" hidden></span>'}
+function skillBtn(i){if(i===0)saNorm();const q10=sk10At(i)||saShow(i);if(q10){if(q10.t==='roll')pl.sk[i]=Math.max(0,pl.rollCd||0);const b=skB[i],key='s10'+q10.k;if(key!==skKey[i]){skKey[i]=key;cdKey[i]='';bgK[i]='';b.className='sk nat';b.style.setProperty('--rc',q10.c);b.setAttribute('aria-label',q10.n);b.innerHTML=(q10.ic&&UI.ICON[q10.ic]?UI.icon(q10.ic,30):UI.ICON['s10'+q10.k]?UI.icon('s10'+q10.k,30):'<span class="sn">'+q10.b.replace('\n','<br>')+'</span>')+'<span class="cd" hidden></span>'}
   const v=pl.sk[i],T=q10.cd*cdMul(),c=v>0?Math.ceil(v)+'|'+Math.round((1-v/T)*30):'';if(c!==cdKey[i]){cdKey[i]=c;const e=b.lastChild;e.hidden=!c;if(c){e.textContent=Math.ceil(v);e.style.background='conic-gradient(#0000 '+Math.max(0,1-v/T)*360+'deg,#000b 0)'}}return}
   const t=treeOf(i),B=SKR[P.race][i],lock=P.lv<B.lv,b=skB[i],key=P.race+i+(t.f||'')+(t.nat||'')+(t.z||'')+lock+(evoReady(i)?1:0);
   if(key!==skKey[i]){skKey[i]=key;cdKey[i]='';bgK[i]='';b.className='sk'+(lock?' lock':'')+(t.nat?' nat':'');b.style.setProperty('--rc',t.nat?NATC[t.nat]:t.f?'#e9e0cf':'#8a7a68');b.setAttribute('aria-label',evoName(i));
     b.innerHTML=lock?'Lv.'+B.lv:UI.icon(P.race+i,30)+'<span class="pip">'+(gemOn()?[]:[0,1,2]).map(k=>'<i'+(k<evoStep(i)?' class="on"':'')+'></i>').join('')+'</span>'+(t.nat?'<span class="mk">'+UI.mark(t.nat,21)+'</span>':'')+(evoReady(i)?'<i class="dot"></i>':'')+'<span class="cd" hidden></span>'}
   if(lock)return;bigBtn(i,b);const v=pl.sk[i],T=SKS()[i].cd*cdMul(),c=v>0?Math.ceil(v)+'|'+Math.round((1-v/T)*30):'';if(c!==cdKey[i]){cdKey[i]=c;const e=b.lastChild;e.hidden=!c;if(c){e.textContent=Math.ceil(v);e.style.background='conic-gradient(#0000 '+Math.max(0,1-v/T)*360+'deg,#000b 0)'}}}
 const soulKey=['',''],soulCd=['',''];
-function soulBtn(i){const k=i-3,q=skillAt(i),b=$('bS'+i);if(i===3&&hnOn()&&HN.sn){if(soulKey[0]!=='hn'){soulKey[0]='hn';soulCd[0]='';b.className='sk soul nat';b.style.setProperty('--rc','#ffb060');b.setAttribute('aria-label','재채기');b.innerHTML='<span class="sn">재채기</span><span class="cd" hidden></span>'}const v=pl.sk[3],c=v>0?Math.ceil(v)+'|'+Math.round((1-v/HNV.snz.cd)*30):'';if(c!==soulCd[0]){soulCd[0]=c;const e=b.lastChild;e.hidden=!c;if(c){e.textContent=Math.ceil(v);e.style.background='conic-gradient(#0000 '+Math.max(0,1-v/HNV.snz.cd)*360+'deg,#000b 0)'}}return}const key=q?q.id+q.l:soulOpen(k)?'빈':'잠';
+function soulBtn(i){if(!(i===3&&hnOn()&&HN.sn)&&saBtn(i))return;const k=i-3,q=skillAt(i),b=$('bS'+i);if(i===3&&hnOn()&&HN.sn){if(soulKey[0]!=='hn'){soulKey[0]='hn';soulCd[0]='';b.className='sk soul nat';b.style.setProperty('--rc','#ffb060');b.setAttribute('aria-label','재채기');b.innerHTML='<span class="sn">재채기</span><span class="cd" hidden></span>'}const v=pl.sk[3],c=v>0?Math.ceil(v)+'|'+Math.round((1-v/HNV.snz.cd)*30):'';if(c!==soulCd[0]){soulCd[0]=c;const e=b.lastChild;e.hidden=!c;if(c){e.textContent=Math.ceil(v);e.style.background='conic-gradient(#0000 '+Math.max(0,1-v/HNV.snz.cd)*360+'deg,#000b 0)'}}return}const key=q?q.id+q.l:soulOpen(k)?'빈':'잠';
   if(key!==soulKey[k]){soulKey[k]=key;if(q&&SN.soulWarm)SN.soulWarm(q.id);soulCd[k]='';b.className='sk soul'+(q?' nat':soulOpen(k)?' lock mt':' lock');b.style.setProperty('--rc',q?essOf(q.id).c:'#5a4f44');b.setAttribute('aria-label',q?ESK[q.id].n:soulOpen(k)?'비어 있는 혼석 스킬 칸':SOULV.gate[k]+'층 수호자를 이기면 열리는 칸');
     b.innerHTML=q?(UI.ICON[q.id]?UI.icon(q.id,30):'<span class="sn">'+ESK[q.id].b.replace('\n','<br>')+'</span>')+'<span class="pip">'+[1,2,3].map(n=>'<i'+(n<=q.l?' class="on"':'')+'></i>').join('')+'</span><span class="cd" hidden></span>':soulOpen(k)?'빈 칸':SOULV.gate[k]+'층'}
   if(!q)return;const v=pl.sk[i],T=ESK[q.id].cd*cdMul(),c=v>0?Math.ceil(v)+'|'+Math.round((1-v/T)*30):'';if(c!==soulCd[k]){soulCd[k]=c;const e=b.lastChild;e.hidden=!c;if(c){e.textContent=Math.ceil(v);e.style.background='conic-gradient(#0000 '+Math.max(0,1-v/T)*360+'deg,#000b 0)'}}}
@@ -6932,7 +6971,7 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=keyO
   if(e.ctrlKey||e.metaKey||e.altKey)return;const a=actOf(k);
   if(!$('panel').hidden){if(k===' '||k==='enter'){const b=slot>=0&&goBtn();if(b){e.preventDefault();if(!e.repeat&&performance.now()>goAt)b.click();return}}if(!e.repeat&&(k==='escape'||a==='inv'||a==='chr'))closePanel();return}if(k==='escape'){if(!e.repeat)openSet();return}
   if(!a)return;e.preventDefault();keyDown_(k,a);
-  if(a==='atk'){atkPress=true;atkHeld=true}else if(a==='roll')rollPress=true;else if(a==='pot')potion();else if(/^s\d$/.test(a))skill(+a[1]);
+  if(a==='atk'){atkPress=true;atkHeld=true}else if(a==='roll')saK();else if(a==='pot')potion();else if(/^s\d$/.test(a))skill(+a[1]);
   else if(a==='swap'){if(offerIt)swapNow()}else if(a==='inv')openBag('inv');else if(a==='chr')openBag('stat');else if(a==='ptl'){if(!e.repeat)openPortal()}else if(a==='talk'&&nearNpc)openNpc(nearNpc)});
 addEventListener('keyup',e=>{const k=keyOf(e),a=keys[k];keys[k]=false;if(a){kHeld[a]=Math.max(0,(kHeld[a]||0)-1);if(a==='atk'&&!kHeld.atk&&!mAtk)atkHeld=false}});
 // ── 자동 공격 ── 켜 두면 닿는 거리에 적이 들어올 때 저절로 때린다. 움직이는 키만 누르면 된다
@@ -6956,7 +6995,7 @@ const joyEnd=e=>{if(joy&&e.pointerId===joy.id){joy=null;jx=jy=0;$('stick').hidde
 addEventListener('pointerup',joyEnd);addEventListener('pointercancel',joyEnd);
 $('bAtk').addEventListener('pointerdown',e=>{e.preventDefault();atkPress=true;bHold=true;try{$('bAtk').setPointerCapture(e.pointerId)}catch(q){}});
 ['pointerup','pointercancel','lostpointercapture'].forEach(n=>$('bAtk').addEventListener(n,()=>{bHold=false}));
-$('bRoll').addEventListener('pointerdown',e=>{e.preventDefault();rollPress=true});
+$('bRoll').addEventListener('pointerdown',e=>{e.preventDefault();saK()});
 $('bPot').addEventListener('pointerdown',e=>{e.preventDefault();potion()});
 $('swap').addEventListener('click',swapNow);$('bBag').addEventListener('click',()=>openBag('inv'));$('bChar').addEventListener('click',()=>openBag('stat'));$('bSet').addEventListener('click',openSet);$('bPtl').addEventListener('click',openPortal);
 capKeys();const skB=[0,1,2].map(i=>{const b=$('bS'+i);b.addEventListener('pointerdown',e=>{e.preventDefault();skill(i)});return b});for(const k of[3,4,5])$('bS'+k).addEventListener('pointerdown',e=>{e.preventDefault();skill(k)});let rollLab='',potLab='';
@@ -6971,7 +7010,7 @@ function update(dt){if(!dmOn)smTick(dt);if(!dmOn){if(P.adm)admTick();if(tutTick(
   ['atkT','swing','rollCd','grT','stT','kdT','kdG','psG','ccG','rxI','inv','potT','buff','spin','comboT','rage','revT','first','wind','howl'].forEach(k=>{if(pl[k]>0)pl[k]-=dt});
   if(pl.slam>0&&(pl.slam-=dt)<=0)strikeFront(pl.slamH);
   if(pl.echo>0&&(pl.echo-=dt)<=0){relHit(2);ftext(pl.x,pl.y-40,'한 번 더','#d8b0ff');pl.echoing=rx(7);strikeFront(pl.echoH);pl.echoing=false}
-  for(let i=0;i<3;i++){if(pl.sk[i]>0)pl.sk[i]-=dt;skillBtn(i)}for(const i of[3,4]){if(pl.sk[i]>0)pl.sk[i]-=dt;soulBtn(i)}for(const i of[5,6,7])if(pl.sk[i]>0)pl.sk[i]-=dt;jobBtn();
+  for(let i=0;i<3;i++){if(pl.sk[i]>0)pl.sk[i]-=dt;skillBtn(i)}for(const i of[3,4]){if(pl.sk[i]>0)pl.sk[i]-=dt;soulBtn(i)}for(const i of[5,6,7])if(pl.sk[i]>0)pl.sk[i]-=dt;if(pl.sk[8]>0)pl.sk[8]-=dt;else if(pl.sk[8]==null)pl.sk[8]=0;jobBtn();
   pl.mv=ml>.15;if(pl.mv)pl.walk+=dt*12;runAim(dt,mx,my);
   if(FXK.wTick)FXK.wTick(dt);
   if(pl.spin>0){pl.spinA+=dt*SPINV.turn;pl.spinT-=dt;if(pl.spinR&&!pl.dash&&!(pl.rollT>0)){const v=pl.spinR,u=Math.min(dt,v.t);move(pl,v.vx,v.vy,u,true);if((v.t-=dt)<=0)pl.spinR=null}if(pl.spinT<=0&&pl.spinK.k<pl.spinK.n){pl.spinT+=SPINV.tick;const q=pl.spinK,end=++q.k===q.n;if(q.pull)for(const m of near(pl.x,pl.y,q.R+70))if(!m.boss&&m.beh!=='seal'){const a=pl.x-m.x,b=pl.y-m.y,l=Math.hypot(a,b)||1;if(l>34)move(m,a/l*700,b/l*700,.03,false)}runSk(q.sk,()=>areaHit(pl.x,pl.y,q.R*(end?SPINV.lastR:1),(end?q.last:q.mul)*skMul(),false,end));if(!end)for(const m of zone.mobs)if(m.kT>=.13)m.kT=.03;if(end){shake=Math.max(shake,.2);if(FXK.spinEnd)FXK.spinEnd(pl.x,pl.y,q.R*SPINV.lastR,q.c)}}}
@@ -6989,7 +7028,7 @@ function update(dt){if(!dmOn)smTick(dt);if(!dmOn){if(P.adm)admTick();if(tutTick(
   pl.stay=ml<=.15&&pl.rollT<=0&&!pl.dash&&!pl.kb?(pl.stay||0)+dt:0;
   if(!nwOn()&&!zone.fish)for(const n of zone.npcs){const q=Math.hypot(n.x-pl.x,n.y-pl.y);if(q>66)n.met=false;
     else if(!n.ward&&!n.met&&n.id!=='vow'&&n.id!=='nbell'&&n.id!=='watch'&&!zone.scene&&q<44&&(pl.mv||pl.rollT>0?(pl.mvAt=performance.now(),false):performance.now()-(pl.mvAt||0)>350)&&!zone.npcs.some(o=>o!==n&&!o.ward&&!o.open&&o.id!=='vow'&&o.id!=='nbell'&&npcD(o)<q)&&!zone.mobs.some(m=>m.st!=='idle'&&Math.hypot(m.x-pl.x,m.y-pl.y)<260)){n.met=true;atkPress=false;openNpc(n);if(!n.thing)panelAt=performance.now();return}}
-  const rl=pl.rollCd>0?String(Math.ceil(pl.rollCd)):'구르기';if(rl!==rollLab){rollLab=rl;$('bRoll').textContent=rl;$('bRoll').style.color=pl.rollCd>0?'#a39a8a':''}
+  const rl=saTok(5)==='roll'?(pl.rollCd>0?String(Math.ceil(pl.rollCd)):'구르기'):saKLab();if(rl!==rollLab){rollLab=rl;$('bRoll').textContent=rl;$('bRoll').style.color=pl.rollCd>0?'#a39a8a':''}
   const po=pl.potT>0?Math.ceil(pl.potT)+'초':'물약';if(po!==potLab){potLab=po;$('bPot').firstChild.data=po;$('bPot').style.color=pl.potT>0?'#a39a8a':''}
   $('bAtk').textContent=nearNpc?'대화':tentN()?'두드리기':zone.stare?'바라보기':'공격';
   if(atkPress&&nearNpc){atkPress=false;atkHeld=false;openNpc(nearNpc);return}
@@ -9264,7 +9303,7 @@ $('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(a==='close')closePanel();else if(a==='pback')goBack();
   else if(a==='after'){const n=zone.npcs.find(n=>n.id===v);if(n&&(questAt(v)||v==='maren'&&!P.allies.includes(v)))openNpc(n);else closePanel()}
   else if(a==='fps'){fpsOn=!fpsOn;try{localStorage.setItem('baekcheung-fps',fpsOn?'1':'0')}catch(e){}openSet()}
-  else if(a==='jkp'){jkPut(+v);openBag('stone')}else if(a==='ssT'||a==='ssI'||a==='ssP'){const y=$('sheet').scrollTop,Y=$('panel').scrollTop;ssAct(a,v);openBag('stone');$('sheet').scrollTop=y;$('panel').scrollTop=Y}else if(a==='s10i'){sk10I=+v;openBag('stone')}else if(a==='s10p'){sk10Put(sk10I,v);openBag('stone')}else if(a==='evoTab'){evoTab(+v);openBag('stone')}
+  else if(a==='jkp'){jkPut(+v);openBag('stone')}else if(a==='ssT'||a==='ssI'||a==='ssP'){const y=$('sheet').scrollTop,Y=$('panel').scrollTop;ssAct(a,v);openBag('stone');$('sheet').scrollTop=y;$('panel').scrollTop=Y}else if(a==='s10i'){sk10I=+v;openBag('stone')}else if(a==='s10p'){saPut(sk10I,v);openBag('stone')}else if(a==='evoTab'){evoTab(+v);openBag('stone')}
   else if(a==='soulSee'){soulSee=soulSee===v?'':v;openBag('stone')}
   else if(a==='bgG'){bgPick(v);openBag('stone')}
   else if(a==='bgS'){bgSwap(v);openBag('stone')}
@@ -9309,7 +9348,7 @@ $('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(a==='legs')openLegs();else if(a==='gemForm'){gemFormGo(v);gemAct('',v)}else if(a.startsWith('gem'))gemAct(a,v);
   else if(a==='setAuto'){setAuto();openSet()}else if(a==='setQ'){SET.q=+v;saveSet();qMode();openSet()}else if(a==='dex')openDex();else if(a==='mix')openMix();
   else if(a==='leave')closePanel();
-  else if(a==='soul'){const[k,id]=v.split('|');soulPut(+k,id);openBag('stone')}
+  else if(a==='soul'){const[k,id]=v.split('|');if(P.soul.on[+k]!==id&&soulOpen(+k)&&soulN(id)&&soulSlot(id)===+k&&soulSafe()){const E=saAll();for(let q=0;q<6;q++)if(q===3+(+k)||(SACAP<2&&E[q].slice(0,5)==='soul:'))E[q]='';saWrite(E)}soulPut(+k,id);openBag('stone')}
   SN.p(SBTN[a]||'tick');
   if(a==='tst')openTst();else if(a==='tstOn')tstOn(+v);else if(a==='tstOff')tstOff(+v);else if(a==='set')openSet();else if(a==='help')openHelp();else if(a==='tut')openTut(v,1);else if(a==='tutGo'){const t=TUT.find(q=>q.k===v);if(t.go2==='job')openJob();else if(t.go2==='elix')openElix();else if(t.go2==='pot')openPot();else openSmith(t.go2||'enh')}else if(a==='setTut'){SET.tut=SET.tut?0:1;saveSet();openSet()}else if(a==='setQv'){SET.qv=qvSet()?0:1;saveSet();try{miniMap()}catch(e){}openSet()}else if(a==='setNum'){SET.num=SET.num?0:1;saveSet();openSet()}else if(a==='setReset'){if(!setArm)openSet(1);else{Object.assign(SET,SET0());saveSet();for(const[k,v]of[['all',.8],['music',.7],['sfx',.8],['voice',.7],['mute',false]])SN.change(k,v);fpsOn=false;try{localStorage.removeItem('baekcheung-fps')}catch(e){}openSet()}}else if(a==='keys'){kWait=kMsg='';openKeys()}else if(a==='key'){kWait=kWait===v?'':v;kMsg='';openKeys()}else if(a==='keyreset'){kReset();kWait='';kMsg='모든 키를 처음대로 돌려놓았다.';try{localStorage.removeItem(KKEY)}catch(e){}capKeys();openKeys()}else if(a==='snd2stat'){kWait='';openSet()}else if(a==='mute'){SN.change('mute',!SN.set.mute);openSet()}
   else if(a==='recruit'){P.allies.push('maren');P.party=['maren'];const n=zone.npcs.find(n=>n.id==='maren');zone.npcs=zone.npcs.filter(q=>q!==n);
