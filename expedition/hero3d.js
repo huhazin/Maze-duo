@@ -402,7 +402,7 @@ H3.frame = (g, v, k, ents) => { SL.length = 0;
 H3.solo = (g, name, s, x, y, h) => {
   for (const q of trails) q.visible = false;
   for (const q in pool) for (const m of pool[q]) m.root.visible = false; if (still) still.visible = false; for (const c of chunks.values()) c.visible = false;
-  const m = take(name, 0), n = Math.min(1000, Math.ceil(h)); m.root.visible = true; m.root.position.set(0, 0, 0); m.root.scale.set(1, 1, 1); m.root.rotation.x = m.root.rotation.z = 0; posed(m, defs[name], s);
+  const m = take(name, 0), n = Math.min(1000, Math.ceil(h)); m.root.visible = true; m.root.position.set(0, 0, 0); m.root.scale.set(1, 1, 1); m.root.rotation.x = m.root.rotation.z = 0; if (m.look && m.look !== '|') { m.look = null; for (const o of m.skin.body) o.material = charMat; for (const o of m.skin.line) o.material = lines['']; } posed(m, defs[name], s);
   fit(n, n); look(VIEW, VIEW, 0, 0, MID); R.render(scene, cam); g.drawImage(cv, 0, H - n, n, n, x - h / 2, y - h * (0.5 + MID * Math.cos(TILT) / VIEW), h, h);
 };
 H3.def('hero', buildHero, poseHero, 1, true, m => [[m.axe, [0, 0.55, 0], [0, 1.5, 0]]]); H3.def('maren', buildMaren, poseMaren, 0.94, true);
