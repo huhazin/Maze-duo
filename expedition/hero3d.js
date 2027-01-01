@@ -364,7 +364,7 @@ function posed(m, d, s) {
         C.setXYZW(i * 3, tc.r, tc.g, tc.b, 0); C.setXYZW(i * 3 + 1, lerp(tc.r, 1, 0.15), lerp(tc.g, 1, 0.15), lerp(tc.b, 1, 0.15), f * 0.8); C.setXYZW(i * 3 + 2, 1, 1, 1, f);
         if (s.tr) { const [a, b, c] = t3, k = s.tr[3], w = s.tr[4] * (k === 1 ? 1 + (i % 2 ? .16 : -.12) * Math.sin(i * 2.3 + p * 40) : 1), z = k === 2 ? f * (.45 + .55 * Math.pow(Math.sin(i * .55 - p * 14), 2)) : f; P.setXYZ(i * 3 + 2, x + (P.getX(i * 3 + 2) - x) * w, y + (P.getY(i * 3 + 2) - y) * w, z0 + (P.getZ(i * 3 + 2) - z0) * w); C.setXYZW(i * 3, a.r, a.g, a.b, k === 3 ? f * .55 : 0); C.setXYZW(i * 3 + 1, b.r, b.g, b.b, z * .9); C.setXYZW(i * 3 + 2, c.r, c.g, c.b, z); } }); }
     L.forEach((e, n) => { trails[n].geometry.attributes.position.needsUpdate = trails[n].geometry.attributes.color.needsUpdate = true; trails[n].visible = true; }); }
-  d.pose(m, s); if (s.move && H3.move) H3.move(m, s);
+  d.pose(m, s); if (s.move && H3.move) H3.move(m, s); if (H3.rf && (s.rfl || m.rfa)) H3.rf(m, s);
 }
 let W = 0, H = 0, still = null;
 H3.q = 1; // 화질: 느린 기기에서 낮춘다

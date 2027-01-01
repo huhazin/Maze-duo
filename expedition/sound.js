@@ -1064,6 +1064,36 @@ def('chest.h2',1.1,.88,K=>ch47H2(K,0),.3);def('chest.h2e',2,.92,K=>ch47H2(K,1),.
 def('chest.h3',2.4,1,K=>{tick(K,0,1);ch47Chain(K,0,1.3,1200);thump(K,0,128,1.6,1.2);woody(K,0,.09,270,1.8);crack(K,0,1300,.12,1.5,16);debris(K,.04,.6,14,1300,.9);K.n({t:.03,f:[600,2600],q:.9,a:.12,d:.3,g:1.3});ch47Coin(K,.08,18,1,.04);['a5','c#6','e6'].forEach((n,k)=>stGlass(K,.12+k*.07,n,.9,1));body(K,1.05,190,.06,1.1);iron(K,1.05,900,.14,.6)},.6);
 def('chest.big',5,.95,K=>{[0,.42].forEach((t,k)=>{thump(K,t,90,1.3+k*.2,1.3);rumble(K,t,66,.5,1)});for(let k=0;k<9;k++){const t=.8+k*.15;K.n({t:t-.05,f:[1200,2600],q:1.5,a:.05,d:.03,g:.7,p:(k%2?1:-1)*(1-k/12)});starBit(K,t,['a4','c#5','e5','a5','c#6','e6','a6','c#7','e7'][k],.7+k*.04,.3);K.n({t,f:1700,q:3,a:.0006,d:.016,g:1.2})}
   const t=2.25;tick(K,t,1);ch47Lid(K,t,1.7);thump(K,t,112,1.7,1.5);crack(K,t,1200,.14,1.3,16);creak(K,t-.2,240,16,1);K.n({t,f:[500,2600,1500],q:.8,a:.15,d:1,g:1.3});ch47Coin(K,t+.1,40,1.1,.045);for(const c of['a3','e4','a4','c#5'])I.choir(K,t,hz(midi(c)),1.9,.1,{a:.1});['a5','c#6','e6','a6'].forEach((n,k)=>stGlass(K,t+.1+k*.09,n,.9,1.6))},1);
+// ── 52차 ── 제련 rf. 뼈대는 「모루의 마른 쇳소리 세 번, 숨죽임, 결과」. 결과가 나오기 전까지는 이길 때와 질 때가 똑같아 귀로 미리 알 수 없다
+// 성공의 음은 단계마다 정해져 있다: 다섯마다 한 묶음(라 시 도# 미 파#), 다음 묶음은 한 옥타브 위의 라에서. 내려가면 지금 음이 깨지고 아래 음이 남는다
+const rfNote=n=>[57,59,61,64,66][(n-1)%5]+12*Math.ceil(n/5),
+ rfGlass=(K,t,m,g,d)=>{const f=hz(m);[[1,1,1],[2.01,.5,.6],[3.03,.2,.35],[4.2,.1,.2]].forEach(([x,v,k])=>K.o({t,f:f*x,a:.0015,d:d*k,g:g*v*.5,r:.5}));K.n({t,f:f*3,q:2,a:.0006,d:.014,g:g*1.1})},
+ rfAnvil=(K,t,f,g,d)=>{tick(K,t,g*.8);body(K,t,f,.05,1.5*g);iron(K,t,f*5.3,d,.9*g);iron(K,t+.004,f*7.9,d*.5,.45*g);low(K,t,f*.42,.08,.5*g);K.n({t,f:[4200,1900],q:.9,a:.0005,d:.03,g:1.6*g})},
+ rfSpark=(K,t,d,n,g)=>{for(let k=0;k<n;k++){const u=Math.pow(K.r(),1.4);K.n({t:t+u*d,w:'highpass',f:3200+K.r()*2600,a:.0005,d:.006+K.r()*.01,g:g*(1-u*.7)*(.4+K.r()*.6),p:K.r()*1.4-.7})}};
+// 돌이 날아들어 쇠에 스며든다(0.24초에 닿음). 불씨는 더 뜨겁고 낮게 탄다
+[0,1].forEach(i=>def('rf.melt'+i,.9,.5,K=>{K.n({f:[700,2300],q:1.2,a:.17,d:.05,g:1.2});slab(K,.225,i?620:880,.7);K.n({t:.23,w:'highpass',f:[5200,2600],a:.004,d:i?.34:.2,g:.9});if(i){K.n({t:.23,f:[420,900,380],q:.8,a:.05,d:.26,g:1.5});rfSpark(K,.24,.3,14,.9)}else rfSpark(K,.24,.14,6,.6)},.25));
+// 망치. 세 번이 갈수록 무겁고 밝다. tap은 +5까지의 한 번
+def('rf.tap',.6,.7,K=>{rfAnvil(K,0,205,1,.11);rfSpark(K,.01,.16,7,.8)},.3);
+[0,1,2].forEach(i=>def('rf.blow'+i,.9,[.68,.78,.92][i],K=>{rfAnvil(K,0,[212,196,178][i],1+i*.15,.13+i*.05);if(i)thump(K,0,112-i*8,.5+i*.35,.8+i*.2);rfSpark(K,.008,.2+i*.07,8+i*6,.8+i*.15)},.35));
+// 숨죽임: 불이 안으로 빨려 들고 쇠가 가늘게 떨며 심장이 뛴다(그림의 고리는 0.476초마다). 끝의 0.05초는 아무 소리도 없다
+[.4,.93].forEach((T,i)=>def('rf.hush'+i,T+.1,.28,K=>{K.n({f:[1500,420],q:.9,a:T*.8,d:.03,g:1.3});K.n({w:'highpass',f:[2600,5200],a:T*.85,d:.025,g:.28});for(let t=.03;t<T-.12;t+=.238*(i?2:1)){body(K,t,92,.045,1.5);low(K,t,58,.1,.8);body(K,t+.11,80,.035,.9)}for(let k=0;k<T*26;k++)K.n({t:k/26+K.r()*.01,f:2900+K.r()*300,q:7,a:.001,d:.012,g:.25+.5*k/(T*26)})},.02));
+// 성공. 1~5는 짧게, 6~9와 11~14는 두 음, 10은 합창, 15는 가장 크게
+for(let n=1;n<=15;n++){const m=rfNote(n),big=n===10||n===15,hi=n>10;
+  def('rf.up'+n,n<6?.9:big?n>10?4.2:3.2:hi?1.9:1.6,n<6?.5:big?.95:hi?.86:.78,K=>{
+    if(n<6){rfGlass(K,0,m,.9,.24);rfGlass(K,.06,m+12,.45,.2);return}
+    tick(K,0,.9);thump(K,0,big?96:118,big?1.9:1.2,big?1.6:1);iron(K,0,hi?1180:1040,.3,.6);K.n({f:[5200,900],q:.7,a:.001,d:big?.4:.2,g:big?1.8:1.4});rfSpark(K,.02,big?.9:.4,big?40:18,1);
+    if(!big){rfGlass(K,.02,m-5,.8,.3);rfGlass(K,.11,m,1.2,.62);if(hi){I.choir(K,.1,hz(m-12),.5,.1,{a:.03});K.n({t:.05,f:[500,1500,600],q:.8,a:.06,d:.32,g:1.1})}return}
+    const r=n>10?69:57,L=n>10?[0,4,7,12,16,19]:[0,7,12,16];L.forEach((q,k)=>rfGlass(K,.05+k*.075,r+q,1.1-k*.06,.6+k*.16));const c=.05+L.length*.075;
+    [0,7,12].concat(n>10?[16,-12]:[]).forEach(q=>I.choir(K,c,hz(57+q),n>10?1.9:1.1,q>7?.1:.14,{a:.05}));thump(K,c,84,n>10?1.8:1.2,1.6);rfGlass(K,c,r+(n>10?24:19),.9,1.1);if(n>10){rumble(K,0,60,1.1,.8);K.n({t:c,w:'highpass',f:3600,a:.02,d:1.1,g:.35,r:.6})}
+  },n<6?.35:big?2:.9)}
+// 실패: 달군 쇠가 식는 치익 소리와 둔한 쇠. 벌주는 소리가 아니라 김이 빠지는 소리
+[0,1].forEach(i=>def('rf.fail'+i,1.5,.6,K=>{body(K,0,150-i*12,.07,1.5);iron(K,0,410-i*35,.045,.8);K.n({t:.03,w:'highpass',f:[4600,1500],a:.03,d:.55,g:1});K.n({t:.03,f:[2400,700],q:.7,a:.05,d:.6,g:1});for(let k=0;k<9;k++)K.n({t:.15+K.r()*.7,f:500+K.r()*500,q:3,a:.002,d:.02,g:.35})},.3));
+// 내려감(12~15에서 실패): 지금 단계의 음이 금 가고 조각이 세 번 튀며 떨어진 뒤, 아래 단계의 음이 낮게 남는다
+for(let n=12;n<=15;n++)def('rf.down'+n,1.9,.74,K=>{crack(K,0,2300,.06,1.5,9);rfGlass(K,.01,rfNote(n),1,.16);rfGlass(K,.014,rfNote(n)+.6,.7,.13);body(K,0,140,.08,1.6);K.n({t:.02,w:'highpass',f:[4200,1700],a:.03,d:.45,g:.7});[.3,.47,.59].forEach((t,k)=>{K.n({t,f:3400-k*350,q:5,a:.0005,d:.03,g:1.1-k*.25,p:.15*k});body(K,t,520-k*40,.02,.55-k*.12)});rfGlass(K,.8,rfNote(n-1)-12,.7,.5)},.5);
+// 돌을 줍는 순간 get0·get1(불씨), 돌 바꾸기 swap
+[0,1].forEach(i=>def('rf.get'+i,i?1.9:.9,i?.8:.56,K=>{slab(K,0,i?560:760,.9);if(i){K.n({f:[420,1300,520],q:.8,a:.05,d:.4,g:1.5});body(K,0,150,.09,1.5);rfSpark(K,.03,.5,16,.8);[69,76,81].forEach((m,k)=>rfGlass(K,.06+k*.08,m,1,.5+k*.15))}else{rfGlass(K,.03,69,.9,.26);rfGlass(K,.1,76,.9,.4)}},i?.9:.5));
+def('rf.swap',.7,.62,K=>{slab(K,0,820,.8);slab(K,.085,760,.7);slab(K,.24,640,.9);rfGlass(K,.25,69,.5,.24)},.3);
+
 const WHO={bella:[.88,225,0,.085],gordon:[1.12,92,.3,.12],shaman:[1.02,128,.55,.1],maren:[.86,238,0,.095],torby:[.6,360,.15,.07],kaira:[.92,185,0,.09],iren:[.9,205,0,.11],noa:[1,140,.1,.12],first:[1.02,112,.1,.13],me:[1,130,0,.09],isla:[.94,172,.22,.125],mio:[.6,335,0,.075],mio2:[.6,335,0,.085],somni:[.86,212,.4,.135],duna:[.64,292,0,.08],bardan:[1.38,80,.35,.155],
 // 12층 종이 사람
 bandi:[.9,214,0,.098,'p'],six:[.6,318,.1,.068,'p'],dure:[1.1,112,.28,.14,'p'],umb:[.84,252,0,.08,'p'],
@@ -1377,6 +1407,20 @@ function ssLook(S,D,l){if(!ctx||ctx.state!=='running')return true;const t=ctx.cu
   for(const o of S.W){const a=o.M[0]||l,m=szM.get(o);if(!m){szM.set(o,{u:!!o.pull,n:o.M.length});szP('wbA',a.x-l.x,a.y-l.y)}else{if(o.M.length>m.n){const e=o.M[o.M.length-1];szP('wbN',e.x-l.x,e.y-l.y,{gap:.14,k:.94+Math.min(5,o.M.length)*.04})}m.n=o.M.length;if(o.pull&&!m.u)szP('wbP',o.pull.x-l.x,o.pull.y-l.y);m.u=!!o.pull}}
   for(const f of S.T){const m=szM.get(f);if(!m){szM.set(f,{n:f.in.size});szP('wbT',f.x-l.x,f.y-l.y)}else if(f.in.size>m.n){m.n=f.in.size;szP('wbC'+r2(),f.x-l.x,f.y-l.y,{gap:.1})}}
   for(const f of S.G)if(!szM.has(f)){szM.set(f,1);szP('slG',f.x-l.x,f.y-l.y)}return true}
+// ── 52차 ── 제련: refine('go',{b 망치의 때, hit 결과의 때, from, ore}), refine('end',{ok,to,from}), get{ore}, swap, warm{from}. go는 한 번에 잡아 두고, end가 먼저 오면(건너뛰기) 남은 것을 모두 걷는다
+let rfB=null;
+function rfCut(){if(!rfB)return;const b=rfB,t=ctx.currentTime;rfB=null;b.off=1;b.g.gain.cancelScheduledValues(t);b.g.gain.setTargetAtTime(0,t,.012);setTimeout(()=>{b.L.forEach(s=>{try{s.stop()}catch(e){}});b.g.disconnect()},120);const d=SND.duck.gain;d.cancelScheduledValues(t);d.setTargetAtTime(1,t,.2)}
+function refine(k,o={}){const f=o.from||0;
+  if(k==='warm'){warm(f<5?['rf.tap','rf.up'+(f+1)]:['rf.melt'+(f<10?0:1),'rf.blow0','rf.blow1','rf.blow2','rf.hush'+(f<10?0:1),...(f<15?['rf.up'+(f+1)]:[]),f>11?'rf.down'+f:'rf.fail0']);return true}
+  if(k==='get'){p(o.ore==='d'?'rf.get1':'rf.get0',{late:.3,gap:.1});return true}if(k==='swap'){p('rf.swap',{late:.3});return true}
+  if(k==='go'){if(!ctx)return true;rfCut();if(ctx.state!=='running'||set.mute)return true;const B=o.b||[.2],L=B[B.length-1],H=o.hit||.3,t0=ctx.currentTime,b=rfB={g:ctx.createGain(),L:[],off:0};b.g.connect(gS);
+    const P=(n,at,v=1)=>{lis.forEach(q=>q(n));need(n).then(u=>{const d=t0+at-ctx.currentTime;if(b.off||d<-.06)return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=u;g.gain.value=v;s.connect(g);g.connect(b.g);s.start(Math.max(ctx.currentTime,t0+at));b.L.push(s)}).catch(()=>{})};
+    if(B.length<2){P('rf.tap',B[0]);return true}
+    P('rf.melt'+(f<10?0:1),0,.8);B.forEach((t,i)=>P('rf.blow'+Math.min(2,i),t));const h=f<10?0:1,T=[.4,.93][h];P('rf.hush'+h,Math.max(L+.1,H-T));
+    const d=SND.duck.gain;d.cancelScheduledValues(t0);d.setTargetAtTime(.55,t0,.1);d.setTargetAtTime(.12,t0+L+.1,.08);d.setTargetAtTime(1,t0+H+1.2,.4);return true}
+  if(k==='end'){const B=rfB;if(B)rfCut();const n=Math.max(1,Math.min(15,o.to||1)),dn=!o.ok&&n<f,big=o.ok&&(n===10||n===15),q=o.ok?'rf.up'+n:dn?'rf.down'+Math.max(12,Math.min(15,f)):'rf.fail'+(Math.random()*2|0);p(q,{late:.35,gap:.02});
+    if(ctx&&(big||dn)){const d=SND.duck.gain,t=ctx.currentTime;d.cancelScheduledValues(t);d.setTargetAtTime(big?.15:.4,t,.03);d.setTargetAtTime(1,t+(big?n>10?2.4:1.6:.8),.4)}return true}
+  return false}
 // 잇달아 터지고 부딪힐 때 몇 번째인지. 0.4초 쉬면 처음부터
 function seq(){const t=ctx?ctx.currentTime:0;seqN=t-seqT<.4?seqN+1:0;seqT=t;return seqN}
 function ct(w,o={}){const n=o.n||0,t=ctx?ctx.currentTime:0;if(w==='lootLand')return true;else if(w==='loot'){if(ctx&&n>9)ltPour(n)}else if(w==='grab')p(o.m==='hold'?'ct.hold':'ct.pull',{late:.3});else if(w==='ripe')p('ct.ripe'+(n>6?2:n>3?1:0),{gap:.2,late:.2});else if(w==='mix'){if(o.k===elL)return true;elL=o.k||null;if(elL&&S['mix.'+elL]){p('mix.'+elL,{late:.2});warm(['el.'+elL])}}else if(w==='pop'){const ctP0=t-ctT<.4?1:0;if(o.k&&S['el.'+o.k]&&(o.k!==elK||ctP0===0)){elK=o.k;elL=null;p('el.'+o.k,{v:Math.min(1,.55+n*.05),late:.15})}if(ctP0&&t-ctT<.04)return true;ctP=ctP0?ctP+1:0;ctT=t;p('ct.pop'+(n>5?2:n>2?1:0),{v:Math.pow(.86,Math.min(ctP,5)),k:1+Math.min(ctP,6)*.045,gap:.04,late:.15});if(ctx&&n>2){const d=SND.duck.gain;d.cancelScheduledValues(t);d.setTargetAtTime(n>5?.4:.6,t,.015);d.setTargetAtTime(1,t+.28,.25)}}else if(w==='boom'){const n=seq();p('ct.boom',{v:n?.72:1,k:1+Math.min(n,6)*.05,gap:.07,late:.2})}else if(w==='bite'){const n=seq(),d=o.x!==undefined?Math.max(-1,Math.min(1,o.x/420)):0;p('bite.'+({poison:'psn'}[o.k]||o.k),{v:Math.max(.5,.9-n*.05),k:1+Math.min(n,9)*.035,gap:.035,late:.15,p:d})}else if(w==='lvup')p('ct.lv'+(n>13?2:n>5?1:0),{late:.2,gap:.5});else if(w==='giant')return giant(o);else if(w==='fog')p('el.fog',{late:.4});else if(w==='fuse')p('ct.fuse',{gap:.12,late:.2});else return false;return true}
@@ -1384,7 +1428,7 @@ let smW=false;function scene(floor,town,boss,race,bossRoom,nt){if(op)return;if(!
 const SWH={barb:'hit',gunner:'hit.arrow',elf:'hit.arrow',fairy:'hit.dust',dwarf:'hit.blunt',wolf:'hit.claw'};
 // 혼석 id를 성질로
 const EL={regen:'holy',gold:'blade',hp:'web',speed:'wind',burn:'fire',poison:'poison',roll:'web',crit:'blade',atk:'war',slow:'ice',leech:'blood',cool:'dark',boom:'fire',guard:'stone',golem:'stone',crys:'crystal',root:'web',tide:'water',dragon:'fire',sand:'sand',storm:'thunder',dull:'dark',abyss:'dark',doom:'fire'};
-const SND=window.SND={has:n=>!!S[n],stoneGet,soulDrop,ss,ssLook,job2,gunjob,gun,s10,p,hit,f12,f13,f14,f15,hunt,drops,mid,rob,robWarm,stride,land,landNow:()=>({on:LD.on,w:LD.w,c:LD.c,g:Object.fromEntries(Object.entries({...LD.tr,...Object.fromEntries(Object.entries(LD.bd).map(([k,q])=>['bed.'+k,q]))}).map(([k,q])=>[k,q.g?+q.g.gain.value.toFixed(2):-1]))}),ct,ctWarm,slay,slayWarm,slayOn:false,soul,soulWarm,ally,allyWarm,react,reactWarm,job,jobWarm,rank,rankWarm,big,bigWarm,vow,vowWarm,nwWarm,nwUrge,music,talk,hush,scene,opening,unlock,warm,need,set,keep:2,loading:null,SWH,EL,BID,WHO,
+const SND=window.SND={has:n=>!!S[n],refine,stoneGet,soulDrop,ss,ssLook,job2,gunjob,gun,s10,p,hit,f12,f13,f14,f15,hunt,drops,mid,rob,robWarm,stride,land,landNow:()=>({on:LD.on,w:LD.w,c:LD.c,g:Object.fromEntries(Object.entries({...LD.tr,...Object.fromEntries(Object.entries(LD.bd).map(([k,q])=>['bed.'+k,q]))}).map(([k,q])=>[k,q.g?+q.g.gain.value.toFixed(2):-1]))}),ct,ctWarm,slay,slayWarm,slayOn:false,soul,soulWarm,ally,allyWarm,react,reactWarm,job,jobWarm,rank,rankWarm,big,bigWarm,vow,vowWarm,nwWarm,nwUrge,music,talk,hush,scene,opening,unlock,warm,need,set,keep:2,loading:null,SWH,EL,BID,WHO,
   get list(){return{sfx:Object.keys(S),music:Object.keys(LEN)}},LEN,base:'bgm/',get now(){return cur},on(f){lis.push(f)},
   ok:!!(AC&&OC),_:{cache,I,studio,run,hz,midi,hash,seed,knock,MR,OC},voice(v){if(!v||v===VST)return VST;VST=v;for(const n in cache)if(/^v\./.test(n)){delete cache[n];delete busy[n]}return v},vnames,style(v){if(!v||v===STY)return STY;STY=v;for(const n in cache)if(/^(h|kill|k|el|bite|gi|jx\.(berserk[23]\.[ce]|\w+\.(e\d?|h\d|s\d|u)|grove2\.c|bulwark2\.c|feral2\.c)|gn\.(six|shot\d+|close)|s10\.(tossed|claw\d|vinepop|peck|piercego|blinkpop|linkpop|stormpop|buck|pouchpop|ram|yank|pull|break|kegpop|pothit|potboom|magset|magend|toypop)|f13\.(snap|stuck|skip\d|eel|curl|roll\d|bump\d|claw|burst)|f14\.(pop|stab|strike\d|again\d|step\d)|f15\.(knock\d|four|shut|clank\d|yank|march\d|gape|fist\d|last|frame|mark\d|mfour)|f12\.(cut\d|dive|fall|card\d|tear\d|snip)|hs\.(near|me|wood\d?|stuck|splash\w)|gs\.(stick|fall|break|slam)\d|gs\.burst|ct\.(p|b|h|lv))\b|^ct\.(pop|pull|boom|hold)/.test(n))delete cache[n];return v},change(k,v){set[k]=v;apply();try{localStorage.setItem(KEY,JSON.stringify(set))}catch(e){}},drawS};
 // 브라우저는 손이 닿기 전에는 소리를 막는다. 첫 터치에서 켜고, 화면을 떠나면 멈춘다
