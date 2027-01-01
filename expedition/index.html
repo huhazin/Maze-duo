@@ -2128,7 +2128,7 @@ function spawnMobs(){objPlace(zone);
   if(M4){const L=z.mobs.filter(m=>!m.elite&&!m.boss&&!m.nm&&m.k),w=Math.min(1,Math.max(1,m4n-z.mobs.filter(m=>m.elite).length)/Math.max(1,L.length));for(const m of L){m.k*=w;m.xp*=w}}
   shapeMobs(z);rkPlace(z);dressMobs(z);spotGo(z);
 }
-const MVQ={move:1,talk:1,tut:6};let mvqN=0,mvqT=0;const mvqTut=t=>!!MVQ.move&&(t.v||['portal','gate','clr'].includes(t.k));
+const MVQ={move:1,talk:1,tut:6};let mvqN=0,mvqT=0;const mvqTut=t=>!!MVQ.move&&!t.u;
 // 이 사람이 지금 맡긴 퀘스트와 얽혀 있거나, 축제(사람들에게 말을 거는 이벤트) 중이면 말을 한다
 const mvqTalk=s=>!MVQ.talk||!!s&&/^fest/.test(s.id)||STORY.quests.some(q=>qs(q.id)===1&&(q.by===s.id||q.to===s.id||q.goal.some(o=>o.t==='escort'&&o.id===s.id)));
 function enter(i,x,y){const zd=zDoor;zDoor=null;i=bgHook(i,x,y);if(i<0)return;mvqN=MVQ.move;mvqT=performance.now();
@@ -9209,7 +9209,7 @@ function openHelp(){const L=tutL();openPanel('<h2>도움말</h2><p class="muted"
 // 싸움이나 이야기 장면이 없고 1.5초 넘게 조용할 때만 뜬다. 두 튜토리얼 사이는 2분을 둔다. v가 붙은 것은 마을에서만 뜬다
 function tutTick(dt){if(chestHold())return;if(bgFree()||bgOn()&&(BG.run||BG.wait>0||BG.bark))return;tutGap-=dt;if((tutChk-=dt)>0)return;tutChk=.5;const z=zone;
   const rush=tutGap>0||z.mobs.some(m=>m.st!=='idle')?TUT.find(t=>t.u&&!(P.tut||{})[t.k]&&t.w()):null;if(!SET.tut||tutGap>0&&!rush||paused||pl.hp<=0||z.trl||z.kq||z.sm||z.sa||arOn()||z.saT>0||z.thT>0||z.thief||z.scene||kid||carrying()||z.still||z.pulse||z.stare||z.fish||z.chase||z.line||quietGoal()||[z.evT,z.ev45,z.ev67,z.ev810].some(t=>t>0)||z.mobs.some(m=>m.boss||m.st!=='idle'&&m.st!=='seal'&&Math.hypot(m.x-pl.x,m.y-pl.y)<(rush?560:640))){tutT=0;return}
-  if((tutT+=.5)<(rush?.5:1.5))return;tutT=0;const D=P.tut=P.tut||{},t=MVQ.move&&performance.now()-mvqT<MVQ.tut*1000?null:rush||tutL().find(t=>!t.q&&!mvqTut(t)&&(!t.v||z.i===VILLAGE)&&!D[t.k]&&t.w());if(t){tutGap=120;SN.p('quest');openTut(t.k);save();return true}}
+  if((tutT+=.5)<(rush?.5:1.5))return;tutT=0;const D=P.tut=P.tut||{},t=rush||tutL().find(t=>!t.q&&!mvqTut(t)&&(!t.v||z.i===VILLAGE)&&!D[t.k]&&t.w());if(t&&!(MVQ.move&&performance.now()-mvqT<MVQ.tut*1000)){tutGap=120;SN.p('quest');openTut(t.k);save();return true}}
 // 튜토리얼이 생기기 전부터 하던 캐릭터는 이미 열린 기능을 아는 것으로 친다. 새로 생긴 갈기만 알려 준다
 function tutOld(){if(P.tut)return;P.tut={};for(const t of tutL())if(t.k!=='grind'&&t.k!=='portal'&&t.w())P.tut[t.k]=1}
 function openNews17(){openPanel('<h2>이제 새 기능을 알려 준다</h2><p>기능이 <b>처음 열릴 때</b> 짧은 튜토리얼이 뜬다. 싸우는 동안에는 뜨지 않고, 주변이 조용해지면 나타난다.</p><p>이미 열린 기능은 설정이나 능력치 창의 <b>도움말</b>에서 언제든 다시 볼 수 있다.</p><div class="acts"><button data-a="help">도움말 보기</button><button class="primary" data-a="close">시작하기</button></div>')}
@@ -9559,7 +9559,7 @@ $('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(a==='close')closePanel();else if(a==='pback')goBack();
   else if(a==='after'){const n=zone.npcs.find(n=>n.id===v);if(n&&(questAt(v)||v==='maren'&&!P.allies.includes(v)))openNpc(n);else closePanel()}
   else if(a==='fps'){fpsOn=!fpsOn;try{localStorage.setItem('baekcheung-fps',fpsOn?'1':'0')}catch(e){}openSet()}
-  else if(a==='jkp'){jkPut(+v);openBag('skill')}else if(a==='ssT'||a==='ssI'||a==='ssP'){const y=$('sheet').scrollTop,Y=$('panel').scrollTop;ssAct(a,v);openBag('stone');$('sheet').scrollTop=y;$('panel').scrollTop=Y}else if(a==='s10i'){sk10I=+v;skKeep()}else if(a==='s10p'){saPut(sk10I,v);skKeep()}else if(a==='evoTab'){evoTab(+v);openBag('stone')}
+  else if(a==='jkp'){jkPut(+v);openBag('skill')}else if(a==='ssT'||a==='ssI'||a==='ssP'){const y=$('sheet').scrollTop,Y=$('panel').scrollTop;ssAct(a,v);openBag('stone');$('sheet').scrollTop=y;$('panel').scrollTop=Y}else if(a==='skw'){skwAct(v)}else if(a==='s10i'){sk10I=+v;skKeep()}else if(a==='s10p'){saPut(sk10I,v);skKeep()}else if(a==='evoTab'){evoTab(+v);openBag('stone')}
   else if(a==='soulSee'){soulSee=soulSee===v?'':v;openBag('stone')}
   else if(a==='bgG'){bgPick(v);openBag('stone')}
   else if(a==='bgS'){bgSwap(v);openBag('stone')}
@@ -10200,6 +10200,71 @@ const jkRows=()=>'<p class="muted" style="word-break:keep-all">셋 가운데 하
 // 「들고 나갈 스킬」 창 아래에 붙는 직업 스킬 칸
 function jkBox(){if(!JOB[P.race])return'';const L=jkAll(),I=jkI();let h='<div class="s10"><p class="s10cap s10cap2">X 칸 · 직업 스킬 하나</p>';if(!L.length)return h+'<p class="muted" style="word-break:keep-all">전직하면 직업마다 세 가지를 차례로 배우고, 하나를 골라 끼운다.</p></div>';
   const o=L[I];h+='<div class="s10b">'+L.map(q=>'<button data-a="jkp" data-v="'+q.i+'" aria-pressed="'+(q.i===I)+'"'+(q.open?'':' disabled')+' style="--rc:'+q.c+'">'+saIc({ic:q.id})+'<b>'+q.n+'</b><small>'+(!q.open?JSK.at[q.i]+'층에서 배운다':q.i===I?'끼워져 있다':'누르면 끼운다')+'</small></button>').join('')+'</div><div class="s10d"><img class="s10v" alt="" src="s10clip/'+o.id+'.webp" onerror="this.remove()"><p><b>'+o.n+'</b> '+o.d+'.</p></div></div>';return h}
+/*SKILLWIN*/
+// 새 스킬 창(디자인팀 2027-01-02). sk10Html()의 자리를 그대로 쓴다. 누르면 먼저 예시가 크게 보이고, 「끼우기」를 눌러야 바뀐다
+let skwI=0,skwT=null; // 끼울 칸(0~5, 6은 직업 스킬 칸), 보고 있는 스킬
+const skwJob=()=>jkAll(),skwDef=t=>{if(t&&t.slice(0,4)==='job:'){const q=skwJob()[+t.slice(4)];return q?{t:'job',i:q.i,ic:q.id,n:q.n,c:q.c,cd:q.cd,d:q.d,lv:0,open:q.open,clip:q.id,lk:q.open?'':q.need||JSK.at[q.i]+'층에 오르면 열린다'}:null}
+ const d=saDef(t);if(!d)return null;const ic=d.ic&&UI.ICON[d.ic]?d.ic:t==='roll'&&UI.ICON.roll_?'roll_':t.slice(0,5)==='soul:'&&UI.ICON[t.slice(5)]?t.slice(5):d.ic;return Object.assign({},d,{ic,clip:d.t==='base'?P.race+d.j:d.t==='new'?d.k:'',lk:P.lv<(d.lv||0)?'레벨 '+d.lv+'에 배운다':''})};
+const skwAt=i=>i===6?(skwJob().length?'job:'+jkI():''):saTok(i),skwOpen=i=>i===6?skwJob().length>0:saOpen(i);
+const skwIc=(d,z)=>{try{return d&&d.ic&&UI.ICON[d.ic]?UI.icon(d.ic,z):'<b>'+(d?esc(d.n.slice(0,1)):'')+'</b>'}catch(e){return''}};
+const skwKind={base:'기본 스킬',new:'배운 스킬',roll:'피하는 기술',soul:'보스 스킬',job:'직업 스킬'};
+const SKWL='<svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',skwWh=w=>w<5?w+1+'번':w===5?'구르기 칸':'직업 칸',skwBig=()=>innerWidth>=680;
+let skwHit=-1;
+function skwHtml(){const E=[0,1,2,3,4,5,6].map(skwAt),J=skwJob();if(skwT&&!skwDef(skwT))skwT='';if(skwT===null)skwT=skwBig()?E[0]||'':'';const t=skwT,d=skwDef(t),at=t?E.indexOf(t):-1,B=soulAll().filter(e=>ESK[e.id]).map(e=>'soul:'+e.id);
+ const nm=n=>esc(n),tile=q=>{const o=skwDef(q),sub=o.lk?o.lk.replace(/에 (배운다|오르면 열린다)$/,'부터'):o.t==='job'?'직업 칸':o.t==='soul'?'보스 스킬':'';return'<button type="button" class="kt '+(o.lk?'lk':'no')+(q===t?' on':'')+'" data-a="skw" data-v="t:'+q+'" style="--rc:'+o.c+'" aria-pressed="'+(q===t)+'" aria-label="'+nm(o.n)+(o.lk?', 잠김, '+o.lk:', 안 끼움')+'"><i class="kg">'+skwIc(o,30)+(o.lk?'<u>'+SKWL+'</u>':'')+'</i><span>'+nm(o.n)+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</button>'};
+ // 끼운 칸 일곱: 이름까지 크게
+ const sock=(q,i)=>{const o=skwDef(q),op=skwOpen(i);if(i===6&&!J.length)return'';return'<button type="button" class="kt '+(!op?'lk':o?'eq':'em')+(o&&q===t||!o&&i===skwI&&!t?' on':'')+(i===skwHit?' hit':'')+'" data-a="skw" data-v="c:'+i+'"'+(op?'':' disabled')+' style="--rc:'+(o?o.c:'#4a4650')+'" aria-label="'+skwWh(i)+' '+(o?nm(o.n):op?'빈 칸':'잠김')+'"><em>'+(i<5?i+1:i===5?'구르기':'직업')+'</em><i class="kg">'+(op?o?skwIc(o,30):'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 5v14M5 12h14" stroke="#9a8a64" stroke-width="2" stroke-linecap="round"/></svg>':SKWL)+'</i><span>'+(o?nm(o.n):op?'빈 칸':'잠긴 칸')+'</span></button>'};
+ const ALL=['b0','b1','b2'].concat(sk10L().map(q=>q.k),['roll'],J.map(q=>'job:'+q.i),B).filter(q=>skwDef(q)),CAN=ALL.filter(q=>!E.includes(q)&&!skwDef(q).lk),LK=ALL.filter(q=>skwDef(q).lk),N=E.filter(q=>q&&skwDef(q)).length;
+ const grp=(k,n,x,L,no)=>L.length||no?'<div class="kgr '+k+'"><h4><b>'+n+'</b><i>'+x+'</i></h4>'+(L.length?'<div class="kl">'+L.map(tile).join('')+'</div>':'<p>'+no+'</p>')+'</div>':'';
+ // 예시와 단추: 누른 줄 바로 아래에 펼친다(가로 화면은 왼쪽에)
+ const S0=E.findIndex(q=>q&&q.slice(0,5)==='soul:'),chip=i=>{const o=skwDef(E[i]);if(!skwOpen(i))return'';return'<button type="button" class="kc'+(i===skwI&&at<0?' hot':'')+(i===at?' me':'')+'" data-a="skw" data-v="p:'+i+'"'+(i===at?' disabled':'')+'><b>'+(i<5?i+1:'구르기')+'</b><span>'+(i===at?'지금 여기':o?nm(o.n):'빈 칸')+'</span></button>'};
+ const act=!d?'':d.lk?'<p class="kly">'+SKWL+d.lk+'.</p>':d.t==='job'?(at===6?'':'<button type="button" class="kgo" data-a="skw" data-v="p:6">'+(skwDef(E[6])?nm(skwDef(E[6]).n)+skwWa(skwDef(E[6]).n)+' 바꾸기':'직업 칸에 끼우기')+'</button>'):d.t==='soul'&&S0>=0&&at<0?'<button type="button" class="kgo" data-a="skw" data-v="p:'+S0+'">'+nm(skwDef(E[S0]).n)+skwWa(skwDef(E[S0]).n)+' 바꾸기</button><p class="kly">보스 스킬은 하나만 들 수 있다.</p>':'<h5>'+(at>=0?'다른 칸으로 옮기려면 누르자':'어느 칸에 끼울까? 찬 칸이면 그 스킬은 빠진다')+'</h5><div class="kcs">'+[0,1,2,3,4,5].map(chip).join('')+'</div>'+(at>=0?'<button type="button" class="kgo in" data-a="skw" data-v="x:'+at+'">빼기</button>':'');
+ const pan=d?'<div class="ktop"><div class="kst">'+(d.clip?'<img class="kv" alt="'+nm(d.n)+'의 움직이는 예시" src="s10clip/'+d.clip+'.webp" onerror="this.remove()">':'')+'<div class="kbig">'+skwIc(d,84)+'</div><div class="kcap"><small>'+skwKind[d.t]+'</small><em class="'+(d.lk?'l':at>=0?'y':'n')+'">'+(d.lk?'잠김':at>=0?skwWh(at)+'에 끼움':'안 끼움')+'</em><b>'+nm(d.n)+'</b>'+(d.cd>1?'<span>'+d.cd+'초마다</span>':'')+'</div></div><div class="kinf"><p>'+nm(d.d)+'.</p>'+act+'</div></div>':'<div class="ktop kemp"><p>'+(skwOpen(skwI)&&!E[skwI]?skwWh(skwI)+' 칸이 비어 있다. 「안 끼운 스킬」에서 골라 끼우자.':'스킬을 누르면 여기에 움직이는 예시가 나온다.')+'</p></div>';
+ return'<section id="skw" class="skw"><div class="kls"><div class="kgr g1"><h4><b>지금 끼운 스킬</b><i>'+N+'개</i></h4><div class="kl">'+E.map(sock).join('')+'</div>'+(E.includes('roll')?'':'<p class="kwarn">구르기를 들지 않았다. 피할 기술이 있는지 확인하자.</p>')+'</div>'+grp('g2','안 끼운 스킬',CAN.length?CAN.length+'개 · 누르면 끼울 수 있다':'',CAN,'끼울 수 있는 스킬을 모두 끼웠다.')+grp('g3','아직 잠긴 스킬',LK.length+'개',LK)+'</div>'+pan+'</section>'}
+// 펼칠 자리: 누른 것이 있는 줄의 끝
+function skwFit(){const e=document.getElementById('skw');if(!e||skwBig())return;const p=e.querySelector('.ktop'),o=e.querySelector('.kt.on');if(!p)return;if(!o){p.remove();return}let q=o;while(q.nextElementSibling&&q.nextElementSibling.classList.contains('kt')&&Math.abs(q.nextElementSibling.offsetTop-o.offsetTop)<6)q=q.nextElementSibling;q.after(p)}
+const skwWa=n=>{const c=n.charCodeAt(n.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'과':'와'};
+function skwAct(v){const k=v.slice(0,2),q=v.slice(2);skwHit=-1;let go=0;
+ if(k==='c:'){skwI=+q;sk10I=Math.min(5,skwI);const t=skwAt(skwI);skwT=t&&t===skwT&&!skwBig()?'':t;SN.p('tap')}
+ else if(k==='t:'){skwT=q===skwT&&!skwBig()?'':q;if(skwOpen(skwI)&&skwAt(skwI)||skwI===6)for(let i=0;i<5;i++)if(skwOpen(i)&&!skwAt(i)){skwI=i;break}SN.p('tap')}
+ else if(k==='x:'){saPut(+q,'');skwT=''}
+ else if(k==='p:'){const i=+q;if(i===6)jkPut(+skwT.slice(4));else saPut(i,skwT);if(skwAt(i)===skwT){skwHit=skwI=i;if(!skwBig())skwT='';go=1}}
+ const e=document.getElementById('skw');if(!e){openBag(tab);return}const c=e.querySelector('.kv'),s=c&&c.getAttribute('src');e.outerHTML=skwHtml();skwFit();const E=document.getElementById('skw'),n=E.querySelector('.kv');if(c&&n&&n.getAttribute('src')===s)n.replaceWith(c);
+ const top=E.querySelector('.ktop:not(.kemp)');if(go)E.querySelector('.g1').scrollIntoView({block:'nearest',behavior:'smooth'});else if(top&&!skwBig())top.scrollIntoView({block:'nearest',behavior:'smooth'})}
+sk10Html=()=>{if(!(sk10L().length||jkAll().length))return'';skwHit=-1;setTimeout(skwFit,0);return skwHtml()};
+{const e=document.createElement('style');e.textContent=`
+.skw{display:block;margin:0 0 16px;color:#efe7d8;word-break:keep-all}.skw p{text-wrap:pretty}
+.skw .kgr{margin-top:16px}.skw .kgr:first-child{margin-top:0}.skw h4{margin:0 2px 12px;display:flex;align-items:baseline;gap:8px}.skw h4 b{font-size:15px;color:#d8d2c6}.skw h4 i{font-style:normal;font-weight:400;font-size:12px;color:#9a95a4}.skw .kgr>p{margin:0 2px 4px;font-size:13px;color:#9a95a4}
+.skw .kl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px}
+.skw .kt{all:unset;position:relative;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 3px 8px;border-radius:11px;min-height:88px}
+.skw .kt span{font-size:12.5px;line-height:1.25;text-align:center;text-wrap:balance}.skw .kt small{font-size:11px;line-height:1.25;color:#8f8b99;text-align:center;margin-top:-4px}
+.skw .kg{position:relative;display:grid;place-items:center;width:46px;height:46px;border-radius:13px;color:#fff;font-style:normal;background:radial-gradient(circle at 34% 20%,#ffffff59,#fff0 40%),radial-gradient(circle at 50% 40%,#0007 10%,#000000e0 95%),var(--rc);box-shadow:0 0 0 1.5px #0b0c10,0 0 0 3px #7d879b,0 0 0 4px #0b0c10,0 2px 5px #000a}
+.skw .kg svg{display:block;width:28px;height:28px;filter:drop-shadow(0 1px 1px #000b)}.skw .kg u{position:absolute;inset:0;display:grid;place-items:center;text-decoration:none;color:#fff;background:#000a;border-radius:inherit;filter:brightness(2)}.skw .kg u svg{width:20px;height:20px}
+.skw .g1{padding:12px 10px 12px;border-radius:13px;background:linear-gradient(#3b2b0e,#1d1508);box-shadow:inset 0 0 0 1.5px #c98f34,inset 0 1px 0 #ffe7a833,0 0 22px #ffab2a26}.skw .g1 h4{margin-bottom:14px}.skw .g1 h4 b{color:#ffd98a;font-size:16px}.skw .g1 h4 i{color:#c9b07c}
+.skw .kt.eq{background:linear-gradient(#5b4214,#2c1f0a);box-shadow:inset 0 1px 0 #fff3,0 0 0 2px #ffc65a,0 0 14px #ffae3055}.skw .kt.eq span{color:#fff3d4;font-weight:700}
+.skw .kt>em{position:absolute;left:-3px;top:-8px;min-width:24px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:8px;font-size:14px;font-weight:800;line-height:22px;text-align:center;font-style:normal;color:#2a1804;background:linear-gradient(#ffe7a8,#ffc04a);box-shadow:0 0 0 2px #1d1508,0 2px 5px #000a;white-space:nowrap}.skw .kt:nth-child(n+6)>em{font-size:12px}
+.skw .kt.em{background:#120d06;box-shadow:inset 0 0 0 1.5px #6b5a36}.skw .kt.em .kg{background:none;box-shadow:none}.skw .kt.em span{color:#b9a272}.skw .kt.em>em,.skw .g1 .kt.lk>em{color:#d9c08a;background:#3a2c14}
+.skw .kt.no{background:#14161c;box-shadow:0 0 0 1px #2c313d}.skw .kt.no .kg{filter:saturate(.45) brightness(.72)}.skw .kt.no span{color:#b4afb9}
+.skw .kt.lk{background:#0e0f13;box-shadow:inset 0 0 0 1px #23262e}.skw .kt.lk .kg{filter:grayscale(1) brightness(.5)}.skw .kt.lk span{color:#827e89}.skw .kt.lk small{color:#b39a72}
+.skw .kt.on{outline:2.5px solid #fff;outline-offset:3px}.skw .kt.on span{color:#fff}.skw .kt.on .kg{filter:none}.skw .kt.hit{animation:skwh .9s ease-out}
+@keyframes skwh{0%{transform:scale(1.16);filter:brightness(2.1)}60%{transform:none}100%{filter:none}}
+.skw .ktop{position:relative;grid-column:1/-1;margin:2px 0;border-radius:12px;overflow:hidden;background:#0b0c11;box-shadow:0 0 0 1px #000,0 0 0 2.5px #e9e6ef,0 6px 18px #0009;scroll-margin:12px 0 116px}.skw .kemp{box-shadow:inset 0 0 0 1px #343a48}.skw .kemp p{margin:0;padding:34px 18px;text-align:center;font-size:13.5px;line-height:1.5;color:#a9a4ae}
+.skw .kst{position:relative;aspect-ratio:2/1;max-height:25vh;width:100%;overflow:hidden;background:#101218}
+.skw .kv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 72%;display:block}
+.skw .kbig{position:absolute;inset:0;display:grid;place-items:center;padding-bottom:20px;color:#fff;filter:drop-shadow(0 2px 3px #000)}.skw .kbig svg{width:84px;height:84px}.skw .kv~.kbig{display:none}
+.skw .kst::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0004,#0000 22%,#0000 50%,#0b0c11 99%)}
+.skw .kcap{position:absolute;z-index:1;left:12px;right:12px;bottom:6px;display:flex;align-items:center;gap:8px;text-shadow:0 1px 3px #000,0 0 8px #000}.skw .kcap b{font-size:19px;line-height:1.15;color:#fff6e2}.skw .kcap small{position:absolute;left:0;bottom:100%;font-size:11.5px;color:#d9d2c4;margin-bottom:4px}.skw .kcap span{margin-left:auto;font-size:12.5px;color:#d9d2c4;white-space:nowrap}
+.skw .kcap em{font-style:normal;font-size:12px;font-weight:700;line-height:1;padding:5px 8px;border-radius:7px;white-space:nowrap;text-shadow:none}.skw .kcap em.y{color:#2a1804;background:#ffcf6e}.skw .kcap em.n{color:#e6e2ee;background:#3a3f4d;box-shadow:inset 0 0 0 1px #8890a4}.skw .kcap em.l{color:#d9c49c;background:#000a;box-shadow:inset 0 0 0 1px #7d6a48}
+.skw .kinf{padding:8px 12px 12px}.skw .kinf p{margin:0;font-size:13.5px;line-height:1.45;color:#cfc8ba}.skw h5{margin:10px 0 7px;font-size:13px;font-weight:700;color:#ffd98a}
+.skw .kcs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.skw .kc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 7px;border-radius:9px;background:linear-gradient(#3a3f4d,#262a35);box-shadow:inset 0 1px 0 #fff2,0 0 0 1px #0008}
+.skw .kc b{flex:none;min-width:20px;text-align:center;font-size:15px;color:#ffd98a}.skw .kc span{font-size:12px;line-height:1.25;color:#d9d4cc;text-wrap:balance}.skw .kc.hot{background:linear-gradient(#ffe09a,#f0a83c 55%,#cf7c1e)}.skw .kc.hot b,.skw .kc.hot span{color:#2a1804;font-weight:700}.skw .kc.me{background:#3a2c14;box-shadow:inset 0 0 0 1.5px #c98f34}.skw .kc:nth-child(6) b{font-size:12px}
+.skw .kgo{display:block;width:100%;min-height:44px;margin-top:10px;padding:6px 12px;border:0;border-radius:9px;font-weight:700;font-size:14px;color:#2a1804;background:linear-gradient(#ffe09a,#f0a83c 55%,#cf7c1e);box-shadow:inset 0 1px 0 #fff8,inset 0 -2px 0 #7a3e0a88}.skw .kgo.in{color:#cfc8ba;background:#1b1e27;box-shadow:inset 0 0 0 1px #4c5467}
+.skw .kinf .kly{display:flex;align-items:center;gap:7px;margin-top:8px;color:#d9c49c;font-size:13px}.skw button:focus-visible{outline:2px solid #8fd0ff;outline-offset:2px}.skw .g1>.kwarn{margin:12px 2px 0;color:#ffb060}
+@media(min-width:680px){.skw{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,42%);gap:16px;align-items:start}.skw .ktop{position:sticky;top:0;margin:0;grid-column:auto}.skw .kt.on{outline-offset:2px}}
+@media(min-width:680px) and (max-height:520px){.skw .kst{aspect-ratio:auto;height:104px;max-height:none}.skw .kv{object-position:50% 55%}.skw .kinf{padding:5px 10px 9px}.skw .kinf p{font-size:12.5px;line-height:1.4}.skw h5{margin:6px 0 5px;font-size:12.5px}.skw .kcs{gap:5px}.skw .kc{min-height:38px}.skw .kc span{font-size:11.5px}.skw .kgo{min-height:38px;margin-top:6px}.skw .kt{min-height:76px;padding:8px 2px 6px;gap:5px}.skw .kl .kg{width:38px;height:38px}.skw .kl .kg svg{width:24px;height:24px}.skw .kt span{font-size:12px}.skw .kl{gap:11px 7px}}
+@media(prefers-reduced-motion:reduce){.skw .kt.hit{animation:none}}
+`;document.head.appendChild(e)}
+/*SKILLWIN_END*/
 // ── 공용 ──
 const jx2=()=>zone.jx||(zone.jx=[]),jxFx=(k,w,O)=>{O=Object.assign({x:pl.x,y:pl.y,ax:pl.fx,ay:pl.fy},O);const t=performance.now();if(w==='h'){if(t-jobHT>60){jobHT=t;jobH=0}if(jobH++>5)return}if(!(SN.job2&&SN.job2(k,w)))SN.p(w==='c'?'stone':w==='e'?'slam':'hit',{v:w==='h'?.35:.7,gap:w==='h'?.07:.05});if(FXK.job2&&FXK.job2(k,w,O))return;const c=J2[k].c,{x,y}=O;
   if(w==='c'){ring(x,y,38,c,.35,5);spark(x,y,c,14,160,30)}else if(w==='h')spark(x,y,c,6,170);else{const R=O.R||90;ring(x,y,R,c,.42,8);ring(x,y,R*.6,'#fff',.25,4);spark(x,y,c,26,300)}};
@@ -10329,7 +10394,7 @@ if(window.MENUSKIN)MENUSKIN.start();
 })();
 </script>
 <script src="mq.js"></script><script src="account.js"></script>
-<script>/*NEWVER*/(function(){const V='ccc4316da2';let on=false,NV='';
+<script>/*NEWVER*/(function(){const V='7b8dfc0d04';let on=false,NV='';
 function show(){if(on)return;on=true;const b=document.createElement('button');b.id='nvBtn';b.textContent='새 판이 나왔습니다 · 다시 열기';
 b.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 4px);transform:translateX(-50%);z-index:9999;padding:5px 12px;font:600 12px/1.3 inherit;color:#1a1408;background:#ffd76a;border:1px solid #8a6a20;border-radius:999px;box-shadow:0 2px 8px #0008;white-space:nowrap;opacity:.94';
 b.onclick=function(){b.disabled=true;b.textContent='저장하고 다시 여는 중';try{const G=window.__game;if(G&&G.save)G.save()}catch(e){}setTimeout(function(){location.replace(location.pathname+'?v='+NV)},250)};document.body.appendChild(b)}
