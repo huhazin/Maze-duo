@@ -15,7 +15,7 @@ Object.assign(A.icons, {
   s10magnet: f('M4 3h5v7.500a3 3 0 0 0 6 0V3h5v7.500a8 8 0 0 1-16 0zM5.400 4.400v2.400h2.200V4.400zM16.400 4.400v2.400h2.200V4.400z') + l('M12 20.500v2M5.500 19l-1.400 1.600M18.500 19l1.400 1.600'),
   s10toy: f('M8 2h7v4.500H8zM7 6.500h9V8H7zM8.300 8.700h6.400v3.600H8.300zM7 13h9v5.500H7zM8 19.200h3v3H8zM12 19.200h3v3h-3zM4.700 13h1.500v4.800H4.700z') + l('M17 15.500h1.800M21 13.700a1.700 1.700 0 1 0 .01 3.600 1.700 1.700 0 1 0 0-3.600z', 1.600) });
 const now = () => performance.now() / 1000, CL01 = v => Math.max(0, Math.min(1, v));
-let bits = [], was = {}, lz = null;
+let bits = [], was = {}, lz = null; const Zs = new WeakMap(); A.use = z => { if (lz === z) return; if (lz) Zs.set(lz, [bits, was]); const o = z && Zs.get(z); [bits, was] = o || [[], {}]; lz = z; };
 const burst = (b, n, x, y, v, h, z) => { for (let i = 0; i < n; i++) { const a = i / n * PI * 2 + Math.random() * .7, q = v * (.55 + Math.random() * .6); bits.push({ b, x, y, vx: cos(a) * q, vy: sin(a) * q * .7, h: h * (.3 + Math.random()), vh: 130 + Math.random() * 130, r: Math.random() * 6, vr: 5 + Math.random() * 9, z: (z || 1) * (.7 + Math.random() * .6), t0: now(), T: .65 + Math.random() * .3 }); } if (bits.length > 60) bits = bits.slice(-60); };
 // 세워 둘 모형을 그릴 목록에 더한다
 A.s10Ent = (E, t, pl, zone) => { if (!ok3) return; if (zone !== lz) { lz = zone; was = {}; bits = []; }

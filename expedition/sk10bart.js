@@ -52,6 +52,7 @@ const stars = (x, y, n, v, r, c, h) => { for (let i = 0; i < n; i++) { const a =
 // 주인공의 자세를 적어 두었다가 분신에게 그대로 입힌다
 let hooked = 0; const hook = () => { hooked = 1; const h0 = FXK.heroHit; FXK.heroHit = o => { const me = S.pl && o.x === S.pl.x; o = (h0 ? h0(o) : o) || o; if (me) hero = Object.assign({}, o); return o; }; };
 const EN = o => Object.assign({ time: now(), dir: qv() ? PI / 4 : 0, walk: 0, moving: false, swing: 0, look: '', big: 220 }, o);
+const Zs = new WeakMap(), u9 = A.use; A.use = z => { if (u9) u9(z); if (ZN === z) return; if (ZN) Zs.set(ZN, [UD, S, hero]); [UD, S, hero] = (z && Zs.get(z)) || [[], {}, null]; ZN = z; };
 const e0 = A.ent; A.ent = (E, t, z) => { if (e0) e0(E, t, z); if (ZN !== z) { ZN = z; UD = []; S = {}; }
   const K = z.pack10; if (K) for (const q of K.L) if (!q.end) E.push(EN({ kind: '늑대', x: q.x, y: q.y + 9, dir: PI / 2 - K.a, walk: K.w * 1.25, moving: true, s: 1.18 * back(CL(K.d / 46)), ice: true, lift: .35 * Math.abs(sin(K.w * .6 + q.x * .05)) }));
   const M = S.pl && S.pl.moon10, p = S.pl; if (M) E.push(EN({ kind: 'sb:moon', x: p.x, y: p.y, lift: 5.9 + .14 * sin(t * 1.8), gr: back(CL((t - (S.mb || t)) * 3)) * CL(M.t * 2) * (.82 + .06 * sin(t * 3)) }));

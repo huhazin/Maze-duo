@@ -71,6 +71,7 @@ if (ok3) { const { TH, add, G, mat, ball, dome, cyl, cone, torus, lathe, horn } 
   H3.def('j2:jaw', () => { const root = new TH.Group(), m = { root, P: [] }; add(root, cyl(1.55, 1.7, .16, 18), 0x1c1236, [0, .08, 0]); add(root, torus(1.5, .13), 0x5a46a0, [0, .2, 0], { r: [PI / 2, 0, 0] }); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, g = G(root, cos(a) * 1.45, .2, sin(a) * 1.45); g.rotation.y = -a + PI / 2; const t = G(g, 0, 0, 0); add(t, cone(.26, 1.05, 5), i % 2 ? 0x8a72d8 : 0xb8a4f4, [0, .5, 0]); m.P.push(t); } m.e = G(root, 0, .3, 0); add(m.e, ball(.42, 14, 10), lit(0xe4d4ff), null, { s: [1, .35, 1], noLine: true }); return m; }, (m, s) => { for (const t of m.P) t.rotation.x = -.75 + .12 * sin(s.time * 3); m.e.scale.setScalar(.8 + .25 * sin(s.time * 5)); m.root.scale.setScalar(Math.max(.01, s.gr)); }, .92);
 }
 const jit = (o, t) => o.hitA ? CL(1 - (t - o.hitA) / .22) : 0, EN = o => Object.assign({ time: now(), dir: qv() ? PI / 4 : 0, walk: 0, moving: false, swing: 0, look: '', big: 220, hit: 0 }, o);
+const Zs = new WeakMap(), u9 = A.use; A.use = z => { if (u9) u9(z); if (ZN === z) return; if (ZN) Zs.set(ZN, [LG, UD]); [LG, UD] = (z && Zs.get(z)) || [[], []]; ZN = z; };
 const e0 = A.ent; A.ent = (E, t, z) => { if (e0) e0(E, t, z); if (!ok3) return; if (ZN !== z) { ZN = z; LG = []; UD = []; }
   for (const o of z.jx || []) { if (!(o.t > 0)) continue; const K = o.T - o.t, gr = back(CL(K * 4)) * CL(o.t * 5), P = (kind, q) => E.push(EN(Object.assign({ kind, x: o.x, y: o.y, hit: jit(o, t), gr }, q)));
     switch (o.k) {
