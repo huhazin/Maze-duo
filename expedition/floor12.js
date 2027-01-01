@@ -17,7 +17,7 @@ window.MONSTER_TRAITS+=`
 //   first 젖은 성벽에 처음 들어서서 첫 비까지, every 비가 그친 뒤 다음 비까지, warn 먹구름이 지는 예고, last 비가 내리는 시간(모두 초)
 //   weak 비에 젖은 종이 몬스터: spd 걸음과 공격 빠르기의 배수, take 받는 피해의 배수, atk 주는 피해의 배수. crane 1이면 학은 비가 오는 동안 쏘지 못하고 바닥에서 파닥인다
 //   wall 얼룩진 벽은 비가 올 때 hits번 치면 찢어진다. gap 이 시간 안의 연타는 한 번으로 센다. boss 보스가 이 체력 아래로 내려가면 비가 그치지 않는다
-window.F12V={rain:{first:3,every:[20,28],warn:3,last:12},weak:{spd:.62,take:1.35,atk:.8},crane:1,wall:{hits:3,gap:.25},boss:.5,
+window.F12V={rain:{first:3,every:[20,28],warn:3,last:12},weak:{spd:.62,take:2,atk:.8},crane:1,wall:{hits:3,gap:.25},boss:.5,
   paper:['종이접기 학','오려 낸 기사','구겨진 사람']};
 // 이 층이 게임의 공통 표에 더하는 값. patch_fnum.py가 층마다 이 표를 읽어 넣으니, 13층부터는 floorNN.js에 이 표만 쓰면 된다
 (window.FNUM=window.FNUM||{})[12]={
