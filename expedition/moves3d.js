@@ -35,5 +35,5 @@ H3.move = (m, s) => {
   const J = [m.tilt, m.up, m.head, m.L.s, m.L.f, m.R.s, m.R.f, m.axe, m.legs[0], m.legs[1], m.cape, m.mane], A = k ? J.map(j => [j.rotation.x, j.rotation.y, j.rotation.z]) : 0, y = m.tilt.position.y, ry = m.root.rotation.y;
   f(m, q.p, s); if (!k) return; J.forEach((j, i) => j.rotation.set(lerp(j.rotation.x, A[i][0], k), lerp(j.rotation.y, A[i][1], k), lerp(j.rotation.z, A[i][2], k))); m.tilt.position.y = lerp(m.tilt.position.y, y, k); m.root.rotation.y = lerp(m.root.rotation.y, ry, k);
 };
-H3.moveOf = { barb: 'leap', gunner:'glide',gunner:'glide',gunner:'glide',elf: 'glide', fairy: 'fly', dwarf: 'charge', wolf: 'pounce' };
+H3.moveOf = { barb: 'leap', gunner:'glide',gunner:'glide',gunner:'glide',gunner:'glide',elf: 'glide', fairy: 'fly', dwarf: 'charge', wolf: 'pounce' };
 })();
