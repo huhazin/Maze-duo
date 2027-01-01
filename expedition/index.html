@@ -8623,7 +8623,7 @@ function openClear(f){SN.p('clear',{late:.6});const up=f<topOf(),F=FL[f+1];openP
      :'<p>'+(f+1)+'층으로 가는 문은 아직 닫혀 있다. 그때까지 아래층의 수호자들에게서 전설 장비를 모아 보자.</p><div class="acts"><button class="primary" data-a="close">돌아서기</button></div>'))}
 // 귀환석: 올라 본 층의 입구와 마을을 오간다
 function openGate(){let h='<h2>귀환석</h2><p>'+(P.top>1?'손을 대면 올라 본 층의 입구로 옮겨 준다. 한번 만난 수호자(층의 보스)는 바로 그 앞까지 갈 수 있다.':'지금은 1층 안에서만 움직인다. 한번 만난 수호자(층의 보스) 앞으로는 바로 보내 준다. 2층에 오르면 다른 층으로도 갈 수 있다.')+'</p>';
-  for(let f=1;f<=P.top;f++){const here=zone.floor===f,F=FL[f];h+='<div class="it" style="border-left:3px solid '+(F?F.b.c:'#6fbf73')+'"><div class="nm">'+f+'층 · '+(F?F.n:'시작의 마을')+'<small>'+(F&&F.rank?F.rank+' 수호자 · ':'')+(down(f)?'수호자 쓰러뜨림':'수호자 살아 있음')+'</small></div>'+(here?'<small class="muted">지금 여기</small>':'<button data-a="goto" data-v="'+f+'">이동</button>')+(P.visited.includes(bossOf(f))&&zone.i!==bossOf(f)?'<button data-a="front" data-v="'+f+'">수호자 앞</button>':'')+'</div>'}
+  for(let f=1;f<=Math.max(P.top,P.ad?12:0);f++){const here=zone.floor===f,F=FL[f];h+='<div class="it" style="border-left:3px solid '+(F?F.b.c:'#6fbf73')+'"><div class="nm">'+f+'층 · '+(F?F.n:'시작의 마을')+'<small>'+(F&&F.rank?F.rank+' 수호자 · ':'')+(down(f)?'수호자 쓰러뜨림':'수호자 살아 있음')+'</small></div>'+(here?'<small class="muted">지금 여기</small>':'<button data-a="goto" data-v="'+f+'">이동</button>')+(P.visited.includes(bossOf(f))&&zone.i!==bossOf(f)?'<button data-a="front" data-v="'+f+'">수호자 앞</button>':'')+'</div>'}
   openPanel(h+'<div class="acts"><button class="primary" data-a="close">닫기</button></div>')}
 // ── 귀환 포탈 ── zone.ptl: 지금 구역에 서 있는 포탈 {x,y,t 나이,arm 한 걸음 떨어졌는지}. P.portal: 마을에서 돌아갈 곳 {i,x,y}. 한 번 돌아가면 닫힌다
 const PTL={cd:60,vx:16.5*T,vy:13*T};let ptlCd=0,ptlZ=null; // ptlZ: 떠날 때의 구역. 돌아오면 남은 적과 바닥의 물건을 되살린다
@@ -8680,7 +8680,7 @@ $('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(a==='dev'){const n=zone.things.find(n=>n.th.id===v);if(n)useDev(n);else closePanel()}else if(a==='keep')openCase(+v);
   else if(a==='use'){const n=zone.things.find(n=>n.th.id===v);closePanel();if(n){workThing(n);const o=n.th;if(n.cnt>0&&(o.times||1)>1)openThing(n)}}
   else if(a==='note')openNote(v)
-  else if(a==='goto'){const f=+v;if(f<1||f>topOf()||f>P.top&&!(f===zone.floor+1&&zone.boss&&down(zone.floor)))return;closePanel();fade=0;enter(startOf(f),13*T,(f===1?13:12.4)*T);for(const n of zone.npcs)n.met=false}
+  else if(a==='goto'){const f=+v;if(f<1||f>topOf()||f>P.top&&!(P.ad&&f<=12)&&!(f===zone.floor+1&&zone.boss&&down(zone.floor)))return;closePanel();fade=0;enter(startOf(f),13*T,(f===1?13:12.4)*T);for(const n of zone.npcs)n.met=false}
   else if(a==='home'){if(!canHome())return;closePanel();openPortal()}
   else if(a==='start'){newSlot=0;openRace('new','barb')}
   else if(a==='race')openRace(raceMode,v);
