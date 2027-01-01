@@ -76,6 +76,7 @@
   const light = (x, y, h, r, k, c) => L.push({
   x: x * T,
   y: y * T - h * 15.8,
+  h: h,
   r: r,
   k: k || 1,
   c: c || TH4.glow,
@@ -1246,9 +1247,11 @@ H3.def('nw:chip', () => { const root = new TH.Group, a = G(root, 0, 0, 0); add(a
   g.save();
   g.globalCompositeOperation = "multiply";
   g.imageSmoothingEnabled = true;
+  const qv = H3.yaw && H3.qvm, ox = cam.x + cam.w / 2, oy = cam.y + cam.h / 2, QP = (x, y) => qv ? [ox + qv[0] * (x - ox) + qv[2] * (y - oy), oy + qv[1] * (x - ox) + qv[3] * (y - oy)] : [x, y], up = h => (h || 0) * 15.8;
+  if (qv) { g.save(); g.beginPath(); g.rect(cam.x - 20, cam.y - 20, cam.w + 40, cam.h + 40); g.translate(ox, oy); g.transform(qv[0], qv[1], qv[2], qv[3], 0, 0); g.translate(-ox, -oy); g.drawImage(LM, 0, -120, 832, 760); g.rect(1, -119, 830, 758); g.fillStyle = H3.qvEdge || (H3.qvEdge = (() => { const p = LM.getContext("2d").getImageData(2, 200, 1, 1).data; return "rgb(" + p[0] + "," + p[1] + "," + p[2] + ")"; })()); g.fill("evenodd"); g.restore(); } else
   g.drawImage(LM, 0, -120, 832, 760);
   g.globalCompositeOperation = "screen";
-  const see = (x, y, r) => x > cam.x - r && x < cam.x + cam.w + r && y > cam.y - r && y < cam.y + cam.h + r;
+  const see = (x, y, r) => qv || x > cam.x - r && x < cam.x + cam.w + r && y > cam.y - r && y < cam.y + cam.h + r;
   // 사람 둘레의 옅은 빛: 어두운 곳에서도 읽히게
     if (pl) {
    g.globalCompositeOperation = "color-dodge";
@@ -1259,7 +1262,7 @@ H3.def('nw:chip', () => { const root = new TH.Group, a = G(root, 0, 0, 0); add(a
   for (const l of L) if (see(l.x, l.y, l.r)) {
    const f = 1 + sin(t * 2.1 + l.s) * .06 + sin(t * 3.7 + l.s * 2) * .04, r = l.r * .72 * f;
    g.globalAlpha = Math.min(.85, .5 * l.k * f);
-   g.drawImage(glowOf(l.c), l.x - r, l.y - r, r * 2, r * 2);
+   const lp = QP(l.x, l.y + up(l.h)); g.drawImage(glowOf(l.c), lp[0] - r, lp[1] - up(l.h) - r, r * 2, r * 2);
   }
   nvGlow(g, t, see);
   // 안개
@@ -1274,12 +1277,12 @@ H3.def('nw:chip', () => { const root = new TH.Group, a = G(root, 0, 0, 0); add(a
    if (!see(x, y, 10)) continue;
    g.globalAlpha = sin(u * PI) * .9;
    const r = 5;
-   g.drawImage(glowOf(TH4.fly), x - r, y - r, r * 2, r * 2);
+   const fp = QP(x, y); g.drawImage(glowOf(TH4.fly), fp[0] - r, fp[1] - r, r * 2, r * 2);
   }
   g.globalCompositeOperation = "source-over";
   false;
   for (const s of smoke) {
-   const X = s[0] * T, Y = s[1] * T + s[3] * T / TD - s[2] * 15.8;
+   const sp = QP(s[0] * T, s[1] * T + s[3] * T / TD), X = sp[0], Y = sp[1] - s[2] * 15.8;
    for (let i = 0; i < 9; i++) {
     const u = (t * .11 + i / 9) % 1, q = 9 + u * 24;
     g.globalAlpha = sin(Math.min(1, u * 5) * PI / 2) * (1 - u) * .62;

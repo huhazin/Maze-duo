@@ -375,20 +375,26 @@ H3.setStill = fill => { if (still) { scene.remove(still); still.traverse(o => { 
 // 큰 땅: 조각마다 묶어 세우고, 멀어지면 버린다
 const chunks = new Map(); H3.unchunk = k => { const c = chunks.get(k); if (!c) return; scene.remove(c); c.traverse(o => { if (o.geometry) o.geometry.dispose(); }); chunks.delete(k); };
 H3.chunk = (k, fill) => { H3.unchunk(k); const c = new TH.Group(); Q = 0.8; try { fill(c); } catch (e) { console.error('큰 땅의 물건', e); } Q = 1; bake(c); c.traverse(o => { if (o.isMesh) o.frustumCulled = true; }); chunks.set(k, c); scene.add(c); };
-H3.at = (x, y) => [x / U, y / U / DEPTH]; H3.depth = DEPTH;
+H3.at = (x, y) => [x / U, y / U / DEPTH]; H3.depth = DEPTH; H3.ents = null;
 // ents: {kind,x,y(발밑),s,look,...자세값}. v: 보이는 게임 영역 {x,y,w,h}, k: 게임 거리 1의 픽셀 수
 const bad = {}, oops = (n, x) => { if (!bad[n]) { bad[n] = 1; console.error('모형 ' + n, x); } }; // 모형 하나의 오류로 화면 전체가 멈추지 않게 한다
-H3.frame = (g, v, k, ents) => {
+// 가려진 사람의 윤곽: 보이는 곳에 표시를 해 두고, 표시가 없는 곳(집이나 나무 뒤)만 한 가지 색으로 옅게 덧그린다
+const SL = [], silMk = new TH.MeshBasicMaterial({ colorWrite: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -90000, stencilWrite: true, stencilRef: 1, stencilFunc: TH.AlwaysStencilFunc, stencilZPass: TH.ReplaceStencilOp }),
+  silOf = c => new TH.MeshBasicMaterial({ color: c, transparent: true, opacity: .8, depthWrite: false, depthFunc: TH.GreaterDepth, stencilWrite: true, stencilRef: 1, stencilFunc: TH.NotEqualStencilFunc, stencilZPass: TH.ReplaceStencilOp }), silC = { me: silOf(0xd8fff4), man: silOf(0xe8dcc4), mob: silOf(0xc49a86) };
+function sil() { const keep = [], vis = scene.children.map(o => o.visible), ac = R.autoClear; for (const o of scene.children) if (!o.isLight) o.visible = false; for (const [m] of SL) { m.root.visible = true; m.root.traverse(o => { if (o.isMesh || o.isSprite || o.isLine) { keep.push([o, o.visible, o.material]); if (!m.skin.body.includes(o)) o.visible = false; } }); }
+  R.autoClear = false; try { for (const [m] of SL) for (const o of m.skin.body) o.material = silMk; R.render(scene, cam); for (const [m, c] of SL) for (const o of m.skin.body) o.material = silC[c] || silC.man; R.render(scene, cam); } finally { R.autoClear = ac; for (const [o, v, mt] of keep) { o.visible = v; o.material = mt; } scene.children.forEach((o, i) => { o.visible = vis[i]; }); } }
+H3.frame = (g, v, k, ents) => { SL.length = 0;
   for (const q of trails) q.visible = false;
   const n = {}; for (const name in pool) for (const m of pool[name]) m.root.visible = false;
   for (const e of ents) { const d = defs[e.kind]; if (!d || !H3.yaw && (e.x < v.x - (e.big || 90) || e.x > v.x + v.w + (e.big || 90) || e.y < v.y - 20 || e.y > v.y + v.h + (e.big || 130)) || H3.yaw && Math.hypot(e.x - v.x - v.w / 2, e.y - v.y - v.h / 2) > (v.w + v.h) * 0.9 + 200) continue; // 화면 밖은 건너뛴다
-    const i = n[e.kind] = (n[e.kind] || 0) + 1, m = take(e.kind, i - 1), q = d.scale * (e.s || 1); m.root.visible = true;
-    const p = H3.at(e.x, e.y); m.root.position.set(p[0], (e.lift || 0) + (e.front || 0) * Math.sin(TILT), p[1] + (e.front || 0) * Math.cos(TILT)); m.root.scale.set(q, q, q); try { posed(m, d, e); } catch (x) { oops(e.kind, x); }
+    const i = n[e.kind] = (n[e.kind] || 0) + 1, m = take(e.kind, i - 1), q = d.scale * (e.s || 1); m.root.visible = true; if (e.sil) SL.push([m, e.sil]);
+    const p = H3.at(e.x, e.y); { const fr = (e.front || 0) * Math.cos(TILT), A = H3.yaw || 0; m.root.position.set(p[0] + fr * Math.sin(A), (e.lift || 0) + (e.front || 0) * Math.sin(TILT), p[1] + fr * Math.cos(A)); } // 몬스터 앞으로 당겨 그리는 만큼은 돌아간 카메라 쪽으로
+ m.root.scale.set(q, q, q); try { posed(m, d, e); } catch (x) { oops(e.kind, x); }
     if (e.sq || e.lx || e.ly || m.reel) { const k = e.sq || 0; m.reel = !!(e.sq || e.lx || e.ly); m.root.rotation.order = 'ZXY'; m.root.rotation.x = e.ly || 0; m.root.rotation.z = -(e.lx || 0); m.root.scale.set(q * (1 + k * 0.6), q * (1 - k), q * (1 + k * 0.6)); } // 맞아서 휘청이는 몸
     const l = (e.flash ? 'f' : e.ice ? 'i' : '') + '|' + (e.look || ''); if (l !== m.look) { m.look = l; for (const o of m.skin.body) o.material = e.flash ? flashMat : e.ice ? iceMat : charMat; for (const o of m.skin.line) o.material = lines[e.look || ''] || lines['']; } }
   if (still) still.visible = !v.bare; for (const c of chunks.values()) c.visible = !v.bare;
   const w = Math.max(16, Math.round(v.w * k * H3.q)), h = Math.max(16, Math.round(v.h * k * H3.q)); fit(w, h);
-  const c = H3.at(v.x + v.w / 2, v.y + v.h / 2); look.yaw = H3.yaw || 0; look(v.w / U, v.h / U, c[0], c[1]); look.yaw = 0; R.render(scene, cam);
+  const c = H3.at(v.x + v.w / 2, v.y + v.h / 2); look.yaw = H3.yaw || 0; look(v.w / U, v.h / U, c[0], c[1]); look.yaw = 0; R.render(scene, cam); if (H3.yaw && SL.length) sil();
   g.drawImage(cv, 0, H - h, w, h, v.x, v.y, v.w, v.h);
 };
 // 인벤토리 인형처럼 모형 하나만 그린다. x·y: 발밑, h: 그릴 크기
