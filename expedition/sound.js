@@ -1094,6 +1094,28 @@ for(let n=12;n<=15;n++)def('rf.down'+n,1.9,.74,K=>{crack(K,0,2300,.06,1.5,9);rfG
 [0,1].forEach(i=>def('rf.get'+i,i?1.9:.9,i?.8:.56,K=>{slab(K,0,i?560:760,.9);if(i){K.n({f:[420,1300,520],q:.8,a:.05,d:.4,g:1.5});body(K,0,150,.09,1.5);rfSpark(K,.03,.5,16,.8);[69,76,81].forEach((m,k)=>rfGlass(K,.06+k*.08,m,1,.5+k*.15))}else{rfGlass(K,.03,69,.9,.26);rfGlass(K,.1,76,.9,.4)}},i?.9:.5));
 def('rf.swap',.7,.62,K=>{slab(K,0,820,.8);slab(K,.085,760,.7);slab(K,.24,640,.9);rfGlass(K,.25,69,.5,.24)},.3);
 
+// ── 네 배 맵 ── rn 달리는 발소리(땅 여섯 가지, 왼발 오른발), fp 가 볼 곳이 멀리서 부르는 소리(여덟 가지)와 다다랐을 때의 한마디
+const rnFoot={grass:(K,q,j)=>{body(K,0,190*q,.03,1);K.n({f:[1500,2700],q:.9,a:.006,d:.045,g:1.3});for(let k=0;k<4;k++)K.n({t:.008+k*.011,f:2400+K.r()*1400,q:2.4,a:.0008,d:.01,g:.55})},
+ stone:(K,q)=>{K.n({f:2100*q,q:1.3,a:.0005,d:.011,g:1.5});body(K,0,255*q,.028,1.2);K.n({t:.028,f:1500*q,q:1.6,a:.0008,d:.014,g:.7})},
+ sand:(K,q)=>{body(K,0,165*q,.032,.9);K.n({f:[900,2000],q:.8,a:.01,d:.07,g:1.7});K.n({t:.03,w:'highpass',f:3200,a:.01,d:.05,g:.35})},
+ snow:(K,q)=>{body(K,0,175*q,.03,.8);for(let k=0;k<7;k++)K.n({t:k*.008+K.r()*.003,f:1500+K.r()*1300,q:2.2,a:.0008,d:.013,g:1*(1-k*.08)})},
+ wet:(K,q,j)=>{body(K,0,185*q,.03,.9);K.n({f:[1500,520],q:1.1,a:.002,d:.05,g:1.6});for(let k=0;k<3;k++)K.n({t:.02+k*.018+K.r()*.008,f:1000+K.r()*1300,q:4,a:.002,d:.018,g:.9})},
+ paper:(K,q)=>{K.n({f:1300*q,q:1.2,a:.0008,d:.02,g:1.4});body(K,0,230*q,.022,.7);for(let k=0;k<3;k++)K.n({t:.012+k*.013,f:3000+K.r()*1500,q:2,a:.001,d:.012,g:.8})},
+ air:(K,q)=>{pflap(K,0,.9);K.n({t:.02,f:3000*q,q:3,a:.004,d:.03,g:.4})}};
+for(const g in rnFoot)[0,1].forEach(j=>def('rn.'+g+j,.3,.3,K=>rnFoot[g](K,j?1.09:1,j),.08));
+def('rn.go',.9,.34,K=>{cloth(K,0,.28,1);K.n({f:[420,1250,700],q:.8,a:.22,d:.4,g:1.2})},.15);
+def('rn.wind',2.2,.26,K=>{gust(K,0,1.5,760,1.2,-.3);gust(K,.5,1.5,980,.9,.35)},.3);
+// 멀리서 부른다: 무엇이 있는지 가기 전에 짐작하게 한다
+def('fp.horde',1.8,.5,K=>{for(let k=0;k<12;k++)body(K,K.r()*.9,200+K.r()*130,.05,.7+K.r()*.4);growl(K,.05,.7,.8);snarl(K,.55,.35,.7,360)},.7);
+def('fp.elite',2,.52,K=>{warden(K,0,.95,430,900,39,1.7);growl(K,.05,.9,1);body(K,1.05,110,.13,1.3);body(K,1.38,104,.13,1.1)},.8);
+def('fp.blow',1.6,.42,K=>{K.n({f:[3400,4600,3800],q:1.4,a:.05,h:.7,d:.3,g:.8});for(let k=0;k<24;k++)K.n({t:k*.042+K.r()*.02,f:3600+K.r()*2400,q:2.2,a:.0005,d:.011,g:1*K.r()+.2});woody(K,.3,.06,300,.9)},.5);
+def('fp.quest',2.2,.4,K=>{warmBell(K,0,hz(midi('e5')),.9,.5);warmBell(K,.2,hz(midi('a5')),1.2,.55);K.n({f:1900,q:2.4,a:.001,d:.03,g:.8})},.9);
+def('fp.hidden',2.4,.36,K=>{K.n({f:[500,900,600],q:2,a:.5,h:.2,d:.7,g:1.1});[.35,.6,1.15].forEach((t,k)=>{K.n({t,f:[820,760,690][k],q:5,a:.001,d:.05,g:1.9});body(K,t,240-k*16,.04,.9)})},1);
+def('fp.story',2.6,.36,K=>{K.n({f:[420,760,480],q:1,a:.5,h:.3,d:.9,g:.8});warmBell(K,.3,hz(midi('d5')),1.5,.4);warmBell(K,.85,hz(midi('c5')),1.5,.34)},1.1);
+def('fp.rest',2.4,.38,K=>{for(let k=0;k<26;k++)K.n({t:K.r()*1.5,f:900+K.r()*1900,q:2.5,a:.0006,d:.015,g:.9*K.r()});['a4','c#5','e5'].forEach((n,k)=>warmBell(K,.2+k*.2,hz(midi(n)),1,.38))},.7);
+def('fp.edge',2.6,.44,K=>{gust(K,0,1.7,520,1.7,-.4);gust(K,.5,1.7,380,1.7,.4);debris(K,.5,.9,9,1300,.6)},1);
+// 다다랐을 때: 지도에 한 곳이 적히는 느낌. 낮은 북 하나와 세 음
+def('fp.in',2.8,.52,K=>{body(K,0,130,.14,1.4);K.n({f:[600,2000],q:1,a:.12,d:.25,g:1});[['a4',.04],['e5',.17],['a5',.33]].forEach(([n,t],k)=>warmBell(K,t,hz(midi(n)),1.3,.42+k*.05));I.choir(K,.1,220,1.1,.08,{a:.25});I.choir(K,.1,330,1.1,.06,{a:.25})},1.2);
 const WHO={bella:[.88,225,0,.085],gordon:[1.12,92,.3,.12],shaman:[1.02,128,.55,.1],maren:[.86,238,0,.095],torby:[.6,360,.15,.07],kaira:[.92,185,0,.09],iren:[.9,205,0,.11],noa:[1,140,.1,.12],first:[1.02,112,.1,.13],me:[1,130,0,.09],isla:[.94,172,.22,.125],mio:[.6,335,0,.075],mio2:[.6,335,0,.085],somni:[.86,212,.4,.135],duna:[.64,292,0,.08],bardan:[1.38,80,.35,.155],
 // 12층 종이 사람
 bandi:[.9,214,0,.098,'p'],six:[.6,318,.1,.068,'p'],dure:[1.1,112,.28,.14,'p'],umb:[.84,252,0,.08,'p'],
@@ -1421,6 +1443,27 @@ function refine(k,o={}){const f=o.from||0;
   if(k==='end'){const B=rfB;if(B)rfCut();const n=Math.max(1,Math.min(15,o.to||1)),dn=!o.ok&&n<f,big=o.ok&&(n===10||n===15),q=o.ok?'rf.up'+n:dn?'rf.down'+Math.max(12,Math.min(15,f)):'rf.fail'+(Math.random()*2|0);p(q,{late:.35,gap:.02});
     if(ctx&&(big||dn)){const d=SND.duck.gain,t=ctx.currentTime;d.cancelScheduledValues(t);d.setTargetAtTime(big?.15:.4,t,.03);d.setTargetAtTime(1,t+(big?n>10?2.4:1.6:.8),.4)}return true}
   return false}
+// 네 배 맵: runStep({on 달리는 중, w pl.walk, race, floor, g 땅}) 매 장면. 걷는 소리는 내지 않고 달릴 때만 낸다
+// places(L, 내 x, 내 y, 싸우는 중) 매 장면. L은 [{id,k,x,y}], k는 horde elite blow quest hidden story rest edge. 가장 가까운 한 곳만 부르고, 다다르면 한 번 울리고 그 뒤로는 부르지 않는다
+const RNG=['','grass','stone','wet','wet','sand','sand','snow','stone','stone','stone','snow','paper','sand','stone','stone'],RNK={barb:.9,dwarf:.84,wolf:.94,gunner:1,elf:1.12,fairy:1};
+let rnOn=false,rnS=0,rnN=0,rnW=null,rnG='';function runStep(o){if(!ctx||ctx.state!=='running')return true;const g=o.race==='fairy'?'air':rnFoot[o.g]?o.g:RNG[o.floor]||'stone';
+  if(!o.on){if(rnOn){rnOn=false;if(rnW){rnW.stop(.25);rnW=null}}return true}
+  if(g!==rnG){rnG=g;warm(['rn.'+g+'0','rn.'+g+'1','rn.go','rn.wind'])}
+  const s=Math.floor(o.w/Math.PI);if(!rnOn){rnOn=true;rnN=0;rnS=s;p('rn.go',{late:.3});return true}
+  if(s!==rnS){rnS=s;p('rn.'+g+(s&1),{v:.72+Math.random()*.28,k:(RNK[o.race]||1)*(.97+Math.random()*.06),p:s&1?.08:-.08,gap:.09,late:.08});if(++rnN%14===6)rnW=cue('rn.wind')}return true}
+const fpSeen=new Set;let fpT=0,fpK='';function places(L,x,y,busy){if(!ctx||ctx.state!=='running'||!L)return true;const t=ctx.currentTime;let b=null,bd=1e9;for(const q of L){if(fpSeen.has(q.id))continue;const d=Math.hypot(q.x-x,q.y-y);if(d<bd){bd=d;b=q}}
+  if(!b)return true;if(bd<130){fpSeen.add(b.id);fpT=t+6;p('fp.in',{late:.5});return true}if(busy){fpT=Math.max(fpT,t+2.5);return true}
+  if(bd>1000||t<fpT)return true;const k=S['fp.'+b.k]?b.k:'story';if(fpK!==k){fpK=k;warm(['fp.'+k,'fp.in'])}fpT=t+3.2+bd/1000*3.6;p('fp.'+k,{p:Math.max(-.85,Math.min(.85,(b.x-x)/420)),v:Math.max(.3,1-bd/1150),late:1});return true}
+// 층을 옮기거나 캐릭터를 바꾸면 부른다. 이미 가 본 곳의 이름을 넘기면 다시 부르지 않는다
+function placesSeen(L){fpSeen.clear();for(const q of L||[])fpSeen.add(q);fpT=ctx?ctx.currentTime+2:0;return true}
+// 구역 이름으로 가 볼 곳의 종류(pm/floors/가-볼-곳.md)와 땅을 안다. 표에 없으면 큰 떼, 땅은 층을 따른다
+const FPZ={blow:'고블린 숲,독안개 늪,보랏빛 수정밭,썩은 고목길,산호 정원,무너진 성벽,마른 오아시스,저주받은 분수',elite:'늑대 언덕,거꾸로 선 숲,재가 내리는 길,용의 뼈마당,하얀 능선,근위대 막사,왕가의 묘원,버려진 신상,눈들의 벽,핏빛 회랑,마지막 방벽,이정표 골짜기',
+ rest:'토비의 은신처,버섯 사람 마을,공기 방울 쉼터,병사들의 식당,해골 상인의 시장,알 마을,바람 없는 섬,로사의 여관,등지기의 다리,열 개의 자리,우산 다리',edge:'용암 균열,끊어진 다리,쇳물 수로,전갈 골짜기,구름다리,갈라진 하늘,뒤집힌 계단,무너지는 하늘,끝없는 층계',
+ hidden:'버려진 폐광,얼어붙은 호수,무너진 갱도,울림의 회랑,거인의 발자국,덩굴 지름길,무너진 종탑,대장간 거리,녹슨 열차,신기루 마을,매달린 암자,얼어붙은 사다리,무너진 대성당,이름 없는 묘지,손자국 벽,젖은 성벽',
+ story:'풀잎 평원,버려진 농장,망자의 길,젖은 숲 어귀,재가 된 피난민,사막의 문턱,떨어진 비행선,끝나지 않는 행렬,첫 장,오려 낸 거리',
+ quest:'기사단 폐허,두더지 굴,거울 호수,울림 없는 굴,이끼 언덕,포자 안개,이름 적힌 묘원,덩굴 장막,물의 저울,조개 무덤,진주 회랑,기도하는 석상들,벽화 회랑,소용돌이 광장,잿빛 병영,사슬 감는 탑,뼈만 남은 대상,유리 평원,배들의 무덤,파묻힌 석상,황금 오벨리스크,바람의 이빨,메아리 절벽,빈 몸 보관소,빈 시장거리,거꾸로 선 마을,세운 적 없는 밭,그림자 미로,거꾸로 흐르는 강,이름 없는 제단,속삭이는 구덩이,아홉 수호자의 회랑,사도의 예배당,왕관 없는 기사들,짐승들의 길,보따리 산,등불 골목,수레 언덕,접힌 골목,먹구름 옥상,잉크 나루'};
+const FPK={};for(const k in FPZ)for(const n of FPZ[k].split(','))FPK[n]=k;const placeKind=n=>FPK[n]||'horde';
+const RNZ={'얼어붙은 호수':'snow','독안개 늪':'wet','해골 묘지':'stone','거미 동굴':'stone','버려진 폐광':'stone','용암 균열':'stone','기사단 폐허':'stone','망자의 길':'stone','구름다리':'stone','짐승들의 길':'snow'},placeGround=(n,f)=>RNZ[n]||RNG[f]||'stone';
 // 잇달아 터지고 부딪힐 때 몇 번째인지. 0.4초 쉬면 처음부터
 function seq(){const t=ctx?ctx.currentTime:0;seqN=t-seqT<.4?seqN+1:0;seqT=t;return seqN}
 function ct(w,o={}){const n=o.n||0,t=ctx?ctx.currentTime:0;if(w==='lootLand')return true;else if(w==='loot'){if(ctx&&n>9)ltPour(n)}else if(w==='grab')p(o.m==='hold'?'ct.hold':'ct.pull',{late:.3});else if(w==='ripe')p('ct.ripe'+(n>6?2:n>3?1:0),{gap:.2,late:.2});else if(w==='mix'){if(o.k===elL)return true;elL=o.k||null;if(elL&&S['mix.'+elL]){p('mix.'+elL,{late:.2});warm(['el.'+elL])}}else if(w==='pop'){const ctP0=t-ctT<.4?1:0;if(o.k&&S['el.'+o.k]&&(o.k!==elK||ctP0===0)){elK=o.k;elL=null;p('el.'+o.k,{v:Math.min(1,.55+n*.05),late:.15})}if(ctP0&&t-ctT<.04)return true;ctP=ctP0?ctP+1:0;ctT=t;p('ct.pop'+(n>5?2:n>2?1:0),{v:Math.pow(.86,Math.min(ctP,5)),k:1+Math.min(ctP,6)*.045,gap:.04,late:.15});if(ctx&&n>2){const d=SND.duck.gain;d.cancelScheduledValues(t);d.setTargetAtTime(n>5?.4:.6,t,.015);d.setTargetAtTime(1,t+.28,.25)}}else if(w==='boom'){const n=seq();p('ct.boom',{v:n?.72:1,k:1+Math.min(n,6)*.05,gap:.07,late:.2})}else if(w==='bite'){const n=seq(),d=o.x!==undefined?Math.max(-1,Math.min(1,o.x/420)):0;p('bite.'+({poison:'psn'}[o.k]||o.k),{v:Math.max(.5,.9-n*.05),k:1+Math.min(n,9)*.035,gap:.035,late:.15,p:d})}else if(w==='lvup')p('ct.lv'+(n>13?2:n>5?1:0),{late:.2,gap:.5});else if(w==='giant')return giant(o);else if(w==='fog')p('el.fog',{late:.4});else if(w==='fuse')p('ct.fuse',{gap:.12,late:.2});else return false;return true}
@@ -1428,7 +1471,7 @@ let smW=false;function scene(floor,town,boss,race,bossRoom,nt){if(op)return;if(!
 const SWH={barb:'hit',gunner:'hit.arrow',elf:'hit.arrow',fairy:'hit.dust',dwarf:'hit.blunt',wolf:'hit.claw'};
 // 혼석 id를 성질로
 const EL={regen:'holy',gold:'blade',hp:'web',speed:'wind',burn:'fire',poison:'poison',roll:'web',crit:'blade',atk:'war',slow:'ice',leech:'blood',cool:'dark',boom:'fire',guard:'stone',golem:'stone',crys:'crystal',root:'web',tide:'water',dragon:'fire',sand:'sand',storm:'thunder',dull:'dark',abyss:'dark',doom:'fire'};
-const SND=window.SND={has:n=>!!S[n],refine,stoneGet,soulDrop,ss,ssLook,job2,gunjob,gun,s10,p,hit,f12,f13,f14,f15,hunt,drops,mid,rob,robWarm,stride,land,landNow:()=>({on:LD.on,w:LD.w,c:LD.c,g:Object.fromEntries(Object.entries({...LD.tr,...Object.fromEntries(Object.entries(LD.bd).map(([k,q])=>['bed.'+k,q]))}).map(([k,q])=>[k,q.g?+q.g.gain.value.toFixed(2):-1]))}),ct,ctWarm,slay,slayWarm,slayOn:false,soul,soulWarm,ally,allyWarm,react,reactWarm,job,jobWarm,rank,rankWarm,big,bigWarm,vow,vowWarm,nwWarm,nwUrge,music,talk,hush,scene,opening,unlock,warm,need,set,keep:2,loading:null,SWH,EL,BID,WHO,
+const SND=window.SND={has:n=>!!S[n],runStep,places,placesSeen,placeKind,placeGround,refine,stoneGet,soulDrop,ss,ssLook,job2,gunjob,gun,s10,p,hit,f12,f13,f14,f15,hunt,drops,mid,rob,robWarm,stride,land,landNow:()=>({on:LD.on,w:LD.w,c:LD.c,g:Object.fromEntries(Object.entries({...LD.tr,...Object.fromEntries(Object.entries(LD.bd).map(([k,q])=>['bed.'+k,q]))}).map(([k,q])=>[k,q.g?+q.g.gain.value.toFixed(2):-1]))}),ct,ctWarm,slay,slayWarm,slayOn:false,soul,soulWarm,ally,allyWarm,react,reactWarm,job,jobWarm,rank,rankWarm,big,bigWarm,vow,vowWarm,nwWarm,nwUrge,music,talk,hush,scene,opening,unlock,warm,need,set,keep:2,loading:null,SWH,EL,BID,WHO,
   get list(){return{sfx:Object.keys(S),music:Object.keys(LEN)}},LEN,base:'bgm/',get now(){return cur},on(f){lis.push(f)},
   ok:!!(AC&&OC),_:{cache,I,studio,run,hz,midi,hash,seed,knock,MR,OC},voice(v){if(!v||v===VST)return VST;VST=v;for(const n in cache)if(/^v\./.test(n)){delete cache[n];delete busy[n]}return v},vnames,style(v){if(!v||v===STY)return STY;STY=v;for(const n in cache)if(/^(h|kill|k|el|bite|gi|jx\.(berserk[23]\.[ce]|\w+\.(e\d?|h\d|s\d|u)|grove2\.c|bulwark2\.c|feral2\.c)|gn\.(six|shot\d+|close)|s10\.(tossed|claw\d|vinepop|peck|piercego|blinkpop|linkpop|stormpop|buck|pouchpop|ram|yank|pull|break|kegpop|pothit|potboom|magset|magend|toypop)|f13\.(snap|stuck|skip\d|eel|curl|roll\d|bump\d|claw|burst)|f14\.(pop|stab|strike\d|again\d|step\d)|f15\.(knock\d|four|shut|clank\d|yank|march\d|gape|fist\d|last|frame|mark\d|mfour)|f12\.(cut\d|dive|fall|card\d|tear\d|snip)|hs\.(near|me|wood\d?|stuck|splash\w)|gs\.(stick|fall|break|slam)\d|gs\.burst|ct\.(p|b|h|lv))\b|^ct\.(pop|pull|boom|hold)/.test(n))delete cache[n];return v},change(k,v){set[k]=v;apply();try{localStorage.setItem(KEY,JSON.stringify(set))}catch(e){}},drawS};
 // 브라우저는 손이 닿기 전에는 소리를 막는다. 첫 터치에서 켜고, 화면을 떠나면 멈춘다

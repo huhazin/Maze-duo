@@ -21,6 +21,9 @@ const st = document.createElement('style'); st.id = 'hudfit'; st.textContent = `
 #app #cot#cot,#app #bFs#bFs{position:absolute;left:auto;bottom:auto;top:var(--hm,128px);z-index:5}#app #cot#cot{right:calc(max(10px,${R}) + 50px)}#app #bFs#bFs{right:calc(max(10px,${R}) + 100px)}
 #app #cot::before,#app #bFs::before{content:"";width:20px;height:20px;background:center/contain no-repeat ${ic('M3 4h14v9H9l-4 3.500V13H3z')}}#app #bFs::before{background-image:${ic('M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4')}}#app #bFs.on::before{background-image:${ic('M7 3v4H3M17 7h-4V3M13 17v-4h4M3 13h4v4')}}
 #app.bf #bFs#bFs,#app #bFs[hidden]{display:none!important}
+/* 보스나 숨은 방의 큰 이름이 뜨는 잠깐은 단추가 이름을 가리지 않게 물러난다 */
+#app.gr #bFs,#app.gr .vwb,#app.gr #cot{opacity:.08;transition:opacity .2s}
+@media (orientation:portrait){#app.bn #bFs,#app.bn .vwb{opacity:.08;transition:opacity .2s}}
 #app #trk#trk#trk{left:max(10px,${L});top:calc(var(--sb,70px) + 6px);max-width:min(calc(100vw - 166px - max(10px,${L})),230px);font-size:11.5px;padding:4px 8px}
 #app #trk#trk#trk.op{max-width:min(calc(100vw - 166px - max(10px,${L})),260px)}
 #app:not(.bf) #log#log#log{left:max(10px,${L});top:calc(var(--tb,96px) + 6px);max-width:min(calc(100vw - 166px - max(10px,${L})),236px)}#app #log#log div{font-size:11.5px;line-height:1.45;padding:3px 8px}
@@ -35,6 +38,9 @@ const st = document.createElement('style'); st.id = 'hudfit'; st.textContent = `
 }`; document.head.append(st);
 const app = $('app'), f = () => { if (!mq.matches || !$('right')) return; const r = $('right').getBoundingClientRect(), a = app.getBoundingClientRect(); app.style.setProperty('--hm', Math.round(r.bottom - a.top + 8) + 'px'); };
 if (window.ResizeObserver) new ResizeObserver(f).observe($('right')); addEventListener('resize', f); f();
+// 가로에서 긴 구역 이름이 「메뉴」와 겹치지 않게 글씨를 줄인다
+const zn = $('zname'), zf = () => { if (!zn) return; zn.style.fontSize = ''; zn.style.whiteSpace = 'nowrap'; if (!matchMedia(LD).matches) return; const r = document.createRange(); r.selectNodeContents(zn); const w = r.getBoundingClientRect().width; if (w > 113) zn.style.setProperty('font-size', Math.max(9, 13 * 113 / w).toFixed(1) + 'px', 'important'); };
+if (zn) { new MutationObserver(zf).observe(zn, { childList: true, characterData: true, subtree: true }); addEventListener('resize', zf); zf(); }
 // 「나 혼자」는 적을 까닭이 없다. 친구가 있거나 끊겼을 때만 적는다
 setInterval(() => { const e = $('coc'); if (e) e.classList.toggle('solo', /나 혼자|혼자 하는/.test(e.textContent)); }, 600);
 // 전체 화면: 주소창이 차지하던 높이를 돌려받는다. 되는 기기에서만 보인다(아이폰은 안 됨)
