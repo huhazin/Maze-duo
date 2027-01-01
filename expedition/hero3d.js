@@ -369,26 +369,26 @@ function posed(m, d, s) {
 let W = 0, H = 0, still = null;
 H3.q = 1; // 화질: 느린 기기에서 낮춘다
 function fit(w, h) { if (w > W || h > H) { W = Math.max(W, w); H = Math.max(H, h); R.setSize(W, H, false); } R.setViewport(0, 0, w, h); R.setScissor(0, 0, w, h); }
-function look(v, h, x, z, y) { cam.left = -v / 2; cam.right = v / 2; cam.top = h / 2; cam.bottom = -h / 2; cam.position.set(x, (y || 0) + Math.sin(TILT) * 70, z + Math.cos(TILT) * 70); cam.lookAt(x, y || 0, z); cam.updateProjectionMatrix(); }
+function look(v, h, x, z, y) { cam.left = -v / 2; cam.right = v / 2; cam.top = h / 2; cam.bottom = -h / 2; { const A = look.yaw || 0; cam.position.set(x + Math.sin(A) * Math.cos(TILT) * 70, (y || 0) + Math.sin(TILT) * 70, z + Math.cos(A) * Math.cos(TILT) * 70); } cam.lookAt(x, y || 0, z); cam.updateProjectionMatrix(); }
 // 구역이 바뀔 때 한 번: fill이 나무·집·벽을 담으면 하나로 합쳐 둔다
 H3.setStill = fill => { if (still) { scene.remove(still); still.traverse(o => { if (o.geometry) o.geometry.dispose(); }); } still = new TH.Group(); Q = 0.8; fill(still); Q = 1; bake(still); still.traverse(o => { if (o.isMesh) o.frustumCulled = true; }); scene.add(still); };
 // 큰 땅: 조각마다 묶어 세우고, 멀어지면 버린다
 const chunks = new Map(); H3.unchunk = k => { const c = chunks.get(k); if (!c) return; scene.remove(c); c.traverse(o => { if (o.geometry) o.geometry.dispose(); }); chunks.delete(k); };
 H3.chunk = (k, fill) => { H3.unchunk(k); const c = new TH.Group(); Q = 0.8; try { fill(c); } catch (e) { console.error('큰 땅의 물건', e); } Q = 1; bake(c); c.traverse(o => { if (o.isMesh) o.frustumCulled = true; }); chunks.set(k, c); scene.add(c); };
-H3.at = (x, y) => [x / U, y / U / DEPTH];
+H3.at = (x, y) => [x / U, y / U / DEPTH]; H3.depth = DEPTH;
 // ents: {kind,x,y(발밑),s,look,...자세값}. v: 보이는 게임 영역 {x,y,w,h}, k: 게임 거리 1의 픽셀 수
 const bad = {}, oops = (n, x) => { if (!bad[n]) { bad[n] = 1; console.error('모형 ' + n, x); } }; // 모형 하나의 오류로 화면 전체가 멈추지 않게 한다
 H3.frame = (g, v, k, ents) => {
   for (const q of trails) q.visible = false;
   const n = {}; for (const name in pool) for (const m of pool[name]) m.root.visible = false;
-  for (const e of ents) { const d = defs[e.kind]; if (!d || e.x < v.x - (e.big || 90) || e.x > v.x + v.w + (e.big || 90) || e.y < v.y - 20 || e.y > v.y + v.h + (e.big || 130)) continue; // 화면 밖은 건너뛴다
+  for (const e of ents) { const d = defs[e.kind]; if (!d || !H3.yaw && (e.x < v.x - (e.big || 90) || e.x > v.x + v.w + (e.big || 90) || e.y < v.y - 20 || e.y > v.y + v.h + (e.big || 130)) || H3.yaw && Math.hypot(e.x - v.x - v.w / 2, e.y - v.y - v.h / 2) > (v.w + v.h) * 0.9 + 200) continue; // 화면 밖은 건너뛴다
     const i = n[e.kind] = (n[e.kind] || 0) + 1, m = take(e.kind, i - 1), q = d.scale * (e.s || 1); m.root.visible = true;
     const p = H3.at(e.x, e.y); m.root.position.set(p[0], (e.lift || 0) + (e.front || 0) * Math.sin(TILT), p[1] + (e.front || 0) * Math.cos(TILT)); m.root.scale.set(q, q, q); try { posed(m, d, e); } catch (x) { oops(e.kind, x); }
     if (e.sq || e.lx || e.ly || m.reel) { const k = e.sq || 0; m.reel = !!(e.sq || e.lx || e.ly); m.root.rotation.order = 'ZXY'; m.root.rotation.x = e.ly || 0; m.root.rotation.z = -(e.lx || 0); m.root.scale.set(q * (1 + k * 0.6), q * (1 - k), q * (1 + k * 0.6)); } // 맞아서 휘청이는 몸
     const l = (e.flash ? 'f' : e.ice ? 'i' : '') + '|' + (e.look || ''); if (l !== m.look) { m.look = l; for (const o of m.skin.body) o.material = e.flash ? flashMat : e.ice ? iceMat : charMat; for (const o of m.skin.line) o.material = lines[e.look || ''] || lines['']; } }
   if (still) still.visible = !v.bare; for (const c of chunks.values()) c.visible = !v.bare;
   const w = Math.max(16, Math.round(v.w * k * H3.q)), h = Math.max(16, Math.round(v.h * k * H3.q)); fit(w, h);
-  const c = H3.at(v.x + v.w / 2, v.y + v.h / 2); look(v.w / U, v.h / U, c[0], c[1]); R.render(scene, cam);
+  const c = H3.at(v.x + v.w / 2, v.y + v.h / 2); look.yaw = H3.yaw || 0; look(v.w / U, v.h / U, c[0], c[1]); look.yaw = 0; R.render(scene, cam);
   g.drawImage(cv, 0, H - h, w, h, v.x, v.y, v.w, v.h);
 };
 // 인벤토리 인형처럼 모형 하나만 그린다. x·y: 발밑, h: 그릴 크기
