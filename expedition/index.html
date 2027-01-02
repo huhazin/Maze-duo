@@ -4993,7 +4993,7 @@ drawImpact=(f,p)=>{const q=1-p;if(f.k==='l'){fS('k0','steel',f.x,f.y,24,3,Math.a
 if(window.H3&&H3.ok&&window.K4)(()=>{const K=H3.kit,{TH,add,G,S,mat,ball,dome,cyl,cone,torus,horn,lathe}=K,{lock,tint,mix}=K4,TAU=6.2832,PI=Math.PI,sin=Math.sin,cos=Math.cos,eo=q=>1-Math.pow(1-fc1(q),3),io=q=>{q=fc1(q);return q*q*(3-2*q)},T0=()=>performance.now()/1000;
 Object.assign(FE,{iron:['#8c1e04','#ff9638','#fff4d4'],dust:['#4a3a2e','#8a7460','#cdb89c'],leaf:['#2c5a1c','#a4cc58','#fbffd8'],star:['#8a3c9c','#ffc8ec','#fffbe8'],moon:['#3f58c0','#b4c8ff','#ffffff'],scorch:['#0a0504','#1c0f0a','#3a1c10']});
 const NAT={[NATC.fire]:'fire',[NATC.poison]:'poison',[NATC.frost]:'ice',[NATC.blood]:'red',[NATC.might]:'gold'},BASE={barb:'iron',gunner:'leaf',elf:'leaf',fairy:'star',dwarf:'iron',wolf:'moon'},JEL={'#ffd76a':'astra','#8fe08a':'sap','#6fd0ff':'runeb'},EL=c=>NAT[c]||JEL[c]||BASE[P.race]||'iron';
-const Q3=[],f0=H3.frame;H3.frame=(q,v,k,E)=>{for(const e of Q3)E.push(e);Q3.length=0;f0(q,v,k,E)};const p3=(kind,x,y,o)=>{if(Q3.length<(qlv>1?70:160))Q3.push(Object.assign({kind,x,y,time:0,big:260,gho:GHO?cgGho():0},o))};
+const Q3=[],f0=H3.frame;H3.frame=(q,v,k,E)=>{for(const e of Q3)E.push(e);Q3.length=0;f0(q,v,k,E)};H3.q3=E=>{for(const e of Q3)E.push(e);Q3.length=0};const p3=(kind,x,y,o)=>{if(Q3.length<(qlv>1?70:160))Q3.push(Object.assign({kind,x,y,time:0,big:260,gho:GHO?cgGho():0},o))};
 // 솟았다가 살짝 되튀고, 끝에는 땅으로 들어간다
 const pop=(q,h)=>q<h?eo(q*6)*(1+.13*sin(fc1(q*5)*PI)):1-io((q-h)/(1-h)),DEF=(n,b,p)=>H3.def('fx:'+n,()=>{const root=new TH.Group,a=G(root,0,0,0);return Object.assign({root,a},b(a)||{})},p,1);
 // ── 모형 ── 야만전사: 양날 도끼, 땅에서 솟은 바위, 튀는 돌, 불꽃
@@ -5252,12 +5252,12 @@ const dimU=(T,a,c)=>{if(!CALM)uX(T,0,0,q=>{g.globalAlpha=a*fc1(q*T*6)*fc1((1-q)*
 const wash=(c,a)=>{if(!CALM)fX(1,.13,0,0,q=>{g.globalAlpha=a*(1-q);g.fillStyle=c;g.fillRect(-1500,-1500,3000,3000)},{fo:pl})};
 // 수호자의 혼: 작은 화면에 따로 그려 물들인 뒤 캐릭터들 뒤에 놓는다. 적과 주인공을 가리지 않고, 진짜 수호자와도 헷갈리지 않는다
 let gC=null;const GW0=470,GH0=350,gPose={dir:0,walk:0,moving:false,wind:0,swing:0,act:'slam'};
-function ghost(id,T,pose,o){o=o||{};const G=GUARD[id],so=soulNow;let cut=0;if(!H3.has(G[0]))return;fX(0,T,0,0,q=>{const s=q*T;if(so&&!so.on&&!cut)cut=s+.001;const e=eo(fc1(s/.13)),z=fc1((T-s)/.3)*(cut?fc1(1-(s-cut)/.14):1);if(z<=0)return;
-  const k=[1.5,1.2,.9,.7][qlv],W=Math.round(GW0*k),H=Math.round(GH0*k);if(!gC){gC=document.createElement('canvas')}if(gC.width!==W||gC.height!==H){gC.width=W;gC.height=H}const c=gC.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);
-  const p=pose(s),L=p.lift||0;c.setTransform(k,0,0,k,-(1e5-GW0/2)*k,GH0*.84*k);f0(c,{x:1e5-GW0/2,y:-GH0*.84,w:GW0,h:GH0},k,[Object.assign({},gPose,{kind:G[0],x:1e5,y:0,time:T0(),big:900},p,{s:G[1]*(o.s||1)*(.72+.28*e)*(1+.1*(1-z)),lift:L})]);
+function ghost(id,T,pose,o){o=o||{};const G=GUARD[id],so=soulNow;let cut=0,gC=null,gT=-1,gP=null;/*GHOST30*/if(!H3.has(G[0]))return;fX(0,T,0,0,q=>{const s=q*T;if(so&&!so.on&&!cut)cut=s+.001;const e=eo(fc1(s/.13)),z=fc1((T-s)/.3)*(cut?fc1(1-(s-cut)/.14):1);if(z<=0)return;
+  const k=Math.min([1.5,1.2,.9,.7][qlv],Math.ceil(dpr*sc*10)/10),W=Math.round(GW0*k),H=Math.round(GH0*k),old=gC&&gC.width===W&&gC.height===H&&s-gT<.03&&s>=gT;if(!old){gT=s;if(!gC){gC=document.createElement('canvas')}if(gC.width!==W||gC.height!==H){gC.width=W;gC.height=H}const c=gC.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W,H);
+  const p=gP=pose(s),L=p.lift||0;c.setTransform(k,0,0,k,-(1e5-GW0/2)*k,GH0*.84*k);f0(c,{x:1e5-GW0/2,y:-GH0*.84,w:GW0,h:GH0},k,[Object.assign({},gPose,{kind:G[0],x:1e5,y:0,time:T0(),big:900},p,{s:G[1]*(o.s||1)*(.72+.28*e)*(1+.1*(1-z)),lift:L})]);
   c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-atop';c.globalAlpha=G[3];c.fillStyle=FE[G[2]][1];c.fillRect(0,0,W,H);c.globalAlpha=1;
-  c.globalCompositeOperation='destination-out';const F=c.createLinearGradient(0,H*.74,0,H*.95);F.addColorStop(0,'rgba(0,0,0,0)');F.addColorStop(1,'rgba(0,0,0,.85)');c.fillStyle=F;c.fillRect(0,H*.74,W,H*.26); // 발끝은 연기처럼 흩어진다
-  qvAt(pl.x,pl.y+10,()=>{const X=pl.x-pl.fx*12+(p.dx||0),Y=pl.y-22+(p.dy||0);fS('g0',G[2],X,Y-80,300,270,0,.5*e*z,1);g.globalCompositeOperation='source-over';g.globalAlpha=.94*z*e;g.drawImage(gC,X-GW0/2,Y-GH0*.84,GW0,GH0);g.globalAlpha=1;
+  c.globalCompositeOperation='destination-out';const F=c.createLinearGradient(0,H*.74,0,H*.95);F.addColorStop(0,'rgba(0,0,0,0)');F.addColorStop(1,'rgba(0,0,0,.85)');c.fillStyle=F;c.fillRect(0,H*.74,W,H*.26)} // 발끝은 연기처럼 흩어진다
+  const p=gP;  qvAt(pl.x,pl.y+10,()=>{const X=pl.x-pl.fx*12+(p.dx||0),Y=pl.y-22+(p.dy||0);fS('g0',G[2],X,Y-80,300,270,0,.5*e*z,1);g.globalCompositeOperation='source-over';g.globalAlpha=.94*z*e;g.drawImage(gC,X-GW0/2,Y-GH0*.84,GW0,GH0);g.globalAlpha=1;
   if(s<.3)fS('r0',G[2],X,Y-4,(90+s*500),(60+s*330),0,(1-s/.3)*.9,1)})});if(fx.length)fx[fx.length-1].keep=1}
 // 얼굴이 보이도록 바라보는 쪽으로 반쯤만 돌아선다
 const gD=(k,a)=>{let d=PI/2-(a===undefined?Math.atan2(pl.fy,pl.fx):a);d=Math.atan2(sin(d),cos(d));return d*(k||.5)},
@@ -13252,7 +13252,7 @@ const q=matchMedia('(min-width:680px) and (max-height:560px)');
 const go=()=>{try{const b=P.querySelector('.mkw .rwb');if(!b)return;const w=b.closest('.mkw'),L=w.querySelector('.mkL'),R=w.querySelector('.mkR');if(!L||!R)return;
  if(q.matches){L.classList.contains('rwl')||L.classList.add('rwl');if(b.parentElement!==L){const c=L.lastElementChild;c&&L.children.length>1?L.insertBefore(b,c):L.appendChild(b)}}else if(b.parentElement!==R){L.classList.remove('rwl');R.appendChild(b)}}catch(e){}};
 new MutationObserver(go).observe(P,{childList:true,subtree:true});(q.addEventListener?q.addEventListener('change',go):q.addListener(go))})()</script>
-<script>/*DOORSKIP*/(function(){const go=()=>{try{const T=window.TITLE2;if(T&&T.busy)T.open()}catch(e){}};addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)})();</script><script>/*NEWVER*/(function(){const V='e6f3968750';let on=false,NV='',NT='',mode='',later=false,wasTown=false,lastLook=0,box=null;
+<script>/*DOORSKIP*/(function(){const go=()=>{try{const T=window.TITLE2;if(T&&T.busy)T.open()}catch(e){}};addEventListener('pointerdown',go,true);addEventListener('keydown',go,true)})();</script><script>/*NEWVER*/(function(){const V='a6b10cf5af';let on=false,NV='',NT='',mode='',later=false,wasTown=false,lastLook=0,box=null;
 const CSS='#nvBox{position:fixed;left:50%;transform:translateX(-50%);z-index:9999;font-family:inherit;word-break:keep-all}'
 +'#nvBox.pill{top:calc(env(safe-area-inset-top,0px) + 4px)}'
 +'#nvBox.pill button{padding:5px 12px;font:600 12px/1.3 inherit;color:#1a1408;background:#ffd76a;border:1px solid #8a6a20;border-radius:999px;box-shadow:0 2px 8px #0008;white-space:nowrap;opacity:.94}'
