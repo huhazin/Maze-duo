@@ -160,7 +160,7 @@ const u0 = FXK.dsUnder; FXK.dsUnder = z => { ok = F.on && me() && V.ready() ? 1 
 let SL = []; const slam = (x, y, R, o = {}) => { F.own(.12); if (o.stop || o.kick) E.feel && E.feel(o.stop || 0, 0, o.kick || 0); if (!E.gho) SL.push({ x, y, R, t: now(), hop: o.hop || 14, M: [], n: 0 }); };
 const slamTick = () => { const t = now(), z = E.zone; SL = SL.filter(s => { const e = (t - s.t) / .34; if (!s.n) { s.n = 1; for (const m of z.mobs) { if (m.boss || m.beh === 'seal' || !(m.kT > .05) || m.lift || z.toss10 && z.toss10.m === m) continue; const dx = m.x - s.x, dy = m.y - s.y, d = Math.hypot(dx, dy); if (d > s.R + (m.r || 14)) continue; const v = Math.hypot(m.kvx, m.kvy), u = d > 4 ? 1 / d : 0; if (u) { m.kvx = dx * u * v; m.kvy = dy * u * v; } s.M.push([m, s.hop * (m.elite ? .5 : 1) * (1.15 - .5 * d / s.R)]); } } for (const [m, h] of s.M) m.lift = e < 1 && m.hp > 0 && z.mobs.includes(m) ? h * 4 * e * (1 - e) : 0; return e < 1; }); };
 F.top = () => { if (SL.length) slamTick(); if (use()) layer(1); };
-Object.assign(F, { J2, DW, MINE, WD });
+Object.assign(F, { J2, DW, MINE, WD, LF, VN, HK, SH, pal });
 F.kit = { E, boss, V, rn, now, CL, K, cnt, spark, ember, rocks, wave, soot, smoke, puff, boom, flare, crack, thorn, drop, lance, gather, gust, A, dirOf, hide, slam };
 // 친구의 몸으로 도는 동안 갈아 끼우는 것(개발3팀, coop/patch_cofx.py): 지금 값, 처음 값, 넣기
 F.ST.push([() => [jc, jt, wt, rt, Object.assign({}, Z), SL], z => [null, 0, 0, 0, { z }, []], v => { let q; [jc, jt, wt, rt, q, SL] = v; for (const k in Z) delete Z[k]; Object.assign(Z, q); }]);
