@@ -367,6 +367,51 @@ function posed(m, d, s) {
     L.forEach((e, n) => { trails[n].geometry.attributes.position.needsUpdate = trails[n].geometry.attributes.color.needsUpdate = true; trails[n].visible = true; }); }
   d.pose(m, s); if (s.move && H3.move) H3.move(m, s); if (H3.rf && (s.rfl || m.rfa)) H3.rf(m, s);
 }
+/*GR_3D*/
+// 층의 등급마다 달라 보이는 몬스터(디자인팀). e.gd 1 하드: 불씨가 새는 갈라진 몸과 불씨 셋의 관. 2 익스퍼트: 검게 탄 몸, 흰 혼불이 새는 금, 일곱 조각의 관
+const GDC = [null, { deep: [1.0, .36, .06], hot: [1.0, .86, .42], dim: .84, ink: 0x2a0f06, n: 3, r: .34, h: .62, lo: 0xffe08a, hi: 0xff5f12 }, { deep: [.44, .52, 1.0], hot: [.96, .98, 1.0], dim: .36, ink: 0xe6ecff, n: 7, r: .42, h: .86, lo: 0x1c1b3a, hi: 0xffffff }];
+const gdT = { value: 0 }, gdMat = [null], gdLine = [null], gdGeo = [null];
+for (const i of [1, 2]) { const C = GDC[i], M = new TH.MeshToonMaterial({ vertexColors: true, gradientMap: ramp }), v = a => 'vec3(' + a.map(x => x.toFixed(3)).join(',') + ')';
+  M.onBeforeCompile = (q, r) => { charMat.onBeforeCompile(q, r); q.uniforms.gdT = gdT;
+    q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGd;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGd = position;');
+    q.fragmentShader = q.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vGd; uniform float gdT;
+      vec3 gH(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+      // 돌이 갈라진 금: 가장 가까운 두 칸의 거리 차가 작은 곳
+      float gW(vec3 x) { vec3 b = floor(x), f = fract(x); float a = 9., c = 9.; for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) for (int k = -1; k <= 1; k++) { vec3 o = vec3(float(i), float(j), float(k)); vec3 d = o + gH(b + o + 17.) - f; float l = dot(d, d); if (l < a) { c = a; a = l; } else if (l < c) c = l; } return sqrt(c) - sqrt(a); }`)
+      .replace('gl_FragColor = vec4( outgoingLight, diffuseColor.a );', `float gm = sin(vGd.x * 3.1 + 1.3) * sin(vGd.y * 2.7 + .6) + sin(vGd.z * 3.3 + 2.1 + vGd.y) * .8; gm = smoothstep(${i === 1 ? '.05, .5' : '-.25, .3'}, gm);
+        float gw = gm > .01 ? gW(vGd * ${i === 1 ? '2.3' : '2.7'} + 3.) : 1., gp = .5 + .5 * sin(gdT * ${i === 1 ? '3.2' : '2.1'} + vGd.y * 4. + vGd.x * 2.);
+        float gl = dot(outgoingLight, vec3(.3, .59, .11)); outgoingLight = mix(outgoingLight, ${i === 1 ? 'outgoingLight * vec3(1.0, .74, .62)' : 'vec3(gl) * vec3(.78, .80, 1.12)'}, ${i === 1 ? '.75' : '.72'}) * ${C.dim.toFixed(2)};
+        float gc = gm * smoothstep(${i === 1 ? '.12, .05' : '.11, .04'}, gw), gh = gm * smoothstep(.40, .05, gw);
+        outgoingLight += ${v(C.deep)} * gh * (.14 + .16 * gp); outgoingLight = mix(outgoingLight, mix(${v(C.deep)}, ${v(C.hot)}, smoothstep(.10, .02, gw) * (.55 + .45 * gp)), gc);
+        gl_FragColor = vec4( outgoingLight, diffuseColor.a );`); };
+  M.customProgramCacheKey = () => 'gd' + i; gdMat[i] = M; gdLine[i] = line(C.ink, i === 1 ? '0.036' : '0.05');
+  // 관: 길쭉한 조각들을 한 덩어리로. 조각마다 아래는 빛, 위는 몸의 빛깔
+  const P = [], K = [], c0 = new TH.Color(C.lo), c1 = new TH.Color(C.hi); for (let n = 0; n < C.n; n++) { const a = n / C.n * Math.PI * 2, hh = C.h * (i === 1 ? 1 : n % 2 ? .62 : 1), w = i === 1 ? .14 : .115, x = Math.cos(a) * C.r, z = Math.sin(a) * C.r, out = .32, tip = [x + Math.cos(a) * hh * out, hh, z + Math.sin(a) * hh * out], bot = [x, -hh * .3, z], ring = [0, 1, 2, 3].map(q => { const b = a + q * Math.PI / 2; return [x + Math.cos(b) * w, hh * .16, z + Math.sin(b) * w]; });
+    for (let q = 0; q < 4; q++) { const A = ring[q], B = ring[(q + 1) % 4], sh = .8 + .2 * (q % 2); P.push(...tip, ...B, ...A, ...bot, ...A, ...B); for (const [c, f] of [[c1, sh], [c0, 1], [c0, 1], [c0, .9], [c0, 1], [c0, 1]]) K.push(c.r * f, c.g * f, c.b * f); } }
+  const g = new TH.BufferGeometry(); g.setAttribute('position', new TH.Float32BufferAttribute(P, 3)); g.setAttribute('color', new TH.Float32BufferAttribute(K, 3)); gdGeo[i] = g; }
+// 새 그림(look.js)이 켜져 있으면 그 칠 위에 같은 금을 낸다. 새 칠의 재질을 그대로 베껴 마지막 줄에만 덧대므로 빛과 그림자는 새 그림 그대로다
+const gdNew = [], gdBody = i => { const LM = H3._ && H3._.mats && H3._.mats(); if (!LM || !LM.ch || !LM.ch.isShaderMaterial) return gdMat[i]; let q = gdNew[i]; if (q && q.from === LM.ch) return q.m;
+  const C = GDC[i], h = i === 1, v = a => 'vec3(' + a.map(x => x.toFixed(3)).join(',') + ')', E = 'gl_FragColor=vec4(z,1.);}', s = LM.ch.fragmentShader, n = s.lastIndexOf(E), b = s.lastIndexOf('void main(){'); if (n < 0 || b < 0) { oops('등급의 칠', 'look.js의 마지막 줄이 달라졌다'); return LM.ch; }
+  const m = LM.ch.clone(); m.uniforms = Object.assign({}, LM.ch.uniforms, { gdT }); m.fragmentShader = s.slice(0, b) + `uniform float gdT;
+vec3 gdH(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
+float gdW(vec3 x){vec3 b=floor(x),f=fract(x);float a=9.,c=9.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)for(int k=-1;k<=1;k++){vec3 o=vec3(float(i),float(j),float(k));vec3 d=o+gdH(b+o+17.)-f;float l=dot(d,d);if(l<a){c=a;a=l;}else if(l<c)c=l;}return sqrt(c)-sqrt(a);}
+` + s.slice(b, n) + `float gm=sin(vO.x*3.1+1.3)*sin(vO.y*2.7+.6)+sin(vO.z*3.3+2.1+vO.y)*.8;gm=smoothstep(${h ? '.05,.5' : '-.25,.3'},gm);
+float gw=gm>.01?gdW(vO*${h ? '2.3' : '2.7'}+3.):1.,gp=.5+.5*sin(gdT*${h ? '3.2' : '2.1'}+vO.y*4.+vO.x*2.),gl=dot(z,vec3(.3,.59,.11));
+z=mix(z,${h ? 'z*vec3(1.,.74,.62)' : 'vec3(gl)*vec3(.78,.80,1.12)'},${h ? '.75' : '.72'})*${C.dim.toFixed(2)};
+float gc=gm*smoothstep(${h ? '.12,.05' : '.11,.04'},gw),gh=gm*smoothstep(.40,.05,gw);z+=${v(C.deep)}*gh*(.14+.16*gp);z=mix(z,mix(${v(C.deep)},${v(C.hot)},smoothstep(.10,.02,gw)*(.55+.45*gp)),gc);` + s.slice(n);
+  gdNew[i] = { from: LM.ch, m }; return m; };
+const gdThin = [null, line(GDC[1].ink, '0.014'), line(GDC[2].ink, '0.024')], gdEdge = i => gdBody(i) === gdMat[i] ? gdLine[i] : gdThin[i];
+const gdCM = new TH.MeshBasicMaterial({ vertexColors: true, side: TH.DoubleSide }), gdV = new TH.Vector3();
+H3.gdCol = ['', '#ffb04a', '#e4ecff'];
+// 슬라임처럼 속이 비치는 몸(제 재질을 따로 쓰는 것)은 그 재질의 세 빛깔만 바꾼다
+const gdGelC = [null, [0x7a1c06, 0xff8a2a, 0xffe08a], [0x0c0b1c, 0x3a3c66, 0xeef2ff]], gdGel = (m, g) => { if ((m.gdg || 0) === g && !(g && m.gdL && m.gdL.some(a => a[0].material === a[1]))) return; m.gdg = g; if (!m.gdL) { m.gdL = []; m.root.traverse(o => { const q = o.material, u = q && q.uniforms; if (u && u.A && u.B && u.R && u.al) m.gdL.push([o, q]); }); }
+  for (const a of m.gdL) { let q = a[1]; if (g) { q = a[g + 1]; if (!q) { q = a[g + 1] = a[1].clone(); ['A', 'B', 'R'].forEach((k, i) => { const c = new TH.Color(gdGelC[g][i]), v = q.uniforms[k].value; if (v.isColor) v.copy(c); else v.set(c.r, c.g, c.b); }); q.uniforms.al.value = Math.min(1, q.uniforms.al.value * 1.12); } } a[0].material = q; } };
+function grade3(m, d, e) { const g = e.gd | 0; gdGel(m, g); if (!g) { if (m.gdc) m.gdc.visible = false; return; } gdT.value = e.time || 0;
+  let o = m.gdc; if (!o) { o = m.gdc = new TH.Group(); o.add(new TH.Mesh(gdGeo[g], gdCM)); m.root.add(o); o.userData.g = g; } if (o.userData.g !== g) { o.children[0].geometry = gdGeo[g]; o.userData.g = g; }
+  o.visible = !e.flash; const t = e.time || 0, top = (d.top || 1.6), k = Math.max(.56, Math.min(1.3, top / 1.7 * .84)); let x = 0, z = 0; if (m.head && m.head.isObject3D) { m.root.updateMatrixWorld(true); m.head.getWorldPosition(gdV); m.root.worldToLocal(gdV); x = gdV.x; z = gdV.z; }
+  o.scale.setScalar(k); o.position.set(x, top * .98 + (.26 + .05 * Math.sin(t * 2.4)) * k, z); o.rotation.set(0, t * (g === 1 ? .9 : -.5), 0); }
+/*GR_3D_END*/
 let W = 0, H = 0, still = null;
 H3.q = 1; // 화질: 느린 기기에서 낮춘다
 function fit(w, h) { if (w > W || h > H) { W = Math.max(W, w); H = Math.max(H, h); R.setSize(W, H, false); } R.setViewport(0, 0, w, h); R.setScissor(0, 0, w, h); }
@@ -399,9 +444,9 @@ H3.frame = (g, v, k, ents) => { SL.length = 0;
   for (const e of ents) { const d = defs[e.kind]; if (!d || !H3.yaw && (e.x < v.x - (e.big || 90) || e.x > v.x + v.w + (e.big || 90) || e.y < v.y - 20 || e.y > v.y + v.h + (e.big || 130)) || H3.yaw && Math.hypot(e.x - v.x - v.w / 2, e.y - v.y - v.h / 2) > (v.w + v.h) * 0.9 + 200) continue; // 화면 밖은 건너뛴다
     const i = n[e.kind] = (n[e.kind] || 0) + 1, m = take(e.kind, i - 1); if (H3.yaw && offQ(e, v, d)) continue; const q = d.scale * (e.s || 1); m.root.visible = true; if (e.sil) SL.push([m, e.sil]);
     const p = H3.at(e.x, e.y); { const fr = (e.front || 0) * Math.cos(TILT), A = H3.yaw || 0; m.root.position.set(p[0] + fr * Math.sin(A), (e.lift || 0) + (e.front || 0) * Math.sin(TILT), p[1] + fr * Math.cos(A)); } // 몬스터 앞으로 당겨 그리는 만큼은 돌아간 카메라 쪽으로
- m.root.scale.set(q, q, q); try { posed(m, d, e); } catch (x) { oops(e.kind, x); }
+ m.root.scale.set(q, q, q); try { posed(m, d, e); if (e.gd || m.gdc) grade3(m, d, e); } catch (x) { oops(e.kind, x); }
     if (e.sq || e.lx || e.ly || m.reel) { const k = e.sq || 0; m.reel = !!(e.sq || e.lx || e.ly); m.root.rotation.order = 'ZXY'; m.root.rotation.x = e.ly || 0; m.root.rotation.z = -(e.lx || 0); m.root.scale.set(q * (1 + k * 0.6), q * (1 - k), q * (1 + k * 0.6)); } // 맞아서 휘청이는 몸
-    const l = (e.flash ? 'f' : e.ice ? 'i' : '') + '|' + (e.look || ''); if (l !== m.look) { m.look = l; const LM = H3._.mats && H3._.mats(); for (const o of m.skin.body) { o.material = e.flash ? (LM ? LM.fl : flashMat) : e.ice ? iceMat : LM ? LM.ch : charMat; o.castShadow = o.receiveShadow = !!LM; } for (const o of m.skin.line) o.material = lines[e.look || ''] || lines['']; } ghPut(m, e.gho); }
+    const l = (e.flash ? 'f' : e.ice ? 'i' : e.gd ? 'g' + e.gd : '') + '|' + (e.look || ''); if (l !== m.look) { m.look = l; const LM = H3._.mats && H3._.mats(); for (const o of m.skin.body) { o.material = e.flash ? (LM ? LM.fl : flashMat) : e.ice ? iceMat : e.gd ? gdBody(e.gd) : LM ? LM.ch : charMat; o.castShadow = o.receiveShadow = !!LM; } for (const o of m.skin.line) o.material = e.gd && !e.look ? gdEdge(e.gd) : lines[e.look || ''] || lines['']; } ghPut(m, e.gho); }
   if (still) still.visible = !v.bare; for (const c of chunks.values()) c.visible = !v.bare;
   const w = Math.max(16, Math.round(v.w * k * H3.q)), h = Math.max(16, Math.round(v.h * k * H3.q)); fit(w, h);
   const c = H3.at(v.x + v.w / 2, v.y + v.h / 2); look.yaw = H3.yaw || 0; look(v.w / U, v.h / U, c[0], c[1]); look.yaw = 0; if (H3.cut && H3.yaw) { const q = H3.at(H3.cut[0], H3.cut[1]); cam.updateMatrixWorld(); cutV.set(q[0], 1.1, q[1]).project(cam); CUT.uCut.value.set((cutV.x + 1) / 2 * w, (cutV.y + 1) / 2 * h, (cutV.z + 1) / 2 - .002, 50 * k * H3.q); } else CUT.uCut.value.w = 0; R.render(scene, cam); if (H3.yaw && SL.length) sil();
@@ -411,7 +456,7 @@ H3.frame = (g, v, k, ents) => { SL.length = 0;
 H3.solo = (g, name, s, x, y, h) => {
   for (const q of trails) q.visible = false;
   for (const q in pool) for (const m of pool[q]) m.root.visible = false; if (still) still.visible = false; for (const c of chunks.values()) c.visible = false;
-  const m = take(name, 0), n = Math.min(1000, Math.ceil(h)); m.root.visible = true; m.root.position.set(0, 0, 0); m.root.scale.set(1, 1, 1); m.root.rotation.x = m.root.rotation.z = 0; if (m.look && m.look !== '|') { m.look = null; for (const o of m.skin.body) o.material = charMat; for (const o of m.skin.line) o.material = lines['']; } posed(m, defs[name], s); const PL = s && s.lkp && H3.soloLook && H3.soloLook(); if (PL) { m.look = 'pt'; for (const q of trails) q.visible = false; for (const o of m.skin.body) o.material = PL.m; for (const o of m.skin.line) o.material = PL.l; }
+  const m = take(name, 0), n = Math.min(1000, Math.ceil(h)); if (m.gdc) m.gdc.visible = false; m.root.visible = true; m.root.position.set(0, 0, 0); m.root.scale.set(1, 1, 1); m.root.rotation.x = m.root.rotation.z = 0; if (m.look && m.look !== '|') { m.look = null; for (const o of m.skin.body) o.material = charMat; for (const o of m.skin.line) o.material = lines['']; } posed(m, defs[name], s); if (s.gz) m.root.scale.setScalar(s.gz); if (s.gd) { grade3(m, defs[name], s); m.look = 'solo' + s.gd; for (const o of m.skin.body) o.material = gdBody(s.gd); for (const o of m.skin.line) o.material = gdEdge(s.gd); } const PL = s && s.lkp && H3.soloLook && H3.soloLook(); if (PL) { m.look = 'pt'; for (const q of trails) q.visible = false; for (const o of m.skin.body) o.material = PL.m; for (const o of m.skin.line) o.material = PL.l; }
   fit(n, n); look(VIEW, VIEW, 0, 0, MID); R.render(scene, cam); { const e = 2, r = h / n, X0 = x - h / 2, Y0 = y - h * (0.5 + MID * Math.cos(TILT) / VIEW); g.drawImage(cv, e, H - n + e, n - 2 * e, n - 2 * e, X0 + e * r, Y0 + e * r, h - 2 * e * r, h - 2 * e * r); } // 가장자리에 앞 그림의 줄이 묻지 않게
 };
 H3.def('hero', buildHero, poseHero, 1, true, m => [[m.axe, [0, 0.55, 0], [0, 1.5, 0]]]); H3.def('maren', buildMaren, poseMaren, 0.94, true);
