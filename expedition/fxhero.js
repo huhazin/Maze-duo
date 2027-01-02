@@ -88,7 +88,7 @@ const dw2 = F.DW.berserk2; F.DW.berserk2 = (o, tick) => { const pl = E.pl; if (!
 F.DW.berserk3 = (o, tick) => { const pl = E.pl, P = BZ, T = o.T; if (!o.vf) { o.vf = 1; soot(pl.x, pl.y, 70, T, .6, { src: o, in: .2, f: q => { q.x = pl.x; q.y = pl.y; } }); crack(pl.x, pl.y, 66, P, T, { src: o, in: .2, i: 1, f: q => { q.x = pl.x; q.y = pl.y; } }); skull(T, 1.15, 4.7); } if (o.t > 0) armor(1 - o.t / T);
   if (!tick(.09 / K())) return; if (o.t <= 0) return; ember(pl.x, pl.y, 40, 1, P, 1, { d: .02, v: 1.6 }); if (sk && o.t < .5 && !sk.o) sk.o = now() + 0; if (o.t < .5) spark(pl.x, pl.y, 2, P, 200, .4, { up: 260 }); };
 // 필살기 「마지막 숨」: 몸의 금은 그대로 두고, 쌓일수록 불꽃 갑옷이 커지고 등 뒤의 해골이 자란다
-{ const b0 = FXK.ultBreath, p0 = FXK.ultPop; let run = null;
+{ const b0 = FXK.ultBreath, p0 = FXK.ultPop; let run = null; /*COULT4*/ F.ST && F.ST.push([() => [run, sk, at], () => [null, null, 0], s => { [run, sk, at] = s; }]);
   if (b0) FXK.ultBreath = r => { if (F.use() && run !== r) { run = r; let q = 0; skull(4.1, 1.05, 4.7).gr = () => q += ((r.q || 0) - q) * .1; } if (F.use()) armor(r.q || 0); return b0(r); };
   if (p0) FXK.ultPop = O => { if (!F.use()) return p0(O); run = null; if (sk) sk.off = now(); F.own(.16); bite(O.x, O.y, O.R || 190, .5 + .5 * (O.q || 0)); return true; }; }
 // ───────── 엘프: 잎이 돋은 커다란 활, 땅에 박히는 화살, 가시 덩굴 ─────────
