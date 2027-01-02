@@ -60,7 +60,7 @@ Object.assign(F.J2, {
   // 밀려오는 벽
   bulwark2c(O) { const P = BW, x = O.x + O.ax * 30, y = O.y + O.ay * 30; flare(x, y, 70, P, .09, .9, 18); puff(x, y, 76, 9, 28, P, .9); rocks(x, y, 8, 150, P.r, P.s[1], 8, 1, { up: 270 }); crack(x, y, 80, P, 1.2); },
   bulwark2h(O) { spark(O.x, O.y, 4, BW, 210, .42, { up: 190 }); smoke(O.x, O.y, 20, BW, .7); },
-  bulwark2e(O) { const { x, y } = O, R = O.R || 120, P = BW; smash(x, y, R, P, 1.5); slabs(x, y, R * .95, 9, 50, P, 1.3, .05); pillar(x, y, 44, 150, P, .4); puff(x, y, R * 1.5, 11, 50, P, 1.4, { a: .7, up: 32, d: .03 }); rocks(x, y, 9, 340, P.r, P.s[1], 14, 1.4, { up: 360 }); },
+  bulwark2e(O) { const { x, y } = O, R = O.R || 120, P = BW; smash(x, y, R, P, 1.5); slabs(x, y, R * .95, 9, 50, P, 1.3, .05); pillar(x, y, 44, 150, P, .18); k.slam(x, y, R, { stop: .1, kick: 13, hop: 18 }); puff(x, y, R * 1.5, 11, 44, P, 1.1, { a: .5, up: 24, d: .15 }); rocks(x, y, 9, 340, P.r, P.s[1], 14, 1.4, { up: 360 }); },
   // 성채
   bulwark3c(O) { const P = BW, { x, y } = E.pl; flare(x, y, 110, P, .1, 1.1, 26); smash(x, y, 62, P, 1); wave(x, y, 135, P, .45, .16, { i: .8 }); },
   bulwark3h(O) { if (hitA('bulwark3')) { const { x, y } = E.pl; wave(x, y, 135, BW, .34, .2, { i: .9 }); flare(x, y, 90, BW, .09, 1, 24); puff(x, y, 120, 7, 24, BW, .7, { a: .5 }); } spark(O.x, O.y, 5, BW, 230, .42, { up: 180 }); boom(O.x, O.y, 20, BW, .42); },
