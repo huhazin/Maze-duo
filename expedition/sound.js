@@ -1212,7 +1212,7 @@ def('pd.drip',1.9,.5,K=>{K.n({f:1700,q:1.5,a:.001,d:.018,g:1.3});K.o({t:.01,f:78
 def('pd.eye',1,.5,K=>{wet(K,0,1.3);K.n({f:2100,q:1.6,a:.001,d:.03,g:1.4});body(K,.02,125,.16,1.1);K.n({t:.05,f:[300,520,360],q:1.6,a:.12,d:.4,g:1.1})},.9);
 // 못이 솟고 어미가 올라온다. 0초 물이 불룩, .7초 터져 나옴, 1.7초 물가로 뛰어, 2.55초 쿵, 2.8초 울음
 def('pd.rise',4.7,.95,K=>{K.n({w:'lowpass',f:[180,520],a:.55,d:.2,g:2});rumble(K,0,62,.8,.8);body(K,.7,118,.24,1.7);crack(K,.7,900,.09,1.2,7);K.n({t:.7,f:[1500,900,600],q:.5,a:.012,h:.12,d:.7,g:2.1});K.n({t:.72,f:3000,q:.6,a:.02,d:.4,g:.7});for(let k=0;k<34;k++){const u=Math.pow(k/34,.8);K.n({t:.95+u*1.5+K.r()*.05,f:700+K.r()*2200,q:2.4,a:.001,d:.03,g:1.3*(1-u*.75),p:K.r()*1.6-.8})}
-  for(let k=0;k<19;k++){const e=Math.sin(Math.PI*(k+1)/20),t=2.82+k*.066;K.n({t,f:128+46*e,q:2.4,a:.005,d:.05,g:4.6*e});K.n({t,f:390+110*e,q:3.5,a:.004,d:.038,g:4*e});K.n({t,f:980,q:2,a:.003,d:.02,g:1.5*e})}K.n({t:1.68,f:[700,1300,520],q:.9,a:.3,h:.25,d:.25,g:1.3});body(K,2.55,104,.24,2.2);crack(K,2.55,760,.07,1.3,6);K.n({t:2.55,f:620,q:.5,a:.001,d:.2,g:2.4});wet(K,2.56,1.6);debris(K,2.6,.45,12,900,.9)},.8);
+  momCry(K,.8,.82,1.1,1.08);momCry(K,2.97,1,2.8);K.n({t:1.68,f:[700,1300,520],q:.9,a:.3,h:.25,d:.25,g:1.3});body(K,2.55,104,.24,2.2);crack(K,2.55,760,.07,1.3,6);K.n({t:2.55,f:620,q:.5,a:.001,d:.2,g:2.4});wet(K,2.56,1.6);debris(K,2.6,.45,12,900,.9)},.8);
 // 물이 아물고, 마지막에 새끼 하나가 운다
 def('pd.calm',4,.55,K=>{K.n({w:'lowpass',f:[700,300],a:.15,h:.5,d:1.3,g:1.5});K.n({f:[1300,700,500],q:.7,a:.1,h:.3,d:1.2,g:.9});for(let k=0;k<16;k++)K.n({t:.2+k*.13+K.r()*.06,f:600+K.r()*1300,q:3.2,a:.002,d:.03,g:1*(1-k/20),p:K.r()*1.2-.6});['c4','e4','g4','c5'].forEach((m,k)=>K.o({t:.7+k*.28,f:SND._.hz(SND._.midi(m)),a:.05,d:.8,g:.17,r:1}));kid(K,2.9,620,7,.5,.2)},.9);
 // 하늘에서 떨어진다: 바람이 내려오다 .58초에 쿵
@@ -1392,7 +1392,7 @@ def('cn.tgs',.9,.62,K=>{K.n({f:2700,q:.7,a:.0008,d:.03,g:2});body(K,0,165,.07,1.
 def('cal.come',6,.86,K=>{K.n({f:[260,1100],q:.8,a:.36,d:.04,g:1.2});const t=.42;dmHit(K,t,1.1,84);rumble(K,t,70,2.2,1);debris(K,t+.1,1,18,900,.5);lgHorn(K,t+.02,[['d3',1],['a3',1],['d4',.8]],1.5,.2);warden(K,t+.5,1.3,180,440,20,.8);
   [[1.75,'d4',.55],[2.2,'a4',.5],[2.65,'bb4',.62]].forEach(([x,n,g],k)=>{I.toll(K,x,hz(midi(n)),k>1?2.6:1.6,g,{r:.8});body(K,x,190,.06,.8);if(k>1)lgHorn(K,x,[['d4',1],['bb4',.5]],1.5,.09)});[1.75,2.65,3.55].forEach((x,k)=>dmStep(K,x,.75-k*.14,k%2?.3:-.3))},2);
 // 쓰러짐: 세 번에 나누어 무너지고(down), 잠깐 고요했다가 마을의 가락이 사람들의 합창으로 돌아온다(song, 마지막 화음은 시작하고 1.2초). 아무것도 안 나와도 이긴 것이 들려야 한다
-def('cal.down',3.6,1,K=>{dmHit(K,0,.9,112);dmHit(K,.42,1.05,94);dmHit(K,.95,1.4,76);rumble(K,.2,70,1.6,1);debris(K,.1,1.9,54,1000,.9);iron(K,.96,156,.9,.6)},1.2);
+def('cal.down',3.6,1,K=>{crack(K,0,1300,.16,1.5,12);body(K,0,150,.12,1.2);dmGrind(K,.06,.34,300,200,.8);dmHit(K,.42,.72,112);dmHit(K,.74,.8,100);dmHit(K,.95,1.5,76);slab(K,1.36,250,1.5);body(K,1.36,135,.16,1.7);crack(K,1.36,1250,.1,1.3,9);body(K,1.56,160,.08,.8);rumble(K,.5,70,1.4,.8);debris(K,.42,1.7,44,1000,.8);iron(K,.96,156,.9,.6)},1.2);
 def('cal.song',6,1,K=>{K.n({t:0,f:[700,3200],q:1,a:.1,d:.04,g:.9});
   [[.1,'c4','f4',.5],[.45,'f4','a4',.55],[.8,'a4','c5',.6]].forEach(([t,a,b,g])=>{I.toll(K,t,hz(midi(a)),1.3,g*1.25,{r:.6});I.toll(K,t,hz(midi(b)),1.3,g*1.1,{r:.6});body(K,t,205,.08,1.2);I.brass(K,t,hz(midi(a)),.3,.3,{r:.4})});
   const t=1.2;tick(K,t,.9);thump(K,t,98,1.8,1.6);body(K,t,196,.12,1.3);crack(K,t,2600,.1,1,14);staffBell(K,t,.6,1.8);I.toll(K,t,hz(midi('f5')),2.6,.5,{r:.7});lgHorn(K,t+.01,[['f3',1],['c4',1],['f4',1],['a4',.9],['c5',.7]],2.2,.22);for(const[n,g]of[['f3',.3],['c4',.24],['f4',.28],['a4',.22]])I.brass(K,t,hz(midi(n)),1.5,g,{r:.5});
@@ -1652,6 +1652,15 @@ def('fa.split',1.1,.62,K=>{K.n({f:[420,1500],q:2.2,a:.07,d:.03,g:1.3});K.o({f:[1
 // 독두꺼비: 부푼 턱이 꺼지며 퉤 뱉고, 0.75초 뒤 독이 철퍼덕 떨어져 보글거린다
 def('fa.spit',.6,.6,K=>{for(let k=0;k<4;k++)K.n({t:k*.016,f:260+k*40,q:3,a:.002,d:.02,g:1.3});K.n({t:.05,f:[500,1900],q:1.2,a:.02,d:.05,g:1.7});body(K,.05,200,.06,1.3);wet(K,.06,1);K.o({t:.06,f:[180,420],a:.02,d:.1,g:.5})},.15);
 def('fa.drop',1.5,.72,K=>{K.n({f:[1900,420],q:.8,a:.001,d:.11,g:2});body(K,0,150,.1,1.6);wet(K,.004,1.5);wet(K,.05,.8,.4);for(let k=0;k<5;k++)K.n({t:.08+K.r()*.2,f:900+K.r()*900,q:3,a:.001,d:.02,g:.8,p:K.r()*1.4-.7});for(let k=0;k<6;k++)glug(K,.22+k*.13+K.r()*.05,260+K.r()*200,1.8*(1-k*.1),K.r()*.8-.4);K.n({t:.06,w:'highpass',f:3800,a:.05,h:.3,d:.6,g:.55})},.2);
+/*CALACTSND*/// ── 74차 ── 들판의 재앙 둘의 새 몸짓(디자인3팀 calact). 때는 그 글의 표 그대로
+// 어미의 울음: t초부터 d초. 개구리 목의 드르륵이 부풀고, 가운데가 가장 크다
+const momCry=(K,t,d,g,q=1)=>{const n=Math.round(d/.058);for(let k=0;k<n;k++){const e=Math.sin(Math.PI*(k+1)/(n+1)),x=t+k*d/n;K.n({t:x,f:(128+50*e)*q,q:2.4,a:.005,d:.05,g:4.6*e*g});K.n({t:x,f:(390+120*e)*q,q:3.5,a:.004,d:.038,g:4.2*e*g});K.n({t:x,f:1020*q,q:2,a:.003,d:.02,g:1.7*e*g})}};
+// 어미가 못으로 돌아감: 0.02~0.60 길게 울고, 0.50 웅크려 0.70에 뛰고, 1.60에 물에 떨어지고, 2.45부터 거품, 끝에 새끼 하나
+def('td.end',4.4,.95,K=>{momCry(K,.02,.62,2.6,.94);wet(K,.56,.7);body(K,.7,140,.1,1.3);K.n({t:.7,f:[420,1200,520],q:.9,a:.3,h:.2,d:.35,g:1.3});
+  const t=1.6;body(K,t,100,.26,2.2);crack(K,t,800,.08,1.2,6);K.n({t,f:[1500,800,520],q:.5,a:.008,h:.14,d:.7,g:2.4});K.n({t:t+.02,f:3000,q:.6,a:.02,d:.45,g:.8});wet(K,t+.02,1.5);for(let k=0;k<18;k++)K.n({t:t+.25+K.r()*.7,f:800+K.r()*2000,q:2.6,a:.001,d:.03,g:.9*(1-k/22),p:K.r()*1.6-.8});
+  for(let k=0;k<7;k++)glug(K,2.45+k*.11+K.r()*.04,300-k*16,1.1*(1-k*.09),K.r()*.9-.45);kid(K,3.25,600,6,.6,.1)},.8);
+// 골렘이 다 선 뒤 두 팔을 벌리고 포효한다(첫 공격 0.92초 전부터, 가장 큰 때는 0.68~0.32초 전)
+def('dm.wake',1.7,.95,K=>{K.n({f:[300,900],q:.9,a:.14,d:.06,g:1.2});warden(K,.06,.78,185,450,25,1.3);warden(K,.08,.74,280,720,33,.85);K.n({t:.05,f:[420,1250,420],q:.9,a:.2,h:.3,d:.28,g:1.4,r:.5});body(K,.2,110,.2,1.1);iron(K,.2,147,.7,.7);debris(K,.3,.6,12,1000,.5)},.9);
 const WHO={bella:[.88,225,0,.085],gordon:[1.12,92,.3,.12],shaman:[1.02,128,.55,.1],maren:[.86,238,0,.095],torby:[.6,360,.15,.07],kaira:[.92,185,0,.09],iren:[.9,205,0,.11],noa:[1,140,.1,.12],first:[1.02,112,.1,.13],me:[1,130,0,.09],isla:[.94,172,.22,.125],mio:[.6,335,0,.075],mio2:[.6,335,0,.085],somni:[.86,212,.4,.135],duna:[.64,292,0,.08],bardan:[1.38,80,.35,.155],
 // 12층 종이 사람
 bandi:[.9,214,0,.098,'p'],six:[.6,318,.1,.068,'p'],dure:[1.1,112,.28,.14,'p'],umb:[.84,252,0,.08,'p'],
@@ -1881,7 +1890,7 @@ function pond(f,o={}){if(f===null||f===undefined){pdOff();return true}if(!ctx||c
       const n=PDB.filter(k=>f>=k).length;if(n>PD.full&&f<1){p('pd.full'+(n-1),{p:Math.max(-.6,Math.min(.6,x/420)),v:.55+.45*nr,late:.5});if(n>2)landBuf('ltoad').catch(()=>{})}PD.full=n}PD.f=f;
     if(f>=1){PD.st='hush';PD.q=true;PD.t=t;PD.fr.forEach(h=>{h.g.gain.setTargetAtTime(0,t,.012);h.s.stop(t+.1)});pdDip(0,2.5,.5);PD.T.push(setTimeout(()=>p('pd.eye',{p:Math.max(-.6,Math.min(.6,x/420)),v:.6+.4*nr,late:.3}),1800),setTimeout(()=>p('pd.drip',{p:Math.max(-.6,Math.min(.6,x/420)),late:.5}),850))}
     else if(nr>0)for(let k=0;k<6;k++)if(f>=k/7-.001&&t-PD.c>k*1.1){const a=k*1.047+.4,fx=x+Math.cos(a)*190,fd=Math.hypot(fx,y+Math.sin(a)*130);if(PD.nx[k]===undefined)PD.nx[k]=t+Math.random()*1.5;if(t>PD.nx[k]){PD.nx[k]=t+(3.4-2*f)*(.6+Math.random()*.8)+.3;const v=Math.max(0,1-fd/1400);if(v>.06)pdPlay('pd.frog'+k+(Math.random()*2|0),fx,v*v*.9)}}}
-  if(b&&PD.st!=='boss'){PD.st='boss';PD.q=PD.boss=true;PD.T.forEach(clearTimeout);PD.T=[];pdDip(0,.75,.18);p('pd.rise',{p:Math.max(-.5,Math.min(.5,x/500)),v:.7+.3*nr})}
+  if(b&&PD.st!=='boss'){PD.st='boss';PD.q=PD.boss=true;PD.T.forEach(clearTimeout);PD.T=[];pdDip(0,.75,.18);pdRs=t;p('pd.rise',{p:Math.max(-.5,Math.min(.5,x/500)),v:.7+.3*nr})}
   else if(!b&&PD.st==='boss'){PD.st='';PD.boss=PD.q=false;PD.f=f;PD.full=PDB.filter(k=>f>=k).length;PD.nx=[];PD.c=t+4;PD.nx=[0,1,2,3,4,5].map(k=>t+4+k*1.1);pdDip(.1,1.6,1);p('pd.calm',{p:Math.max(-.5,Math.min(.5,x/500)),v:.6+.4*nr});}
   return true}
 // 못가의 모닥불: 들리는 동안 매 장면 camp({x,d}), 앉아서 몸이 낫기 시작할 때 camp('sit')
@@ -1889,7 +1898,7 @@ let cpT=0;function camp(o){if(o==='sit'){p('pd.sit',{gap:2});return true}if(!o||
 // 마을의 들판 문: fdGate()는 나갈 때, fdGate('back')은 돌아올 때
 function fdGate(w){p(w==='back'?'pd.gateback':'pd.gate',{gap:1.5,late:.8});return true}
 // 어미 두꺼비의 몸짓과 독 가죽: toad(이름, {x, n}). 들이켜는 소리는 삼키거나 맨살이 되면 끊긴다
-let tdS=null,tdW=false;function toad(k,o={}){const x=rkP(o),n=Math.max(0,o.n||0),q=(s,v=1,g)=>p('td.'+s,{p:x,v,gap:g??.05,late:.4});if(!tdW&&ctx){tdW=true;warm(SND.list.sfx.filter(a=>a.startsWith('td.')))}
+let pdRs=-9,tdS=null,tdW=false;function toad(k,o={}){if(k==='croak'&&ctx&&ctx.currentTime-pdRs<4)return true;if(k==='back')return toad('end',{...o,lose:1});if(k==='end'&&!o.lose)p('md.stone',{p:rkP(o)});const x=rkP(o),n=Math.max(0,o.n||0),q=(s,v=1,g)=>p('td.'+s,{p:x,v,gap:g??.05,late:.4});if(!tdW&&ctx){tdW=true;warm(SND.list.sfx.filter(a=>a.startsWith('td.')))}
   if(tdS&&/^(gulp|bare|burst|fill|lick)$/.test(k)){tdS.stop(.04);tdS=null}
   if(k==='suck'){tdS=cue('td.suck');return true}if(k==='melt')q('melt'+Math.min(3,Math.max(0,(n||1)-1)*.5|0),.95,.06);else if(k==='hiss')q('hiss'+Math.min(4,(n-1)/3|0),.9,.045);else if(k==='pop')q('pop'+(n>=10?2:n>=4?1:0));else if(k==='peep')q('peep'+(Math.random()*3|0),.9,.09);else if(S['td.'+k])q(k);else return false;
   if(k==='bare'||k==='burst')SND.duck&&ctx&&pdDuck(k==='burst'?.3:.45,k==='burst'?.35:.2);return true}
