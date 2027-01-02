@@ -213,7 +213,7 @@ const stamp = (x, y, w, T) => model('fx:wstamp', x, y, T, { up: .01, fade: .3, o
 // 큰 망치가 내려와 튕겨 오른다
 const ham = (x, y, w, T) => model('fx:hammer', x, y, T, { up: .01, fade: .01, f: s => { const u = CL(s / .08), e = 1 - (1 - u) ** 2, b = CL((s - .08) / .2), o = io((s - T + .22) / .22); return { s: w * (1 - o * .9), lift: (1 - e) * 7 + sin(b * PI) * .9 + o * 4, P: [0, .6, 0], R: [-.2, .3, PI + .5 + 1.8 * (1 - e) + sin(b * PI) * .25], big: 520 }; } });
 // 보통 공격의 끝: 달군 망치 자국이 찍히고 톱니가 튄다
-wr('runeSwing', (o, h, rc) => { o && o(h, rc); if (h !== 2) return; const pl = E.pl, x = pl.x + pl.ax * 40, y = pl.y + pl.ay * 40; slam(x, y, 56, { stop: .05, kick: 7, hop: 16 }); if (!jb('runist') && !jb('bulwark')) { stamp(x, y, 2.5, .9); cogs(x, y, 4, 52, .5); } });
+wr('runeSwing', (o, h, rc) => { o && o(h, rc); if (h !== 2) return; const pl = E.pl, x = pl.x + pl.ax * 40, y = pl.y + pl.ay * 40; slam(x, y, 56, { stop: .05, kick: 7, hop: 16 }); if (!jb('runist') && !jb('bulwark')) { if (E.gho) k.crack(x, y, 50, F.pal(), .9, { i: .7 }); else stamp(x, y, 2.5, .9); cogs(x, y, 4, 52, .5); } });
 // 망치 던지기: 부딪힐 때마다 쇳불과 톱니
 let cT = 0; wr('fxClang', (o, x, y, c) => { o && o(x, y, c); if (now() - cT < .09) return; cT = now(); slam(x, y, 50, { stop: .05, kick: 7, hop: 14 }); if (!jb('bulwark')) cogs(x, y, 4, 58, .55, jb('runist') ? 'fx:wgearb' : 'fx:wgear'); });
 // 땅 가르기의 끝: 땅에서 모루가 솟고 큰 망치가 그 위를 친다
