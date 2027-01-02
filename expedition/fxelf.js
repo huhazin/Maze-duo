@@ -12,7 +12,7 @@ let ok = 0; // 이번 장면에 새 그림을 쓸 수 있는가
 // 종족마다 따로 된 파일이 F.R에 제 그림을 건다(fxbarb.js 등). { pal, scan, skip }
 F.R = { elf: {} }; const me = () => E.P && F.R[E.P.race], elf = () => E.P && E.P.race === 'elf', use = () => !!(F.on && ok && me()), eu = () => use() && elf();
 F.use = use; F.eu = eu;
-const QN = [1, .75, .5, .4], K = () => QN[E.qlv || 0], cnt = n => n, boss = () => !!(E.zone && E.zone.boss);
+const QN = [1, .75, .5, .4], K = () => QN[E.qlv || 0], cnt = n => Math.max(0, Math.round(n) || 0), boss = () => !!(E.zone && E.zone.boss);
 // 가리는 조각은 보스방에서 옅게: 보스의 몸과 적의 예고가 보여야 한다
 // 까만 땅(마녀의 숲, 거미 동굴, 망자의 길 등)에서는 검은 연기와 돌이 묻히므로 가장자리에 옅은 빛을 두르고 그늘을 들어 올린다. 밝은 땅은 그대로(디렉터 2027-01-02 03:39)
 const hx = c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)), dkC = {}; let dkZ = null, dkV = 0;
