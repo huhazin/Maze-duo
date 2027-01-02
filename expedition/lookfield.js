@@ -67,6 +67,23 @@ function plant(v){const B=BL(),F=B.field(),A=H3.at(v.x+v.w/2,v.y+v.h/2),r=Math.h
 const MOOD={13:'field',8:'hill',4:'hill',9:'marsh'};E_.hill=Object.assign({},E_.wood,{dir:E_.field.dir});E_.marsh=Object.assign({},E_.gloom,{sun:['#d8dcae',1.25],sky:['#6c9484',.5],dir:E_.field.dir,grass:.95});for(const k of['field','hill','marsh']){const e=E_[k];E_[k+1]=Object.assign({},e,{sun:['#ffd294',e.sun[1]*1.02],rim:['#ffe2a8',.85],hi:'#fff2dc',gsat:(e.gsat||.68)*1.05});E_[k+2]=Object.assign({},e,{sun:['#e4d2ec',1.5],sky:['#949ac8',.72],gnd:['#4c4658',.30],rim:['#d8d0ff',1.05],lamp:['#ffdcb0',.9,8],sh:'#e2dcff',hi:'#f6f0ff',gsat:.72,gmul:.47,grass:.95})}const dpT_=(x,y)=>window.DEEPLAND&&DEEPLAND.on()?DEEPLAND.tier(x,y):0;let mood=null,cur=null,ai=0,lt=0;const KV=['kS','kA','kG','kR','kL','sh','hi','q2','q3','cb','lp'];
 function light(px,py,t){const k=(MOOD[BL().at(px,py)]||'field')+(dpT_(px,py)||'');if(L.zk!=='fld'){L.zk='fld';mood=null}const d=Math.min(.1,Math.max(0,t-lt));lt=t;if(k!==mood){const first=!mood;mood=k;const save=KV.map(n=>u[n].value.clone());use(E_[k]);cur=KV.map(n=>u[n].value.clone());ai=L.air_;if(first){L.ak=1;light.a=ai}else KV.forEach((n,i)=>u[n].value.copy(save[i]));const e=E_.field;u.q1.value.set(e.soft,e.hard,e.br,e.gr);u.kD.value.set(...e.dir).normalize()}
  const f=1-Math.exp(-d*1.6);KV.forEach((n,i)=>{if(n==='lp')u.lp.value.w+=(cur[i].w-u.lp.value.w)*f;else u[n].value.lerp(cur[i],f)});if(light.a!==ai){L.ak=Math.max(0,L.ak-d*1.4);if(!L.ak)light.a=ai}else L.ak=Math.min(1,L.ak+d*1.4);L.air_=light.a}
+/*GROUNDHALF*/const GB={on:window.matchMedia&&matchMedia('(pointer:coarse)').matches?1:0,S:[null,null],cut:.6,ft:18,fl:.6,i:1,lx:0,ly:0,dx:0,dy:0,n:0};L.gbSet=v=>{GB.on=v?1:0;GB.S[0]=GB.S[1]=null};L.gb=GB;
+// 위 띠(주인공이 선 곳)는 몸의 그림자를 새로 지은 바로 다음 장면에 그려, 그림자가 전보다 늦지 않다
+function bands(g,v,kg,X,Y,c){const m=H3.qvm,CW=g.canvas.width,CH=g.canvas.height,K=CW/v.w,hw=v.w/2,hh=v.h/2,cy=hh*2*GB.cut-hh,key=CW+','+CH+','+v.w+','+v.h+','+kg+','+(H3.yaw||0);
+ const sx=(x,y)=>m[0]*(x-X)+m[2]*(y-Y),sy=(x,y)=>m[1]*(x-X)+m[3]*(y-Y),px=sx(GB.lx,GB.ly),py=sy(GB.lx,GB.ly),big=Math.hypot(px,py)>60;GB.dx=big?0:-px;GB.dy=big?0:-py;GB.lx=X;GB.ly=Y;
+ // 스킬의 번쩍임이 크게 바뀐 장면은 두 띠를 함께 그려, 밝기가 띠마다 갈리지 않게 한다
+ let fl=0;for(const c of u.fc.value)fl+=c.x+c.y+c.z;const lit=L.shLast;GB.i=lit===undefined?1-GB.i:lit?0:1;
+ for(let b=0;b<2;b++){let q=GB.S[b];const need=[-hw,b?cy:-hh,hw,b?hh:cy+GB.ft];
+  if(b!==GB.i&&q&&q.key===key&&Math.abs(q.f-fl)<GB.fl){const x=sx(q.X,q.Y),y=sy(q.X,q.Y);if(q.a[0]+x<=need[0]+.01&&q.a[1]+y<=need[1]+.01&&q.a[2]+x>=need[2]-.01&&q.a[3]+y>=need[3]-.01)continue}
+  // 다음 장면에 밀어 쓸 여유: 움직이던 쪽으로만 넉넉히
+  const e=(d)=>2+Math.max(0,d)*1.5,a=[need[0]-e(-GB.dx),need[1]-e(-GB.dy),need[2]+e(GB.dx),need[3]+e(GB.dy)],w=Math.max(16,Math.round((a[2]-a[0])*kg)),h=Math.max(16,Math.round((a[3]-a[1])*kg));
+  if(!q){q=GB.S[b]={cv:GB['c'+b]||(GB['c'+b]=document.createElement('canvas'))};q.g=q.cv.getContext('2d')}if(q.cv.width<w||q.cv.height<h){q.cv.width=Math.max(q.cv.width,w+24);q.cv.height=Math.max(q.cv.height,h+24)}
+  fit(w,h);look.yaw=H3.yaw||0;look(v.w/U,v.h/U,c[0],c[1]);look.yaw=0;cam.left=a[0]/U;cam.right=a[2]/U;cam.top=-a[1]/U;cam.bottom=-a[3]/U;cam.updateProjectionMatrix();R.render(scene,cam);GB.n++;
+  const G=q.g;G.globalCompositeOperation='copy';G.drawImage(cv,0,H3._.H()-h,w,h,0,0,w,h);G.globalCompositeOperation='source-over';
+  q.key=key;q.f=fl;q.X=X;q.Y=Y;q.a=a;q.w=w;q.h=h;
+  // 위 띠의 맨 아랫자락을 옅게 지워 이음매를 감춘다. 밀어 쓸 여유의 끝에서 지우므로, 밀린 뒤에도 아래 띠가 없는 곳은 지워지지 않는다
+  if(!b){const f=GB.ft*kg,y1=h,y0=h-f,t=G.createLinearGradient(0,y0,0,y0+f);t.addColorStop(0,'#0000');t.addColorStop(1,'#000');G.globalCompositeOperation='destination-out';G.fillStyle=t;G.fillRect(0,y0,w,y1-y0);G.globalCompositeOperation='source-over'}}
+ g.save();g.setTransform(1,0,0,1,0,0);for(const b of[1,0]){const q=GB.S[b],x=sx(q.X,q.Y),y=sy(q.X,q.Y);g.drawImage(q.cv,0,0,q.w,q.h,(q.a[0]+x+hw)*K,(q.a[1]+y+hh)*K,(q.a[2]-q.a[0])*K,(q.a[3]-q.a[1])*K)}g.restore()}
 const FGQ=window.matchMedia&&matchMedia('(pointer:coarse)').matches?.82:1;L.field=(g,z,v,k,t,o)=>{if(!L.on||!BL()||!BL().field())return false;if(L.okTex&&!L.okTex())return false;const S=o.S,cu=H3.at(S,0)[0];
  // 보이는 네모에 닿는 조각
  const a=(v.w/2+v.h*.5/(H3.depth||.613))*.7072+24,X=v.x+v.w/2,Y=v.y+v.h/2,i0=Math.floor((X-a)/S),i1=Math.floor((X+a)/S),j0=Math.floor((Y-a)/S),j1=Math.floor((Y+a)/S),n=Math.max(4,Math.ceil((a+150)*2/S)+1),pc=!(H3.ql>0)&&window.matchMedia&&!matchMedia('(pointer:coarse)').matches,px=Math.min(pc?768:H3.ql>2?384:512,Math.floor(R.capabilities.maxTextureSize/n));
@@ -82,7 +99,7 @@ const FGQ=window.matchMedia&&matchMedia('(pointer:coarse)').matches?.82:1;L.fiel
  const E=o.crop?[H3.at(0,o.crop[1]*32),H3.at(o.crop[0]*32,v.GH)]:[H3.at(0,0),H3.at(v.GW,v.GH)];F_.fE.value.set(E[0][0],E[0][1],E[1][0],E[1][1]);
  const keep=[ground.material,ground.scale.clone(),ground.position.clone()],r=a*1.5/U*1.3;ground.material=gm;ground.scale.set(r*2,r*2,1);ground.position.set(c[0],0,c[1]);
  const vis=scene.children.map(o=>o.visible);for(const o of scene.children)if(!o.isLight)o.visible=false;ground.visible=blades.visible=rocksG.visible=sun.visible=true;if(window.FLIFE)FLIFE.plant(v);
- /*SHWARM*/const kg=FGQ*k*H3.q*(L.gq?L.gq():1),w=Math.max(16,Math.round(v.w*kg)),h=Math.max(16,Math.round(v.h*kg));fit(w,h);look.yaw=H3.yaw||0;look(v.w/U,v.h/U,c[0],c[1]);look.yaw=0;R.render(scene,cam);g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(cv,0,H3._.H()-h,w,h,0,0,g.canvas.width,g.canvas.height);g.restore();
+ /*SHWARM*/const kg=FGQ*k*H3.q*(L.gq?L.gq():1),w=Math.max(16,Math.round(v.w*kg)),h=Math.max(16,Math.round(v.h*kg));if(GB.on&&H3.qvm)bands(g,v,kg,X,Y,c);else{GB.S[0]=GB.S[1]=null;fit(w,h);look.yaw=H3.yaw||0;look(v.w/U,v.h/U,c[0],c[1]);look.yaw=0;R.render(scene,cam);g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(cv,0,H3._.H()-h,w,h,0,0,g.canvas.width,g.canvas.height);g.restore()}
  scene.children.forEach((o,i)=>{o.visible=vis[i]});ground.visible=blades.visible=rocksG.visible=false;if(window.FLIFE)FLIFE.hide();ground.material=keep[0];ground.scale.copy(keep[1]);ground.position.copy(keep[2]);return true};
 // 어미 두꺼비의 못: 솟는 물과 연잎을 새 칠의 밝기로 누른다. 켜고 끄면 index.html의 lkM이 옛것과 바꾼다
 {const d=H3._.defs['fd:pond'],PW=new TH.ShaderMaterial({uniforms:Object.assign({},u),vertexShader:`varying vec3 vW,vN,vC;varying vec2 vO;void main(){mat4 mm=modelMatrix;vC=color;vO=position.xz;vN=normalize(mat3(mm)*normal);vec4 w=mm*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`precision highp float;
