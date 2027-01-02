@@ -1828,6 +1828,16 @@ def('gc.hold',.95,.62,K=>{for(let k=0;k<24;k++){const u=k/24,t=.03+u*.82,g=.35+u
 def('gc.old',.95,.78,K=>{[0,.42].forEach((t,k)=>{thump(K,t,88+k*12,1+k*.4,1.3);K.n({t,f:[240+k*60,620+k*160,300],q:1.8,a:.14,d:.16,g:1.9+k*.6});flameUp(K,t+.03,.25,.5+k*.3)});K.n({t:.5,f:[420,1900],q:1.2,a:.36,d:.03,g:1.5});for(let k=0;k<5;k++)tick(K,.6+k*.055,.5+k*.15)},.1);
 def('gc.oldup',1.3,.96,K=>{thump(K,0,96,1.7,1.7);slab(K,.003,230,1.6);crack(K,.002,1200,.12,1.4,10);flameUp(K,.01,.4,1.1);K.n({t:0,f:[900,2600,700],q:.9,a:.02,d:.22,g:1.5});debris(K,.1,.6,14,1000,.7);low(K,0,48,.25,.5)},.25);
 /*R84E*/
+// ── 83차 ── 11·12층 보스가 나타나고 앉는 소리. 죽는 것이 아니라 앉는 것이라 무너지는 소리 없이 조용히 맺는다. 때는 디자인3팀 bossact12
+// 바르단: 길에 앉아 있다가 옷자락을 추스르고 일어서 지팡이로 쿵(.96, 종은 이어지는 포효가 울린다) / 털썩 앉고(.50) 지팡이의 종이 저 혼자 잦아든 뒤 긴 숨
+const bsBel=(K,t,g,d)=>{const f=698.4;[[1,1,1],[1.19,.4,.6],[2.01,.5,.4]].forEach(([m,v,k])=>K.o({t,f:f*m,a:.0015,d:d*k,g:g*v*.3,r:.6}));K.n({t,f:2400,q:2,a:.0006,d:.012,g:g*.9})};
+def('bb.11',1.9,.8,K=>{cloth(K,.12,.34,1.7);creak(K,.22,300,12,1.7);body(K,.34,170,.06,1);debris(K,.3,.3,7,1400,.5);bsBel(K,.3,.35,.25);bsBel(K,.52,.45,.3);cloth(K,.5,.2,.8);K.n({t:.68,f:[500,1400],q:1,a:.25,d:.03,g:1.4});bsHit(K,.96,92,1.3);ringy(K,.96,[430,790,1330],9,.06,1.2);slab(K,.964,250,.9);debris(K,.99,.4,12,1000,.6)},.5);
+def('sm.bd11',4.2,.72,K=>{tick(K,0,.7);body(K,0,135,.1,1.3);voice(K,{t:.03,f:[118,128,92],d:.34,v:'oa',z:1.42,g:.34,b:1.6,r:.5});bsBel(K,.06,.7,.3);bsBel(K,.17,.5,.25);cloth(K,.24,.24,1);const t=.5;body(K,t,112,.16,2.3);low(K,t,54,.24,.9);K.n({t,w:'lowpass',f:[1100,240],a:.003,d:.2,g:2});cloth(K,t+.02,.18,1);debris(K,t+.03,.4,10,1000,.5);
+ bsBel(K,.56,.8,.5);bsBel(K,.8,.5,.5);bsBel(K,1.16,.32,.6);K.n({t:1.0,f:[380,620,300],q:1.4,a:.35,d:.9,g:1.3,r:.5});voice(K,{t:1.2,f:[104,98,78],d:.9,v:'ou',z:1.42,g:.16,b:2.6,a:.2,s:.7,r:.7});staffBell(K,2.15,.34,1.6)},1.8);
+// 세필: 종이학이 날갯짓 셋으로 내려와 접히고(.62) 펼쳐짐(.90) / 붓이 딱 부러지고(.16) 붓머리가 구르고(.52) 주저앉음(.62), 낱장 셋이 내려앉는다
+def('bb.12',1.7,.8,K=>{[0,.2,.4].forEach((t,k)=>{pcrisp(K,t,.11,8,1500+k*200,2700,1.6,.5-k*.4,.1-k*.1);K.n({t,f:[350,900,300],q:1,a:.05,d:.1,g:2.4,p:.5-k*.25})});[.62,.69,.755,.81].forEach((t,k)=>crease(K,t,.8+k*.15,1400+k*220,k%2?.3:-.3));pcrisp(K,.8,.12,12,1200,3600,1);const t=.9;crease(K,t,2.2,760);body(K,t,178,.11,1.7);K.n({t,f:[2400,600],q:.8,a:.002,d:.16,g:2,r:.3});pcrisp(K,t+.03,.5,18,3400,1700,.6,-.6,.6)},.5);
+def('sm.bd12',4.2,.7,K=>{tick(K,0,.8);body(K,0,150,.08,1.1);const t=.16;K.n({t,f:1250,q:1.3,a:.0005,d:.03,g:3});ringy(K,t,[620,1180,2050],7,.05,1.8);crack(K,t,2300,.05,1.2,7);K.n({t:.2,f:[900,2000,700],q:1.8,a:.14,d:.16,g:.9,p:.5});[.52,.6,.655,.69].forEach((x,k)=>{ringy(K,x,[760+k*30,1420],8,.03,1-k*.22);K.n({t:x,f:2100,q:2,a:.0005,d:.012,g:.9-k*.2,p:.45})});
+ body(K,.62,118,.13,1.9);K.n({t:.62,w:'lowpass',f:[1200,260],a:.004,d:.18,g:1.6});cloth(K,.62,.2,1);pcrisp(K,.66,.35,12,2600,1500,.6,-.4,.4);voice(K,{t:.84,f:[150,138,110],d:.7,v:'ou',z:1.12,g:.13,b:2.6,a:.15,s:.6,r:.7});[1.35,1.95,2.7].forEach((x,k)=>{const p=[-.6,.5,-.1][k],v=1-k*.2;for(let j=0;j<3;j++)K.n({t:x-.42+j*.14,f:[700,1500,800],q:1.5,a:.05,d:.07,g:.8*v,p:p*(1-j*.2)});crease(K,x,.55*v,1900,p);pcrisp(K,x,.1,5,2300,3000,.4*v,p,p)});warmBell(K,2.75,hz(midi('a4')),1.1,.22)},1.5);
 const WHO={bella:[.88,225,0,.085],gordon:[1.12,92,.3,.12],shaman:[1.02,128,.55,.1],maren:[.86,238,0,.095],torby:[.6,360,.15,.07],kaira:[.92,185,0,.09],iren:[.9,205,0,.11],noa:[1,140,.1,.12],first:[1.02,112,.1,.13],me:[1,130,0,.09],isla:[.94,172,.22,.125],mio:[.6,335,0,.075],mio2:[.6,335,0,.085],somni:[.86,212,.4,.135],duna:[.64,292,0,.08],bardan:[1.38,80,.35,.155],
 // 12층 종이 사람
 bandi:[.9,214,0,.098,'p'],six:[.6,318,.1,.068,'p'],dure:[1.1,112,.28,.14,'p'],umb:[.84,252,0,.08,'p'],
@@ -2375,8 +2385,8 @@ let u3R=null;function ult3(k,o={}){if(k==='warm'){warm(Object.keys(S).filter(n=>
 // 1~10층 보스의 몸짓 소리(70차). bossOut(층, 혼석의 장면이 이어지는가) 쓰러진 때, bossIn(층) 화면에 들어온 때, bossIn(0) 몸짓이 끊긴 때. 맡은 층이면 true
 let bdR=null,bdT=-9,bbR=null,bbT=-9,bbF=0;
 // 깨어나는 포효가 나타나는 몸짓과 겹치면, 몸짓이 입을 벌리는 때로 미룬다
-const bbA=[0,.84,.8,.84,.95,.84,.84,.84,.44,.58,.86],bbW=(n,o)=>{const d=ctx?bbT+bbA[bbF]-ctx.currentTime:0;return bbR&&d>.02&&n.startsWith('roar.')?{...o,at:(o.at||0)+d}:o};
-function bossOut(f,soul){if(!S['sm.bd'+f])return false;bossIn(0);bdT=ctx?ctx.currentTime:0;bdR=cue('sm.bd'+f);if(!soul&&f!==10)p('bosskill.b',{at:1.65,late:1});return true}
+const bbA=[0,.84,.8,.84,.95,.84,.84,.84,.44,.58,.86,.94,.88],bbW=(n,o)=>{const d=ctx?bbT+bbA[bbF]-ctx.currentTime:0;return bbR&&d>.02&&n.startsWith('roar.')?{...o,at:(o.at||0)+d}:o};
+function bossOut(f,soul){if(!S['sm.bd'+f])return false;bossIn(0);bdT=ctx?ctx.currentTime:0;bdR=cue('sm.bd'+f);if(!soul&&!(f>9&&f<13))p('bosskill.b',{at:1.65,late:1});return true}
 function bossIn(f){if(!f){if(bbR)bbR.stop(.05);bbR=null;return true}if(!S['bb.'+f])return false;bbR=cue('bb.'+f);bbF=f;bbT=ctx?ctx.currentTime:-9;return true}
 // 들판 세 몬스터의 짓(73차): split 슬라임이 갈라짐 · leap 늑대가 뜀 · bite 늑대가 묾 · spit 두꺼비가 뱉음 · drop 독이 떨어짐. 여럿이 겹치면 성기게, 멀면 작게
 let faI=0;function foeDo(k,o={}){if(k==='warm'){warm(Object.keys(S).filter(n=>n.startsWith('fa.')));return true}const two=k==='leap'||k==='bite'||k==='turn',n='fa.'+k+(two?faI++%2:'');if(!S[n])return false;const t=ctx?ctx.currentTime:0;if(t&&t-(faL[k]??-9)<(k==='leap'?.16:.08))return true;faL[k]=t;p(n,{k:.95+Math.random()*.1,late:k==='split'?.08:.15,gap:.05,...o});return true}const faL={};

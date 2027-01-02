@@ -69,8 +69,27 @@ ACT['종말의 군주']={T:1.15,die:(m,e,s)=>{const j=ease(u(e,0,.14))*(1-u(e,.1
   m.R.s.rotation.set(lerp(m.R.s.rotation.x,N?-1.25:-2.15,r)+.04*sin(e*50)*r*(1-c)+1.15*c,0,lerp(m.R.s.rotation.z,N?-.08:-.42,r));m.R.f.rotation.set(lerp(m.R.f.rotation.x,-.06,r),0,0);m.up.rotation.x+=.14*r+.25*c;m.body.position.y-=.16*c;
   const o=1.08;fly(m,[{j:m.wp,c:[0,.6,0],to:[-.80,.05,-.10],r:[1.53,-.6,0],t:[.14,.44],h:.06,b:.04,out:o},...m.w.map(w=>({j:w.s,c:[w.k*.2,0,-.1],out:.90})),{j:m.legs[0],c:[0,-.3,0],out:o},{j:m.legs[1],c:[0,-.3,0],out:o},{j:m.up,c:[0,.25,0],out:o+.02},{j:m.head,c:[0,.05,0],out:o+.04},{j:m.L.s,c:[0,-.3,0],out:o},{j:m.R.s,c:[0,-.55,0],out:1.19}],e)},
  born:(m,v,s)=>{const k=1-ease(u(v,.14,.52)),d=ease(u(v,.40,.70)),h=ease(u(v,.66,.78))*(1-u(v,.90,1));m.root.rotation.y=ang(PI,s.dir,d);knee(m,k);fold(m,1-ease(u(v,.50,.74)),1.0,-.42);for(const w of m.w){w.s.rotation.z+=.42*h*w.k;w.f.rotation.z+=.25*h*w.k}m.up.rotation.x-=.18*h;m.head.rotation.x-=.25*h;m.R.s.rotation.x-=.9*h;m.L.s.rotation.z+=.7*h}};
+// ── 11층 천막촌의 목자 바르단 ── 이야기: 쓰러진 것이 아니라 앉은 것이다, 삼백 년 만에. 털썩 앉아 다친 하얀 팔을 들여다본다. 사라지지 않고 방을 나갈 때까지 앉아 있다
+// 나타날 때는 길에 앉아 있던 자가 지팡이를 짚고 일어서, 땅을 한 번 쿵 두드린다
+const mixR=(o,x,y,z,k)=>o.rotation.set(lerp(o.rotation.x,x,k),lerp(o.rotation.y,y||0,k),lerp(o.rotation.z,z||0,k));
+const bdSit=(m,k,t)=>{m.body.position.y=lerp(m.body.position.y,-m.y0-.50,k);m.legs.forEach((l,i)=>mixR(l,-1.45,0,(i?1:-1)*.28,k));mixR(m.up,.14+sin(t*1.4)*.02,0,0,k);mixR(m.skirt,0,0,0,k);m.skirt.scale.set(lerp(1,1.12,k),lerp(1,.42,k),lerp(1,1.25,k));mixR(m.R.s,-.7,0,-.35,k);mixR(m.R.f,-.8,0,0,k);mixR(m.wp,1.5,0,.1,k);mixR(m.L.s,-.5,0,.25,k);mixR(m.L.f,-.9,0,0,k);mixR(m.head,.05,0,0,k);if(m.cape)m.cape.scale.y=lerp(1,.6,k)};
+const bells=(m,a,t)=>m.bl.forEach((g,i)=>{g.rotation.x+=a*sin(t*30-i*.6);g.rotation.z+=a*.4*sin(t*26+i)});
+ACT['천막촌의 목자 바르단']={T:1.3,HOLD:1,die:(m,e,s)=>{const j=ease(u(e,0,.14))*(1-u(e,.16,.34)),f=u(e,.22,.50),g=f*f,q=sin(u(e,.50,.68)*PI),l=ease(u(e,.95,1.50)),w=1-ease(u(e,.5,1.5));m.up.rotation.x-=.34*j;m.head.rotation.x-=.30*j;bdSit(m,g,s.time);m.body.position.y+=.07*q;m.up.rotation.x+=.16*q;m.head.rotation.x+=.22*q;m.hat.rotation.z+=.10*q;bells(m,.9*(1-u(e,.5,1.3))*u(e,.05,.2),e);
+  // 하얀 팔을 들어 들여다본다. 번졌던 흰빛은 팔로 물러난다
+  mixR(m.L.s,-1.12+.02*sin(s.time*1.6),0,-.10,l);mixR(m.L.f,-1.25,0,0,l);m.head.rotation.x+=.20*l;m.head.rotation.y=lerp(m.head.rotation.y,-.34,l);zs(m.wh,w);zs(m.wf,w);zs(m.hw,w);m.fl.forEach(g=>zs(g,1-.9*l))},
+ born:(m,v,s)=>{const k=1-ease(u(v,.16,.56)),r=ease(u(v,.46,.66))*(1-u(v,.66,.74)),d=sin(u(v,.74,.94)*PI);bdSit(m,k,s.time);m.head.rotation.x+=.35*(1-u(v,.04,.20));m.up.rotation.x+=.30*sin(u(v,.14,.5)*PI)-.16*r+.10*d;m.R.s.rotation.x-=.75*r;m.wp.rotation.x+=.55*r;m.body.position.y-=.05*d;bells(m,.9*d+.25*sin(u(v,.2,.6)*PI),v)}};
+// ── 12층 마지막 필경사 세필 ── 이야기: 붓이 부러지고, 주저앉아 서둘러 그린 제 손을 본다. 죽지 않고 그 자리에 앉아 있는다(이야기 속 사람으로 이어진다)
+// 나타날 때는 종이학으로 날아 내려와, 펼쳐지며 사람이 된다
+const spSit=(m,k,t)=>{const d=.80*k;m.body.position.y=lerp(m.body.position.y,0,k);m.b.position.y-=d;m.sk.position.y=.02+d;m.sk.scale.y*=1-d/1.66;m.sk.scale.x*=1+.14*k;m.sk.scale.z*=1+.14*k;mixR(m.up,.10+.02*sin(t*1.5),0,0,k);mixR(m.R.s,-.42,0,.16,k);mixR(m.R.f,-.85,0,0,k);mixR(m.wp,2.55,0,-.9,k);mixR(m.L.s,-1.18+.02*sin(t*1.5),0,.10,k);mixR(m.L.f,-1.05,0,0,k);mixR(m.head,.34,-.26,0,k);
+  // 낱장은 바닥에 내려앉는다
+  m.pg.forEach((g,i)=>{const a=i/7*6.283+.4,r=1.15+.35*((i*5)%7)/7,x=u(k,.04*i,.5+.07*i),y=x*x;g.position.set(lerp(g.position.x,sin(a)*r,y),lerp(g.position.y,.03,y),lerp(g.position.z,cos(a)*r,y));mixR(g,PI/2,0,a*1.7,y)})};
+const broke=(m,e)=>{fly(m,[{j:m.tp.parent,c:[0,-.5,0],to:[-1.35,.24,1.0],r:[1.5,0,-.9],t:[.16,.52],h:.55,b:.10}],e);for(const g of m.dp)zs(g,.01)};
+ACT['마지막 필경사 세필']={T:1.3,HOLD:1,die:(m,e,s)=>{const j=ease(u(e,0,.14))*(1-u(e,.16,.34)),f=ease(u(e,.24,.62)),q=sin(u(e,.58,.78)*PI);m.up.rotation.x-=.38*j;m.head.rotation.x-=.3*j;mixR(m.R.s,-1.45,0,.55,j);mixR(m.L.s,-1.1,0,-.9,j);spSit(m,f,s.time);m.up.rotation.x+=.12*q;m.head.rotation.x+=.14*q;m.sk.scale.y*=1-.06*q;broke(m,e)},
+ sit:(m,s)=>{spSit(m,1,s.time);broke(m,9)},
+ pre:v=>v<.72?{act:'jump',wind:v<.48?1:Math.max(.002,1-(v-.48)/.24),swing:0}:null,
+ born:(m,v,s)=>{const f=1-ease(u(v,0,.50)),h=sin(u(v,.70,1)*PI);if(v<.72){m.cr.position.y+=1.5*f;m.cr.position.z-=1.5*f;m.cr.position.x+=.7*f;m.cr.rotation.z=-.35*f;if(v<.5){const q=sin(v*34);m.cw[0].rotation.z=-(.3+.6*q);m.cw[1].rotation.z=.3+.6*q}}mixR(m.R.s,-1.9,0,.9,h);mixR(m.L.s,-.9,0,-1.0,h);m.up.rotation.x-=.16*h;m.pg.forEach((g,i)=>{const k=1-ease(u(v,.45,.85));g.position.multiplyScalar(1-.75*k);g.position.y+=.9*k;zs(g,1-.9*k)})}};
 // 깨어나는 고리와 흔들림이 터질 때(나타남의 초): 입을 벌리거나, 눈을 뜨거나, 혼불이 붙는 순간
-for(const[n,v]of Object.entries({'1층 수호자 강철 골렘':.80,'수정 어미거미':.83,'썩은 뿌리 군주':.90,'심해의 파수장':.90,'잿불 거룡':.82,'모래 무덤의 왕':.80,'폭풍의 그리핀':.84,'목 없는 기사단장':.40,'심연의 눈':.56,'종말의 군주':.84}))if(ACT[n])ACT[n].R=v;
-for(const n in ACT){const r=M.reg[n];if(!r){delete ACT[n];continue}const p0=r.n.pose;r.n.pose=(m,s)=>{back(m);if(s.die===undefined&&s.born===undefined)return p0(m,s);keep(m);p0(m,s);m.__bd=1;if(s.die!==undefined)ACT[n].die(m,s.die,s);else ACT[n].born(m,s.born,s)}}
+for(const[n,v]of Object.entries({'1층 수호자 강철 골렘':.80,'수정 어미거미':.83,'썩은 뿌리 군주':.90,'심해의 파수장':.90,'잿불 거룡':.82,'모래 무덤의 왕':.80,'폭풍의 그리핀':.84,'목 없는 기사단장':.40,'심연의 눈':.56,'종말의 군주':.84,'천막촌의 목자 바르단':.96,'마지막 필경사 세필':.90}))if(ACT[n])ACT[n].R=v;
+for(const n in ACT){const r=M.reg[n];if(!r){delete ACT[n];continue}const p0=r.n.pose;r.n.pose=(m,s)=>{back(m);const A=ACT[n];if(s.die===undefined&&s.born===undefined&&!(s.sit&&A.sit))return p0(m,s);keep(m);const q=s.born!==undefined&&A.pre&&A.pre(s.born);p0(m,q?Object.assign({},s,q):s);m.__bd=1;if(s.die===undefined&&s.born===undefined)A.sit(m,s);else if(s.die!==undefined)ACT[n].die(m,s.die,s);else ACT[n].born(m,s.born,s)}}
 M.use(M.on);
-return{ACT,DT:1.5,has:n=>!!(ACT[n]&&window.H3._.defs[n].pose===M.reg[n].n.pose)}})();
+return{ACT,DT:1.5,dt:n=>ACT[n].HOLD?1e6:1.5,has:n=>!!(ACT[n]&&window.H3._.defs[n].pose===M.reg[n].n.pose)}})();
