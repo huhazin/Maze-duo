@@ -1,12 +1,18 @@
 // 몬스터 새 생김새의 도구(디자인3팀). H3, K4, mobdetail 뒤에 읽는다. 이름과 크기, 움직임의 뜻(웅크림 wind, 때림 swing, 돌진 dash)은 그대로다
 window.MK=(()=>{'use strict';const H3=window.H3,K=window.K4;if(!H3||!H3.ok||!K)return null;
-const{TH,PI,add,G,S,mat,ball,cyl,cone,torus,limb,horn,mix,lock}=K,sin=Math.sin,cos=Math.cos,M={old:{}};
+const{TH,PI,G,S,mat,limb,horn,mix,lock}=K,
+// 가볍게: 폰에서 한 점 안팎인 자리까지 잘게 나누지 않는다. C0는 몸에서 면 하나의 크기. 아주 작은 조각(.032 안쪽)에는 테두리를 두르지 않는다. window.MKFINE=1이면 예전처럼 곱게
+C0=window.MKFINE?0:window.MKC||.11,nz=(n,r,lo)=>C0&&n?Math.max(lo,Math.min(n,Math.ceil(r*6.283/C0))):n,ball=(r,w,h)=>K.ball(r,nz(w,r,5),nz(h,r*.62,4)),cyl=(a,b,h,n,...z)=>K.cyl(a,b,h,nz(n,Math.max(a,b),4),...z),cone=(r,h,n,...z)=>K.cone(r,h,nz(n,r,4),...z),torus=(r,t,a)=>C0?new TH.TorusGeometry(r,t,nz(6,t*1.4,3),Math.max(5,Math.min(20,Math.ceil(r*(a||6.283)/C0*1.15))),a||PI*2):K.torus(r,t,a),
+add=(to,g,c,p,o)=>{if(C0&&!(o&&o.noLine)&&g&&g.attributes&&g.attributes.position){if(!g.boundingSphere)g.computeBoundingSphere();const z=o&&o.s,k=z?(Array.isArray(z)?Math.max(...z.map(Math.abs)):z):1;if(g.boundingSphere.radius*k<.032)o=Object.assign({},o,{noLine:true})}return K.add(to,g,c,p,o)},sin=Math.sin,cos=Math.cos,M={old:{}};
 const V=(x,y,z)=>new TH.Vector3(x,y,z),CL=c=>new TH.Color(c),cl=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
 let sd=7;const rn=M.rn=(a=1,b)=>{sd=sd*16807%2147483647;const q=sd/2147483647;return b===undefined?q*a:a+(b-a)*q};M.seed=n=>{sd=n*7919+13};
 const geo=(P,C,I)=>{const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(P,3));g.setAttribute('color',new TH.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();return g};
 // 살 붙은 몸: 등뼈를 따라 단면을 잇는다. 점 [x,y,z, 반너비, 반높이]. 등(c)에서 배(b)로 빛깔이 넘어간다. o.lump 울퉁불퉁
-M.hull=(pts,o)=>{const n=o.n||12,seg=o.seg||pts.length*3,cu=new TH.CatmullRomCurve3(pts.map(p=>V(p[0],p[1],p[2])),false,'catmullrom',.5),w=new TH.CatmullRomCurve3(pts.map(p=>V(p[3],p[4],p[5]||0)),false,'catmullrom',.5),P=[],C=[],I=[],up0=V(...(o.up||[0,1,0])),R=[];
+M.hull=(pts,o)=>{let n=o.n||12,seg=o.seg||pts.length*3;const cu=new TH.CatmullRomCurve3(pts.map(p=>V(p[0],p[1],p[2])),false,'catmullrom',.5),w=new TH.CatmullRomCurve3(pts.map(p=>V(p[3],p[4],p[5]||0)),false,'catmullrom',.5),P=[],C=[],I=[],up0=V(...(o.up||[0,1,0])),R=[];
  const top=CL(o.c),bel=CL(o.b===undefined?o.c:o.b),q=new TH.Color();
+ if(C0&&!o.fine){let r=0;for(const p of pts)r=Math.max(r,Math.abs(p[3]),Math.abs(p[4]));n=Math.max(Math.min(n,5),nz(n,r,5));const N=o.n||12,Z=seg;seg=Math.max(Math.min(seg,pts.length-1),Math.min(seg,Math.ceil(cu.getLength()/(C0*.9))));
+  // 줄무늬처럼 빛깔이 자주 바뀌는 곳은 무늬가 뭉개지지 않을 만큼 남긴다
+  if(o.f){const k=sd,q=new TH.Color(),cnt=(m,F)=>{let l=null,d=0,c=0;for(let i=0;i<=m;i++){q.copy(top).lerp(bel,.3);F(i/m);const v=q.r+q.g*1.6+q.b*.7;if(l!==null){const e=v-l;if(Math.abs(e)>.10){if(Math.sign(e)!==d)c++;d=Math.sign(e);l=v}}else l=v}return c};let ct=0,ca=0;for(const a of[0,.9,-2])ct=Math.max(ct,cnt(Z,t=>o.f(q,t,a,cos(a))));for(const t of[.3,.6])ca=Math.max(ca,cnt(N,u=>{const a=u*6.2831;o.f(q,t,a,cos(a))}));sd=k;if(ct>2)seg=Math.max(seg,Math.min(Z,ct*2+1));if(ca>3)n=Math.max(n,Math.min(N,ca*2+1))}}
  for(let i=0;i<=seg;i++){const t=i/seg,p=cu.getPoint(t),T=cu.getTangent(t),s=up0.clone().cross(T).normalize(),u=T.clone().cross(s).normalize(),r=w.getPoint(t);R.push({p,T,s,u,w:Math.max(.004,r.x),h:Math.max(.004,r.y)});
   for(let j=0;j<n;j++){const a=j/n*PI*2,k=1+(o.lump||0)*sin(i*2.3+j*3.1+j*j)*.5,x=sin(a),y=cos(a),e=o.e||1,X=Math.sign(x)*Math.abs(x)**e*r.x*k,Y=Math.sign(y)*Math.abs(y)**e*r.y*k;P.push(p.x+s.x*X+u.x*Y,p.y+s.y*X+u.y*Y,p.z+s.z*X+u.z*Y);
    q.copy(bel).lerp(top,cl((y+(o.bl||.35))*1.3,0,1));if(o.f)o.f(q,t,a,y);C.push(q.r,q.g,q.b)}}
