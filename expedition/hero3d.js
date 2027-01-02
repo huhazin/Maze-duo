@@ -320,7 +320,7 @@ const defs = {}, pool = {};
 H3.def = (name, build, pose, scale, fine, trail) => { defs[name] = { build, pose, scale: scale || 1, fine, trail }; }; // trail: 잔상을 남길 [부위, 안쪽 점, 끝 점] 목록
 H3.has = name => !!defs[name];
 function cloneModel(m) {
-  const from = [], to = []; m.root.traverse(o => from.push(o)); const root = m.root.clone(); root.traverse(o => to.push(o));
+  const from = [], to = []; m.root.traverse(o => from.push(o)); const root = m.root.clone(); root.rotation.set(0, 0, 0); root.traverse(o => to.push(o));
   const map = v => v && v.isObject3D ? to[from.indexOf(v)] || v :/*멈춤 방지*/  Array.isArray(v) ? v.map(map) : v && v.constructor === Object ? Object.fromEntries(Object.entries(v).map(([k, q]) => [k, map(q)])) : v;
   return map(Object.assign({}, m));
 }
