@@ -454,6 +454,9 @@ H3.frame = (g, v, k, ents) => { SL.length = 0;
   const c = H3.at(v.x + v.w / 2, v.y + v.h / 2); look.yaw = H3.yaw || 0; look(v.w / U, v.h / U, c[0], c[1]); look.yaw = 0; if (H3.cut && H3.yaw) { const q = H3.at(H3.cut[0], H3.cut[1]); cam.updateMatrixWorld(); cutV.set(q[0], 1.1, q[1]).project(cam); CUT.uCut.value.set((cutV.x + 1) / 2 * w, (cutV.y + 1) / 2 * h, (cutV.z + 1) / 2 - .002, 50 * k * H3.q); } else CUT.uCut.value.w = 0; R.render(scene, cam); if (H3.yaw && SL.length) sil();
   g.drawImage(cv, 0, H - h, w, h, v.x, v.y, v.w, v.h);
 };
+/*SHWARM*/const wmG = { drawImage() { }, save() { }, restore() { } }, frame0 = H3.frame;
+// 모형을 작은 그림 한 장에 실제로 그려, 처음 보일 때 지을 것을 미리 짓는다. 화면에는 옮기지 않는다
+H3.prime = (x, y, L) => { const E = L.filter(e => defs[e.kind]).map(e => Object.assign({ x, y, s: 1, dir: 0, walk: 0, time: 0, wind: 0, swing: 0, big: 60 }, e)); for (let i = 0; i < E.length; i += 12) H3._.R.shadowMap.needsUpdate = true, frame0(wmG, { x: x - 200, y: y - 200, w: 400, h: 400, bare: 1 }, .12, E.slice(i, i + 12)); };
 // 인벤토리 인형처럼 모형 하나만 그린다. x·y: 발밑, h: 그릴 크기
 H3.solo = (g, name, s, x, y, h) => {
   for (const q of trails) q.visible = false;
