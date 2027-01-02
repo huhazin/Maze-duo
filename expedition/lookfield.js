@@ -32,7 +32,9 @@ const BL=()=>window.BIGLAND,gw=()=>BL().W*2+1,gh=()=>BL().H*2+1;
 // 돌바닥(선착장과 섬의 다리): [왼쪽, 오른쪽, 반폭, 빈틈없는 곳의 왼쪽, 오른쪽]
 const DK={pier:[-236,74,54,-186,70],arch:[30,178,42,34,128]};
 // 땅 좌표 16마다의 한 점: [빛깔 셋, 길, 물, 원래 그림을 남길 곳]
-function at(i,j,o){const B=BL(),F=B.field(),w=gw(),h=gh();i=i<0?0:i>=w?w-1:i;j=j<0?0:j>=h?h-1:j;const k=j*w+i,t=F.tone[k],m=.94+.12*ss(.34,.62,t),D=F.road[k],l=F.lake[k],mud=F.mud[k];
+/*FIELDLAG*/let aC=null,aK=null,aF=null;
+function at(i,j,o){const F=BL().field(),w=gw(),h=gh(),n=w*h,k=(j<0?0:j>=h?h-1:j)*w+(i<0?0:i>=w?w-1:i);if(aF!==F||aK.length!==n){aF=F;aK=new Uint8Array(n);aC=new Float32Array(n*7)}const c=k*7;if(!aK[k]){at0(i,j,o);for(let e=0;e<7;e++)aC[c+e]=o[e];aK[k]=1}for(let e=0;e<7;e++)o[e]=aC[c+e];return o}
+function at0(i,j,o){const B=BL(),F=B.field(),w=gw(),h=gh();i=i<0?0:i>=w?w-1:i;j=j<0?0:j>=h?h-1:j;const k=j*w+i,t=F.tone[k],m=.94+.12*ss(.34,.62,t),D=F.road[k],l=F.lake[k],mud=F.mud[k];
  let r=F.r[k]*m,g=F.g[k]*m,b=F.b[k]*m;const pa=ss(9,-9,D);r+=(F.pr[k]-r)*pa;g+=(F.pg[k]-g)*pa;b+=(F.pb[k]-b)*pa;
  const sh=ss(-30,-12,l);if(sh){r+=(206-96*mud-r)*sh;g+=(184-78*mud-g)*sh;b+=(132-62*mud-b)*sh}
  const wa=ss(-9,9,l);if(wa){const d=ss(4,70,l),R=(120-84*d)*(1-mud)+(104-40*d)*mud,G=(206-70*d)*(1-mud)+(142-44*d)*mud,B2=(204-32*d)*(1-mud)+(104-28*d)*mud;r+=(R-r)*wa;g+=(G-g)*wa;b+=(B2-b)*wa}
@@ -51,9 +53,9 @@ function step(cnt){const{i,j,S,f}=job;B.gm.value=tm;B.gc.value=tc;B.gf.value=f||
  const was=R.getRenderTarget(),e=R.shadowMap.enabled,ac=R.autoClear,a=((i%N)+N)%N,b=((j%N)+N)%N;R.shadowMap.enabled=false;R.autoClear=false;for(;cnt--&&job.n<4;job.n++){const q=job.n>>1,h=job.n&1,T=rt[q],H2=PX>>1;bs.m_.material=bm[q];T.viewport.set(a*PX,b*PX,PX,PX);T.scissor.set(a*PX,b*PX+h*H2,PX,H2);T.scissorTest=true;R.setRenderTarget(T);R.render(bs,bc)}R.setRenderTarget(was);R.shadowMap.enabled=e;R.autoClear=ac;if(job.n>3){sl[b*N+a]=[i,j,job.c];drop()}}
 // ── 나를 둘러싼 창: 정지 그림자와 풀의 빛깔 ──
 const WT=64;let win=null,wt=null,wc=0;const WA=new Uint8Array(128*128*4);
-function window_(px,py,t,hot){const cx=Math.round(px/128)*4-WT/2,cy=Math.round(py/128)*4-WT/2;let n=0;for(const c of H3._.chunks.keys())n++;const far=!win||Math.abs(px/32-win.t[0]-WT/2)>11||Math.abs(py/32-win.t[1]-WT/2)>11,newer=win&&win.ids!==ids()&&t-wc>.6&&!hot;if(!far&&!newer)return;
+function window_(px,py,t,hot){const cx=Math.round(px/128)*4-WT/2,cy=Math.round(py/128)*4-WT/2;let n=0;for(const c of H3._.chunks.keys())n++;const far=!win||Math.abs(px/32-win.t[0]-WT/2)>11||Math.abs(py/32-win.t[1]-WT/2)>11,newer=win&&win.ids!==ids()&&t-wc>1.6&&!hot&&!(L.shading&&L.shading());if(!far&&!newer)return;
  if(far){const o=H3.at(cx*32,cy*32),s=H3.at(WT*32,0)[0];win={t:[cx,cy],o,sz:[s,s]};for(let y=0;y<128;y++)for(let x=0;x<128;x++){at(cx*2+x,cy*2+y,tmp);const k=((127-y)*128+x)*4;WA[k]=tmp[0];WA[k+1]=tmp[1];WA[k+2]=tmp[2];WA[k+3]=255}if(!wt)wt=tex(WA,128,128);wt.needsUpdate=true}
- wc=t;win.ids=ids();win.key={};const S=new Set(H3._.chunks.values());win.own=o=>S.has(o)}
+ wc=t;win.ids=ids();win.key={};win.slow=!far;const S=new Set(H3._.chunks.values());win.own=o=>S.has(o)}
 const ids=()=>[...H3._.chunks.keys()].join();
 // ── 풀과 돌 ──
 let pk='';const o3=new TH.Object3D();

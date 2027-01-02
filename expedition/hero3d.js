@@ -17,6 +17,7 @@ try {
 } catch (e) { return H3; }
 R.setClearColor(0, 0); R.setPixelRatio(1); R.setScissorTest(true);
 const scene = new TH.Scene(), cam = new TH.OrthographicCamera(-1, 1, 1, -1, 0.1, 160);
+/*FIELDLAG2*/{ const U0 = TH.Object3D.prototype.updateMatrixWorld, up = (o, f) => { if (!o.visible) { o.matrixWorldNeedsUpdate = true; return; } if (o.updateMatrixWorld !== U0) { o.updateMatrixWorld(f); return; } if (o.matrixAutoUpdate) o.updateMatrix(); if (o.matrixWorldNeedsUpdate || f) { if (o.parent === null) o.matrixWorld.copy(o.matrix); else o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); o.matrixWorldNeedsUpdate = false; f = true; } const c = o.children; for (let i = 0; i < c.length; i++) up(c[i], f); }; scene.updateMatrixWorld = f => { const c = scene.children; for (let i = 0; i < c.length; i++) up(c[i], f); }; }
 const hemi = new TH.HemisphereLight(0xfff4e0, 0x4a3c5c, 0.5); scene.add(hemi); let bounce0 = c => { hemi.groundColor.set(0x4a3c5c); hemi.intensity = .5; if (c) { hemi.groundColor.lerp(new TH.Color(c[0] / 255, c[1] / 255, c[2] / 255), .8); hemi.intensity = .66; } };
 const sun = new TH.DirectionalLight(0xffedd0, 0.56); sun.position.set(-4, 7, 5); scene.add(sun);
 const rim = new TH.DirectionalLight(0x9fc4ff, 0.28); rim.position.set(5, 3, -5); scene.add(rim);
@@ -67,7 +68,7 @@ function merge(list) {
   for (const [b, mx] of list) {
     const g = b.geo; g.applyMatrix4(mx); const p = g.attributes.position, n = g.attributes.normal, x = g.index, gc = g.attributes.color; col.set(b.c);
     for (const f of b.two ? [1, -1] : [1]) {
-      for (let k = 0; k < p.count; k++) { const o = (v + k) * 3; P[o] = p.getX(k); P[o + 1] = p.getY(k); P[o + 2] = p.getZ(k); N[o] = n.getX(k) * f; N[o + 1] = n.getY(k) * f; N[o + 2] = n.getZ(k) * f; if (gc) { C[o] = gc.getX(k); C[o + 1] = gc.getY(k); C[o + 2] = gc.getZ(k); } else { C[o] = col.r; C[o + 1] = col.g; C[o + 2] = col.b; } }
+      if (f > 0 && gc && gc.itemSize === 3 && p.array.length === p.count * 3 && n.array.length === p.count * 3 && gc.array.length === p.count * 3 && !p.isInterleavedBufferAttribute) { P.set(p.array, v * 3); N.set(n.array, v * 3); C.set(gc.array, v * 3); } else for (let k = 0; k < p.count; k++) { const o = (v + k) * 3; P[o] = p.getX(k); P[o + 1] = p.getY(k); P[o + 2] = p.getZ(k); N[o] = n.getX(k) * f; N[o + 1] = n.getY(k) * f; N[o + 2] = n.getZ(k) * f; if (gc) { C[o] = gc.getX(k); C[o + 1] = gc.getY(k); C[o + 2] = gc.getZ(k); } else { C[o] = col.r; C[o + 1] = col.g; C[o + 2] = col.b; } }
       const m = x ? x.count : p.count, at = k => v + (x ? x.getX(k) : k);
       for (let k = 0; k < m; k += 3) { I[i++] = at(k); I[i++] = at(f > 0 ? k + 1 : k + 2); I[i++] = at(f > 0 ? k + 2 : k + 1); }
       v += p.count;
@@ -426,6 +427,7 @@ H3.setStill = fill => { if (still) { scene.remove(still); still.traverse(o => { 
 // 큰 땅: 조각마다 묶어 세우고, 멀어지면 버린다
 const chunks = new Map(); H3.unchunk = k => { const c = chunks.get(k); if (!c) return; scene.remove(c); c.traverse(o => { if (o.geometry) o.geometry.dispose(); }); chunks.delete(k); };
 H3.chunk = (k, fill) => { H3.unchunk(k); const c = new TH.Group(); Q = 0.8; try { fill(c); } catch (e) { console.error('큰 땅의 물건', e); } Q = 1; bake(c); c.traverse(o => { if (o.isMesh) o.frustumCulled = true; }); chunks.set(k, c); scene.add(c); };
+/*FIELDLAG*/H3.chunkJob = k => { const c = new TH.Group(); return { add: f => { const P = window.NP; Q = 0.8; if (P) P.vc = 1; try { f(c); } catch (e) { console.error('큰 땅의 물건', e); } if (P) P.vc = 0; Q = 1; }, end: () => { H3.unchunk(k); bake(c); c.traverse(o => { if (o.isMesh) o.frustumCulled = true; }); chunks.set(k, c); scene.add(c); } }; };
 H3.bounce = bounce0; const ISO = 1 / Math.sqrt(DEPTH); H3.iso = false; H3.at = (x, y) => H3.iso ? [x / U * ISO, y / U * ISO] : [x / U, y / U / DEPTH]; H3.depth = DEPTH; H3.ents = null;
 // ents: {kind,x,y(발밑),s,look,...자세값}. v: 보이는 게임 영역 {x,y,w,h}, k: 게임 거리 1의 픽셀 수
 const bad = {}, oops = (n, x) => { if (!bad[n]) { bad[n] = 1; console.error('모형 ' + n, x); } }; // 모형 하나의 오류로 화면 전체가 멈추지 않게 한다
