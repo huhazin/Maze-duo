@@ -8470,7 +8470,7 @@ const GOA=new Set(['close','use','scene','after','qtake','qend','choosing','esco
 function goBtn(){const L=[...$('sheet').querySelectorAll('button.primary')].filter(b=>!b.disabled);if(L.length!==1||!GOA.has(L[0].dataset.a)||$('tree'))return null;const b=L[0];if(b.dataset.a==='dev'){const n=zone&&zone.things.find(n=>n.th.id===b.dataset.v);if(!n||n.th.dev.fx==='trade'&&hidUsed(n.th.dev))return null}if(b.dataset.a==='use'){const n=zone&&zone.things.find(n=>n.th.id===b.dataset.v);if(!n||n.th.gold||n.th.junk)return null}return b}
 // 뒤로: 창마다 있는 닫기나 돌아가기 단추를 대신 누른다. 앞의 창이 있으면 그 창으로 돌아간다
 const TABN={inv:'인벤토리',stat:'능력치',skill:'스킬',stone:'혼석',ally:'동료',quest:'퀘스트'};
-function backBtn(){const L=[...$('sheet').querySelectorAll('button')].filter(b=>!b.disabled&&!b.closest('.tabs,.pbar'));return L.find(b=>['back','raceNo','snd2stat'].includes(b.dataset.a)||/^(돌아가기|목록으로)/.test(b.textContent))||L.find(b=>b.dataset.a==='close')}
+function backBtn(){const L=[...$('sheet').querySelectorAll('button')].filter(b=>!b.disabled&&!b.closest('.tabs,.pbar'));return L.find(b=>['back','raceNo','snd2stat','ttl'].includes(b.dataset.a)||/^(돌아가기|목록으로)/.test(b.textContent))||L.find(b=>b.dataset.a==='close')}
 function backBar(){const S=$('sheet'),b=backBtn();if(!b||!S.querySelector('.tabs')&&S.scrollHeight<$('app').clientHeight*.6)return;const h=S.firstElementChild,t=h&&h.classList.contains('tabs')&&h.querySelector('.on'),e=document.createElement('div');e.className='pbar';e.innerHTML='<button type="button" data-a="pback"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11.5 3.5 6 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>뒤로</button>'+(t?'<h2>'+(TABN[t.dataset.v]||'')+'</h2>':'');S.prepend(e);if(h&&h.tagName==='H2')e.append(h);const n=e.querySelector('h2');if(n)n.classList.add('pbt')}
 function goBack(){const b=backBtn();if(b)b.click();else closePanel()}
 // 휴대폰의 뒤로가기: 창을 처음 열 때 기록을 한 칸 쌓아 두고, 뒤로 가면 창만 닫는다. 열린 창이 없으면 나갈지 묻고, 거기서 한 번 더 뒤로 가면 나간다
@@ -10425,7 +10425,7 @@ function openLogin(){raceView=null;const L=chars().map(k=>[k,migrate(load(k))]);
   for(let k=0;k<SLOTS;k++){const q=L.find(q=>q[0]===k);
     if(!q){h+='<button class="ch new" data-a="make" data-v="'+k+'">+ 새 캐릭터 만들기</button>';continue}
     const c=q[1],R=RACE[c.race];h+='<div class="ch"><canvas data-k="'+k+'" aria-hidden="true"></canvas><div class="nm"><b>'+esc(c.name||R.n)+'</b><small>'+R.n+' · Lv.'+c.lv+' · '+c.top+'층'+ago(c.at)+'</small><small>처치 '+c.kills+' · 전설 '+c.legs.length+' / '+LEGN+'</small><div class="acts"><button'+(k===last?' class="primary"':'')+' data-a="login" data-v="'+k+'">들어가기</button><button class="del" data-a="del" data-v="'+k+'">'+(delArm===k?'정말 지우기':'지우기')+'</button></div></div></div>'}
-  openPanel(h+'<p class="muted">캐릭터는 이 기기에 저장된다. 지우면 되돌릴 수 없다.</p><div class="acts"><button data-a="save">저장 보관하기</button></div>');
+  openPanel(h+'<p class="muted">캐릭터는 이 기기에 저장된다. 지우면 되돌릴 수 없다.</p><div class="acts"><button data-a="ttl">이전 화면으로</button><button data-a="save">저장 보관하기</button></div>');
   for(const c of $('sheet').querySelectorAll('canvas[data-k]'))facePaint(c,L.find(q=>q[0]===+c.dataset.k)[1])}
 // 카드의 캐릭터 그림: 그 캐릭터의 종족과 무기로 한 번만 그린다
 function facePaint(c,data){c._d=data;if(lkSel())lkLoad();lkPk();const k=Math.min(devicePixelRatio||1,2),w=c.clientWidth*k,h=c.clientHeight*k,keep=g,me=P;if(!w)return;c.width=w;c.height=h;P=data;g=c.getContext('2d');
@@ -11007,7 +11007,7 @@ $('sheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   else if(a==='opAgain'){closePanel();OPN.scene(1)}
   else if(a==='login')enterChar(+v);
   else if(a==='make'){newSlot=+v;nameVal='';P=newSave();raceView=null;openRace('new','barb')}
-  else if(a==='back')openLogin();
+  else if(a==='back')openLogin();/*STARTBACK*/else if(a==='ttl'){closePanel();openIntro();return}
   else if(a==='del'){if(delArm!==+v)delArm=+v;else{delArm=-1;try{localStorage.removeItem(slotKey(+v))}catch(e){}}openLogin()}
   save();hud();
 });
@@ -12313,7 +12313,7 @@ const q=matchMedia('(min-width:680px) and (max-height:560px)');
 const go=()=>{try{const b=P.querySelector('.mkw .rwb');if(!b)return;const w=b.closest('.mkw'),L=w.querySelector('.mkL'),R=w.querySelector('.mkR');if(!L||!R)return;
  if(q.matches){if(b.parentElement!==L){L.classList.add('rwl');const c=L.lastElementChild;c&&L.children.length>1?L.insertBefore(b,c):L.appendChild(b)}}else if(b.parentElement!==R){L.classList.remove('rwl');R.appendChild(b)}}catch(e){}};
 new MutationObserver(go).observe(P,{childList:true,subtree:true});(q.addEventListener?q.addEventListener('change',go):q.addListener(go))})()</script>
-<script>/*NEWVER*/(function(){const V='1d9e026a01';let on=false,NV='',NT='',mode='',later=false,wasTown=false,lastLook=0,box=null;
+<script>/*NEWVER*/(function(){const V='cd14f2b8d1';let on=false,NV='',NT='',mode='',later=false,wasTown=false,lastLook=0,box=null;
 const CSS='#nvBox{position:fixed;left:50%;transform:translateX(-50%);z-index:9999;font-family:inherit;word-break:keep-all}'
 +'#nvBox.pill{top:calc(env(safe-area-inset-top,0px) + 4px)}'
 +'#nvBox.pill button{padding:5px 12px;font:600 12px/1.3 inherit;color:#1a1408;background:#ffd76a;border:1px solid #8a6a20;border-radius:999px;box-shadow:0 2px 8px #0008;white-space:nowrap;opacity:.94}'
