@@ -1333,6 +1333,13 @@ const bmEye=(K)=>{K.n({f:[5200,2600],q:2,a:.001,d:.05,g:1.3});stGlass(K,0,'e5',1
 def('bm.read.gol',1.7,.84,K=>{bmEye(K);bmGrind(K,.18,.92,240,620,2.1);bmUp(K,260);body(K,.16,96,.16,1)},.35);
 def('bm.read.drake',1.7,.84,K=>{bmEye(K);growl(K,.14,.95,1.05);K.n({t:.16,f:[380,1500],q:.9,a:.75,d:.16,g:1.2});bmUp(K,230);bmEmber(K,.3,.8,9,.8)},.35);
 def('bm.read.king',1.8,.84,K=>{bmEye(K);warden(K,.16,.9,300,820,24,.9);I.choir(K,.12,hz(midi('e3')),1,.5,{a:.5});I.choir(K,.12,hz(midi('f3')),1,.4,{a:.6});bmUp(K,210)},.45);
+// ── 76차 ── 골렘의 속이기(기획1팀 mindgrade, 디자인3팀 golemfist). 불이 켜지는 낮은 울림이 차오르면 진짜, 꺼지고 돌만 긁히면 거짓
+// real: 가슴의 불이 확 켜지고, 울림이 0.9초 뒤의 내려치기까지 차오르다 닿기 직전에 끊긴다
+def('bm.real.gol',1.2,.8,K=>{flameUp(K,0,.3,1.1);body(K,0,112,.16,1.6);for(let k=0;k<22;k++){const u=k/22,t=.05+u*.8,g=.5+u*1.5,f=98*(1+.5*u);K.n({t,w:'bandpass',f,q:3,a:.016,d:.05,g:2.2*g});K.n({t,f:f*2,q:4,a:.014,d:.045,g:1.9*g});K.n({t,f:f*4.02,q:5,a:.012,d:.035,g:1.1*g})}K.n({t:.1,f:[420,1500],q:1.2,a:.7,d:.05,g:.8})},.15);
+// fake: 불이 푸시시 꺼지고 돌판이 탁 닫힌다. 그 뒤로는 울림 없이 마른 돌만 긁힌다
+def('bm.fake.gol',.9,.56,K=>{K.n({f:[3200,700],q:.8,a:.003,d:.24,g:1.5});K.n({f:[1500,350],q:1,a:.003,d:.16,g:1.1});slab(K,.06,420,1.2);iron(K,.06,520,.06,.5);bmGrind(K,.14,.4,420,300,.5)},.1);
+// fakeStop: 내려오던 주먹이 땅 바로 위에서 턱 멎고, 잔돌 몇 개가 떨어지고, 고개를 갸웃한다
+def('bm.fakeStop.gol',.7,.6,K=>{K.n({f:[500,1300],q:1,a:.02,d:.04,g:1});slab(K,.01,300,1.6);body(K,.01,190,.05,1.2);debris(K,.06,.16,5,1900,.7);creak(K,.06,330,3,.6)},.1);
 // 읽고도 놓침: 몸이 무너지고, 부딪히던 음이 풀려 맑게 올라간다. 지금 때리라는 신호
 const bmFree=(K,t)=>{[['e5',0],['a5',.09],['e6',.18]].forEach(([n,d])=>stGlass(K,t+d,n,1.7,.9));iron(K,t,1320,.25,.5)};
 def('bm.open.gol',2,.9,K=>{thump(K,0,112,1.4,1.4);crack(K,0,1300,.12,1.4,9);debris(K,.05,.7,16,700,1.2);bmFree(K,.16);body(K,.5,84,.16,1);slab(K,.78,240,.9);body(K,1.0,92,.12,.7)},.3);
@@ -2145,9 +2152,9 @@ let tzRun=null;function tease(k,o={}){const N={tell:3,run:0,back:0,laugh:3,hop:2
   const far=Math.hypot(o.x||0,o.y||0),v=Math.max(.45,1-far/1300),x=rkP(o);if(k==='tell'){warm(['tz.run','tz.back','tz.down0','tz.down1','tz.paid'])}else if(k==='laugh')warm(['tz.hop0','tz.hop1','tz.butt0','tz.butt1','tz.paid']);
   if(k==='run'){if(tzRun)tzRun.stop(.04);tzRun=cue('tz.run');return true}
   p('tz.'+k+(N[k]?Math.random()*N[k]|0:''),{p:x,v,k:k==='paid'?1:.96+Math.random()*.08,gap:.12,late:k==='down'||k==='butt'?.15:.35});return true}
-function mind(k,o={}){const w=o.f>=10?'king':o.f>=5?'drake':'gol',n=k==='last'?'bm.last':'bm.'+k+'.'+w;if(k==='warm'){warm(['bm.read.'+w,'bm.open.'+w,'bm.last']);return true}if(!S[n])return false;if(!ctx)return true;
-  const d=SND.duck.gain,t=ctx.currentTime,[a,h]={read:[.35,1.1],open:[.6,.7],last:[.25,2.2]}[k];if(!(typeof smQ!=='undefined'&&smQ>t)){if(typeof soft!=='undefined')soft=t+.08;d.cancelScheduledValues(t);d.setTargetAtTime(a,t,.05);d.setTargetAtTime(1,t+h,.35)}
-  p(n,{p:rkP(o)*.6,gap:.4,late:k==='read'?.25:.5});if(k==='read')warm(['bm.open.'+w,'bm.last']);return true}
+function mind(k,o={}){const w=o.f>=10?'king':o.f>=5?'drake':'gol',n=k==='last'?'bm.last':'bm.'+k+'.'+w;if(k==='warm'){warm(['bm.read.'+w,'bm.open.'+w,'bm.last','bm.real.'+w,'bm.fake.'+w,'bm.fakeStop.'+w].filter(n=>S[n]));return true}if(!S[n])return false;if(!ctx)return true;
+  const d=SND.duck.gain,t=ctx.currentTime,[a,h]={read:[.35,1.1],open:[.6,.7],last:[.25,2.2],real:[.75,.7],fake:[.5,.5],fakeStop:[.5,.2]}[k];if(!(typeof smQ!=='undefined'&&smQ>t)){if(typeof soft!=='undefined')soft=t+.08;d.cancelScheduledValues(t);d.setTargetAtTime(a,t,.05);d.setTargetAtTime(1,t+h,.35)}
+  p(n,{p:rkP(o)*.6,gap:.4,late:k==='read'?.25:/^(real|fake)/.test(k)?.12:.5});if(k==='read')warm(['bm.open.'+w,'bm.last']);return true}
 // 재앙의 밤의 음악. 게임이 매 장면 dmMus(싸움)을 부르고, 참이면 보통 음악(scene)은 쉰다. 곡의 자리는 골렘의 시간 t에 맞춰, 늦게 들어와도 모두 같은 마디를 듣는다
 let dmAt=null,dmCy=-1;const dmPos=()=>dmAt?Math.max(0,dmAt.t+(performance.now()-dmAt.w)/1000)%64:0;
 function dmMus(D){if(!D){dmAt=null;dmCy=-1;return false}if(op)return false;if(D.ph!=='on'||D.t<0){if(want!==null)music(null);return true}
