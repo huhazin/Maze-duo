@@ -1,0 +1,81 @@
+// ── 첫 재앙 「산더미 주먹」 ── 무너진 성벽과 집을 삼켜 성벽만큼 자란 골렘 (디자인팀 2027-01-01)
+// 모형 하나: 'calam:fist'. 상태는 적용방법.md. 걷기 walk·moving, 몸짓 act와 p(0에서 1), 약점 wk:[왼 어깨, 오른 무릎, 등](0 성함, 1 금이 감, 2 깨짐)
+(()=>{'use strict';const H3=window.H3;if(!H3||!H3.ok||!H3.kit)return;const{TH,add,G,S,mat,ball,dome,cyl,cone,torus,lathe,horn}=H3.kit,PI=Math.PI,TAU=PI*2,{sin,cos,min,max,abs}=Math,L1=c=>mat(c,1),bx=(x,y,z)=>new TH.BoxGeometry(x,y,z),cl=v=>max(0,min(1,v)),eo=v=>1-Math.pow(1-cl(v),3),ei=v=>Math.pow(cl(v),3),io=v=>{v=cl(v);return v*v*(3-2*v)},ph=(p,a,b)=>cl((p-a)/(b-a)),mix=(a,b,k)=>a+(b-a)*k;
+const A=0x76829c,D=0x515b76,L=0xa2b0ca,BR=0xa59a92,BD=0x7c7278,W=0x5ad8ff,GO=0xffc94a,MO=0x557a40,RF=0xb0502f,WD=0x6a4630,INK=0x141a2a;
+const rk=(r,d,n,a)=>{const e=new TH.IcosahedronGeometry(r,d),p=e.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+(a||.1)*(sin(x/r*3.1+n)+sin(y/r*4.3+n*2)+sin(z/r*3.7+n*3))/2;p.setXYZ(i,x*k,y*k,z*k)}e.computeVertexNormals();return e};
+const facet=(e,c)=>{const p=e.attributes.position,n=e.attributes.normal,C=new Float32Array(p.count*3),k=new TH.Color(c),v=new TH.Vector3;for(let i=0;i<p.count;i++){const s=.92+.2*n.getY(i)+.1*n.getX(i)+.06*sin((i/3|0)*7.1);C[i*3]=min(1,k.r*s);C[i*3+1]=min(1,k.g*s);C[i*3+2]=min(1,k.b*s*1.01)}for(let i=0;i<p.count;i++){v.set(p.getX(i),p.getY(i),p.getZ(i)).normalize();n.setXYZ(i,v.x,v.y,v.z)}e.setAttribute('color',new TH.BufferAttribute(C,3));return e};
+const R=(g,r,n,c,p,s,rot,d)=>add(g,facet(rk(r,d==null?1:d,n),c),c,p,{s:s||[1,1,1],r:rot});
+const rnd=n=>()=>(n=n*16807%2147483647)/2147483647;
+// 벽돌 벽 한 토막: 줄마다 어긋나게 쌓고 위에 성가퀴를 얹는다
+const wall=(g,w,h,d,mer,sd)=>{const r=rnd(sd),n=Math.round(h/.5),bh=h/n;for(let j=0;j<n;j++){const k=max(1,Math.round(w/.95)),bw=w/k,o=j%2?bw/2:0;for(let i=0;i<k+(o?1:0);i++){let x0=-w/2+i*bw-o,x1=x0+bw;x0=max(x0,-w/2);x1=min(x1,w/2);if(x1-x0<.12||j===n-1&&r()<.16)continue;const q=r();add(g,bx(x1-x0-.05,bh-.05,d+r()*.16),q<.25?BD:q<.5?0xb8ada0:BR,[(x0+x1)/2,(j+.5)*bh,0])}}
+  if(mer)for(let i=0;i<mer;i++)if(r()<.86)add(g,bx(w/mer*.58,.62,d*1.12),r()<.4?0xb8ada0:BR,[-w/2+(i+.5)*w/mer,h+.28,0],{r:[0,0,(r()-.5)*.12]})};
+const crack=(g,P,w,c,z)=>{for(let i=1;i<P.length;i++){const[a,b]=P[i-1],[e,f]=P[i],l=Math.hypot(e-a,f-b),q=Math.atan2(f-b,e-a),k=w*(1-.5*i/P.length);add(g,bx(l+.1,k*2.3,.1),INK,[(a+e)/2,(b+f)/2,z-.04],{r:[0,0,q],noLine:true});add(g,bx(l+.06,k,.12),L1(c),[(a+e)/2,(b+f)/2,z],{r:[0,0,q],noLine:true})}};
+const moss=(g,r,p,s)=>add(g,facet(rk(r,1,r*9,.14),MO),MO,p,{s:s||[1.3,.4,1.1]});
+const tree=(g,x,y,z,s)=>{const t=S(g,x,y,z,0,s);add(t,cyl(.1,.16,1,7),WD,[0,.45,0]);for(const[a,b,c,r]of[[0,1.5,0,.62],[-.42,1.2,.1,.45],[.42,1.25,.05,.46]])R(t,r,a+2,a?0x4a7c3e:0x5d9048,[a,b,c],[1,.9,1])};
+const gob=(m,g,x,y,z,ry,head)=>{const o=G(g,x,y,z);o.rotation.y=ry;if(head){add(o,ball(.24,12,9),0x86bd4a);for(const k of[-1,1]){add(o,cone(.08,.34,6),0x86bd4a,[k*.28,.04,0],{r:[0,0,-k*1.4]});add(o,ball(.07,8,6),0xffe9a0,[k*.1,.04,.2],{noLine:true});add(o,ball(.03,6,5),0x14101a,[k*.1,.04,.26],{noLine:true})}m.kick.push(o)}else for(const k of[-1,1]){const l=G(o,k*.13,0,0);add(l,cyl(.07,.065,.4,7),0x6f9a48,[0,.2,0]);add(l,ball(.11,8,6),0x4a3428,[0,.42,.04],{s:[1,.7,1.5]});m.kick.push(l)}};
+// 약점: 금 간 돌판. 금이 가면 금빛 줄이 보이고, 깨지면 판이 없어지고 속의 빛이 드러난다
+const weak=(m,g,x,y,z,r,rx,ry)=>{const o=G(g,x,y,z);o.rotation.set(rx||0,ry||0,0);const plate=G(o,0,0,0),cr=G(o,0,0,0),hole=G(o,0,0,0);R(plate,r,7,0x8894ae,[0,0,0],[1.05,.95,.34]);const P=[[[-r*.7,r*.45],[-r*.25,r*.2],[0,0],[r*.3,-r*.2],[r*.62,-r*.62]],[[0,0],[r*.2,r*.4],[r*.5,r*.62]],[[-r*.25,r*.2],[-r*.42,-r*.25],[-r*.3,-r*.66]]];for(const p of P)crack(cr,p,r*.12,GO,r*.5);add(hole,ball(r*.72,14,10),INK,[0,0,-.02],{s:[1,1,.3]});add(hole,ball(r*.5,14,10),L1(0xffe9a8),[0,0,r*.1],{s:[1,1,.34],noLine:true});for(let i=0;i<7;i++){const q=i*TAU/7;R(hole,r*.2,i,D,[cos(q)*r*.78,sin(q)*r*.78,.02],[1,1.3,.8],[0,0,q],0)}m.wp.push({o,plate,cr,hole})};
+H3.def('calam:fist',()=>{const root=new TH.Group,a=G(root,0,0,0),b=G(a,0,0,0),m={root,a,b,wp:[],kick:[]},H=4.1;
+ // 다리: 정강이는 성벽 토막
+ m.leg=[-1,1].map(k=>{const l=G(b,k*1.85,H,0);R(l,1.35,k+3,D,[0,-.7,0],[1,1.15,1]);const s=G(l,0,-1.9,.05);R(s,1.45,k+6,A,[0,-.75,-.1],[1.05,.85,1.05]);const w=S(s,0,-1.55,.95,k*.16);wall(w,2.1,1.5,.5,0,k+12);R(s,1.5,k+9,D,[0,-1.72,.35],[1.15,.5,1.4]);for(let j=0;j<3;j++)R(s,.52,j+k+2,L,[(j-1)*.85,-1.85,1.95],[1,.85,1.1],null,0);if(k<0)moss(s,.8,[-.5,-.1,.9],[1.1,.35,.6]);return{l,s}});
+ const up=m.up=G(b,0,H,0);R(up,1.75,11,D,[0,.25,0],[1.2,.75,1]);
+ R(up,2.75,4,A,[0,2.7,-.25],[1.22,.95,.92]);R(up,1.5,8,D,[-1.9,1.5,.5],[1,1,.9]);R(up,1.5,5,D,[1.9,1.5,.5],[1,1,.9]);
+ // 가슴: 삼킨 성문. 쇠창살 안에서 푸른 빛이 샌다
+ const gt=S(up,0,.95,1.95);gt.rotation.x=-.1;add(gt,bx(1.9,2.1,.3),INK,[0,1.05,.1]);add(gt,cyl(.95,.95,.3,18),INK,[0,2.1,.1],{r:[PI/2,0,0]});
+ const glow=m.glow=G(up,0,.95,1.95);glow.rotation.x=-.1;add(glow,bx(1.6,2,.1),L1(W),[0,1.02,.24],{noLine:true});add(glow,cyl(.8,.8,.1,18),L1(W),[0,2.06,.24],{r:[PI/2,0,0],noLine:true});add(glow,ball(.42,12,9),L1(0xe8fbff),[0,1.5,.26],{s:[1,1,.3],noLine:true});
+ const gr=m.grate=G(gt,0,0,0);for(let i=-2;i<3;i++)add(gr,cyl(.065,.065,2.9-abs(i)*.22,6),0x2c2f40,[i*.34,1.45-abs(i)*.1,.42]);for(const y of[.55,1.2,1.85])add(gr,bx(1.7,.12,.1),0x2c2f40,[0,y,.44]);for(let i=0;i<11;i++){const q=PI*i/10;add(gt,bx(.46,.5,.62),i%3?BR:0xb8ada0,[cos(q)*1.2,2.1+sin(q)*1.2,.24],{r:[0,0,q-PI/2]})}for(const k of[-1,1])for(let i=0;i<4;i++)add(gt,bx(.52,.5,.62),(i+k)%2?BR:BD,[k*1.2,.24+i*.52,.24]);
+ // 어깨의 성벽과 등
+ const wl=S(up,-2.75,3.75,-.25,.35);wl.rotation.z=.2;wall(wl,3,1.15,1.1,4,31);const wr=S(up,2.6,3.8,-.3,-.3);wr.rotation.z=-.16;wall(wr,2.9,1,1.1,3,47);
+ const bk=S(up,0,1.5,-2.5,PI);bk.rotation.x=.14;wall(bk,4.2,2.9,.7,5,58);moss(up,1.2,[-2.4,4.95,.15],[1.15,.28,.8]);moss(up,1,[.9,5.0,-1.1],[1.4,.35,.9]);tree(up,-3.1,5.0,-.35,.95);tree(up,-1.2,4.9,-1.35,.7);
+ for(let i=0;i<5;i++)add(up,horn([[-1.6+i*.75,4.4,-2.95],[-1.5+i*.75,3.2-i%2*.5,-3.25],[-1.7+i*.75,1.9-i%3*.5,-3.15]],.09,6,.5),0x3f6434);
+ // 오른 어깨에 얹힌 무너진 탑: 창에 불이 켜져 있고 찢긴 깃발이 나부낀다
+ const t=S(up,2.75,4.7,-.55);t.rotation.set(-.05,0,-.2);for(let j=0;j<5;j++){const q=.98-j*.02;for(let i=0;i<9;i++){if(j>3&&i<4)continue;const u=(i+(j%2)*.5)*TAU/9;add(t,bx(.66,.46,.36),(i*3+j)%4?BR:BD,[cos(u)*q,.25+j*.48,sin(u)*q],{r:[0,-u+PI/2,0]})}}add(t,cyl(.82,.86,2,12),INK,[0,1,0],{noLine:true});for(const[u,y]of[[1.1,1.1],[2.2,1.55]])add(t,bx(.3,.5,.1),L1(0xffc860),[cos(u)*1.16,y,sin(u)*1.16],{r:[0,PI/2-u,0],noLine:true});
+ add(t,cyl(.05,.05,2.6,6),WD,[-.3,2.9,0]);m.flag=G(up,2.95,8.55,-.55);add(m.flag,bx(1.5,.8,.05),0xa83a3a,[.78,-.1,0]);add(m.flag,bx(.5,.42,.05),0xa83a3a,[1.7,.06,0]);
+ // 머리: 작고 낮게 박혀 있다. 눈썹 돌 밑에서 눈만 빛난다
+ const hd=m.head=G(up,0,4.75,1.75);hd.scale.setScalar(1.38);R(hd,.98,4,L,[0,0,0],[1.12,.9,1]);R(hd,.9,6,D,[0,-.5,.28],[1.1,.55,1]);add(hd,bx(1.9,.36,.5),D,[0,.36,.68],{r:[.1,0,0]});for(const k of[-1,1]){add(hd,bx(.52,.27,.14),L1(W),[k*.44,-.02,1.02],{r:[0,0,-k*.24],noLine:true});add(hd,cone(.24,.9,5),L,[k*.95,.62,-.1],{r:[0,0,-k*.5]})}moss(hd,.62,[0,.72,-.1],[1.3,.4,1]);for(let i=0;i<5;i++)add(hd,horn([[(i-2)*.28,-.62,.95],[(i-2)*.3,-.82-i%2*.1,1.02],[(i-2)*.26,-.98-i%2*.14,.95]],.11,6,.4),MO);
+ m.jaw=G(hd,0,-.55,.7);
+ // 팔: 주먹이 몸통만 하다
+ m.arm=[-1,1].map(k=>{const s=G(up,k*3.1,3.55,0),q=k>0?2.35:2.05;R(s,1.35,k+5,A,[k*.25,0,0]);add(s,cone(.5,1.5,5),L,[k*.95,1.0,.35],{r:[0,0,-k*.5]});R(s,.95,k+2,D,[k*.5,-1.45,.05],[1,1.35,1]);const f=G(s,k*.6,-2.35,.15);for(let i=0;i<10;i++){const u=i*TAU/10;add(f,bx(.85,.6,.45),i%3?BR:BD,[cos(u)*1.22,-.1,sin(u)*1.22],{r:[0,PI/2-u,0]})}R(f,q,k+8,A,[0,-q*.72-.1,.1],[1.02,1,1.02],null,1);R(f,q*.6,k+3,D,[k*q*.45,-q*.3,-.5]);for(let j=0;j<4;j++)R(f,q*.35,j+k+3,0x8b98b2,[(j-1.5)*q*.5,-q*1.35,q*.62],[1,1.15,1],null,0);R(f,q*.34,k+13,0x8b98b2,[-k*q*.78,-q*.72,q*.62],[1,1.5,1],[0,0,k*.5],0);
+  const c=S(f,0,-q*.72,q*.93);crack(c,[[-q*.5,q*.5],[-q*.15,q*.2],[-q*.2,-q*.05],[q*.12,-q*.2]],.13,W,.18);return{s,f,k}});
+ {const f=m.arm[1].f; // 오른 주먹에 박힌 집 한 채와 수레바퀴
+  const h=S(f,1.35,-.55,.95,.5);h.rotation.z=-.45;add(h,bx(1.5,.9,1.3),0xd6c6a8,[0,.2,0]);for(const k of[-1,1])add(h,bx(1.8,.14,1.15),RF,[0,1.0,k*.42],{r:[k*.72,0,0]});for(let i=0;i<4;i++)for(const k of[-1,1])add(h,bx(.36,.1,1.18),i%2?0xc4603a:0x98402a,[-.68+i*.45,1.06,k*.46],{r:[k*.72,0,0],noLine:true});add(h,bx(.3,.36,.08),L1(0xffc860),[.3,.25,.67],{noLine:true});add(h,bx(.1,1,.1),WD,[-.7,.2,.64]);add(h,bx(.1,1,.1),WD,[.72,.2,.64]);add(h,bx(.28,.7,.28),BD,[.5,1.4,-.2]);
+  const w=S(f,-1.5,-.85,1.5,-.5);add(w,torus(.62,.1),WD);add(w,cyl(.14,.14,.25,8),0x8a6040,null,{r:[PI/2,0,0]});for(let i=0;i<4;i++)add(w,bx(1.2,.09,.08),0x8a6040,null,{r:[0,0,i*PI/4]});gob(m,f,.15,-.35,2.15,.1,1);gob(m,f,-.9,.05,1.2,-.3,0)}
+ {const f=m.arm[0].f;const w=S(f,-.9,-.35,1.3,-.5);w.rotation.z=.35;add(w,cyl(.2,.28,2.2,7),WD,[0,.7,0]);R(w,.75,3,0x4a7c3e,[0,1.95,0],[1,.85,1]);R(w,.5,5,0x5d9048,[.5,1.5,.1]);gob(m,f,.8,-.3,1.7,.5,1)}
+ // 끌려 다니는 쇠사슬
+ m.ch=[];for(const[g,x,y,z]of[[m.arm[0].f,-1.6,-1,-.9],[up,1.2,.1,-1.6]]){let o=G(g,x,y,z);for(let i=0;i<5;i++){add(o,torus(.19,.055,6,10),0x3a3d50,[0,-.16,0],{r:[0,i%2?PI/2:0,0],s:[.8,1.25,1]});m.ch.push(o);o=G(o,0,-.38,0)}}
+ weak(m,up,-2.5,3.05,1.85,.95,-.2,-.4);weak(m,m.leg[1].l,.15,-1.75,1.35,.8,0,.15);weak(m,up,0,3.1,-3.0,1.15,.1,PI);
+ return m},(m,s)=>{const t=s.time||0,mv=s.moving?1:0,wk=s.walk||0,p=s.p||0,ac=s.act||'',br=sin(t*1.3);m.root.rotation.y=s.dir||0;
+ // 걸음: 발이 땅에 닿는 순간 몸이 무겁게 내려앉는다
+ const c=sin(wk),sink=mv*Math.pow(abs(cos(wk)),6),Lg=[c,-c];let by=mv*(.5*abs(c)-.35*sink),rx=.1+.02*br,ry=mv*c*.1,rz=mv*c*.055,hx=0,hy=sin(t*.5)*.14*(1-mv),aL=[.12+mv*c*.34,0,-.12-.02*br],aR=[.12-mv*c*.34,0,.12+.02*br],fL=-.28,fR=-.28,kn=[0,0],lg=[mv*Lg[0]*.46,mv*Lg[1]*.46],gl=.85+.15*sin(t*2.2);
+ for(const i of[0,1])kn[i]=mv*max(0,i?-cos(wk):cos(wk))*.5;
+ const both=ac==='both',one=ac==='slam'||both;
+ if(one){ // 주먹: 0~.45 들기, .45~.55 내리침, .55~.85 박힘, .85~1 뽑기
+  const u=eo(ph(p,0,.34)),sh=ph(p,.34,.45)*(p<.45?1:0),d=ei(ph(p,.45,.53)),bk=io(ph(p,.86,1)),st=p>.53&&p<.86?1:0,j=sh*sin(t*38)*.02,tug=st?sin(t*9)*.03*ph(p,.66,.86):0;
+  const U=u*(1-d),Dn=d*(1-bk);rx=mix(mix(.1,-.34,U),.1,0);rx=.1-.44*U+.62*Dn+j+tug;ry=both?0:.42*U-.3*Dn;hx=-.25*U-.35*Dn;by=-.95*Dn+.15*U;
+  aR=[.12-2.95*U-1.22*Dn,0,.12+.16*U-.1*Dn];fR=-.28-.3*U+.2*Dn;if(both){aL=[.12-2.95*U-1.22*Dn,0,-.12-.16*U+.1*Dn];fL=fR}else{aL=[.12+.5*U+.35*Dn,0,-.12-.35*U-.3*Dn]}lg=[-.1*U-.5*Dn,.1*U+.3*Dn];kn=[.75*Dn,.42*Dn];gl+=U*.6}
+ else if(ac==='sweep'){ // 쓸기: 0~.45 몸을 비틀어 모으고 .45~.7 앞을 크게 쓴다
+  const u=eo(ph(p,0,.4)),d=io(ph(p,.45,.68)),bk=io(ph(p,.8,1)),K=u*(1-bk);ry=K*mix(.85,-.8,d);rx=.1+.32*K;by=-.7*K;aR=[mix(.12,-.95,K),0,mix(.12,mix(1.0,-.2,d),K)];fR=-.28+.1*K;aL=[.12+.3*K,0,-.12-.3*K];lg=[-.3*K,.25*K];kn=[.45*K,.3*K]}
+ else if(ac==='roar'){const u=eo(ph(p,0,.25))*(1-io(ph(p,.8,1)));rx=.1-.35*u;hx=-.5*u;aL=[.12+.2*u,0,-.12-.75*u];aR=[.12+.2*u,0,.12+.75*u];gl+=u*(.8+.3*sin(t*30));rz=u*sin(t*34)*.012}
+ else if(ac==='down'){ // 쓰러짐: 0~.35 무릎을 꿇고, .35~.7 앞으로 기운다. 빛이 꺼진다
+  const u=io(ph(p,0,.32)),d=ei(ph(p,.36,.62));by=-1.75*u-.25*d;rx=.1+.2*u+.55*d;hx=.35*d;lg=[-.75*u,-.55*u];kn=[1.55*u,1.4*u];aL=[.12-.35*u-.6*d,0,-.12-.2*u];aR=[.12-.35*u-.6*d,0,.12+.2*u];fL=fR=-.28+.1*d;gl*=1-.9*ph(p,.55,.95)}
+ else if(ac==='stomp'){const u=eo(ph(p,0,.4)),d=ei(ph(p,.5,.6)),K=u*(1-d),q=d*(1-io(ph(p,.8,1)));rx=.1-.16*K+.22*q;rz=.1*K;by=-.1*K-.5*q;lg=[.12*K,-1.05*K-.1*q];kn=[.1*K,1.25*K+.25*q];aL=[.12+.3*K,0,-.12-.5*K];aR=[.12+.3*K,0,.12+.5*K]}
+ const op=cl(s.open||0);m.grate.position.y=op*2.1;m.grate.visible=op<.7;gl+=op*(.5+.25*sin(t*7));
+ m.a.position.y=by;m.up.rotation.set(rx,ry,rz);m.head.rotation.set(hx,hy-ry*.55,0);
+ const hd=s.hide||[0,0];m.arm[0].s.visible=!hd[0];m.arm[1].s.visible=!hd[1];
+ m.leg.forEach((o,i)=>{o.l.rotation.x=lg[i];o.s.rotation.x=kn[i];o.l.position.y=4.1+(mv?max(0,i?-cos(wk):cos(wk))*.25:0)});
+ m.arm[0].s.rotation.set(...aL);m.arm[1].s.rotation.set(...aR);m.arm[0].f.rotation.x=fL;m.arm[1].f.rotation.x=fR;
+ m.glow.scale.set(1,1,max(.05,gl));m.glow.visible=gl>.12;m.flag.rotation.y=.5+.35*sin(t*2.4)+.1*sin(t*5.1);m.flag.scale.x=.92+.08*sin(t*6);
+ m.kick.forEach((l,i)=>{l.rotation.x=sin(t*11+i*1.7)*.4;l.rotation.z=sin(t*8+i)*.12});m.ch.forEach((o,i)=>{o.rotation.z=sin(t*1.8+i*.5+wk)*.1;o.rotation.x=-rx*(i%5?0:1)+sin(t*1.3+i*.6)*.06});
+ if(window.CAL&&CAL.s){m.root.updateMatrixWorld(true);const v=new TH.Vector3,q=(o,x,y,z)=>{o.localToWorld(v.set(x,y,z));return[v.x*15.8,v.z*15.8*(H3.depth||.613),v.y]};CAL.eye=q(m.head,0,0,1);CAL.gate=q(m.up,0,2.2,2.2);CAL.win=q(m.up,2.9,6,.6);CAL.fist=q(m.arm[1].f,0,-1.6,0);CAL.wpos=m.wp.map(e=>q(e.o,0,0,.2))}const w=s.wk||[0,0,0];m.wp.forEach((q,i)=>{const v=w[i]||0;q.plate.visible=v<2;q.cr.visible=v===1;q.hole.visible=v===2;if(v===1){const k=1+.05*sin(t*5+i);q.cr.scale.set(k,k,1)}})},.92,true);
+ // 땅에 박힌 주먹: 벽돌 팔뚝이 골렘 쪽으로 기울어 솟아 있고, 때린 만큼 금빛 금이 번진다. g는 0에서 1
+ H3.def('calam:knuckle',()=>{const root=new TH.Group,b=G(root,0,0,0),m={root,b,cr:[]};const f=m.f=G(b,0,1.35,0);R(f,2.1,9,A,[0,0,0],[1.08,.92,1.05]);for(let j=0;j<4;j++){R(f,.82,j+4,0x8b98b2,[(j-1.5)*1.02,-.55,1.62],[1,1.25,1],null,0);R(f,.56,j+8,L,[(j-1.5)*1.0,.42,1.72],[1,.8,.9],null,0)}R(f,.8,13,0x8b98b2,[-1.85,-.3,.75],[1,1.5,1],[0,0,-.5],0);
+  const a=m.a=G(b,0,2.3,-.5);a.rotation.x=-.62;R(a,1.15,3,D,[0,.7,0],[1,1.3,1]);for(let j=0;j<5;j++)for(let i=0;i<9;i++){const u=(i+(j%2)*.5)*TAU/9;if(j===4&&i%3===1)continue;add(a,bx(.8,.58,.42),(i*3+j)%4?BR:BD,[cos(u)*(1.16+j*.03),.3+j*.62,sin(u)*(1.16+j*.03)],{r:[0,PI/2-u,0]})}add(a,cyl(1.02,1.0,3,12),INK,[0,1.5,0],{noLine:true});R(a,1.05,6,D,[0,3.5,0],[1,.8,1]);R(a,.6,2,L,[.5,4.2,-.2],null,null,0);moss(a,.7,[.3,3.95,.3],[1.2,.4,1]);moss(f,.8,[-.9,1.55,.2],[1.3,.35,1]);
+  for(const[y,z,P]of[[0,2.02,[[-1.3,.9],[-.5,.45],[-.6,-.1],[.1,-.55]]],[0,2.05,[[-.5,.45],[.3,.75],[.75,.35],[1.45,.6]]],[0,2.0,[[.75,.35],[.6,-.25],[1.15,-.8]]]]){const c=G(f,0,y,z*.98);crack(c,P,.2,GO,.16);m.cr.push(c)}
+  for(let i=0;i<11;i++){const q=i*TAU/11,d=2.6+.4*sin(i*5);R(b,.5+.18*sin(i*3),i,i%3?0x6a5a4c:0x8a7862,[cos(q)*d,.15,sin(q)*d],[1,1.5,.8],[sin(q)*.5,0,-cos(q)*.5],0)}return m},(m,s)=>{const q=cl(s.g||0),t=s.time||0;m.root.rotation.y=s.dir||0;m.b.rotation.z=q*sin(t*40)*.035;m.cr.forEach((c,i)=>{c.visible=q>i*.3||i===0;const k=.8+.2*q+.05*sin(t*9+i);c.scale.set(k,k,1)})},.92,true);
+ // 뻗은 팔의 한 토막: 바위 위에 벽돌 띠. 어깨에서 주먹까지 이어 놓는다. r은 모양의 번호
+ H3.def('calam:seg',()=>{const root=new TH.Group,m={root,v:[]};for(let n=0;n<3;n++){const g=G(root,0,0,0);R(g,1.3,n*4+2,n===1?D:A,[0,.75,0],[1.05,.95,1.15]);if(n!==1)for(let i=0;i<7;i++){const q=(i-3)*.42;add(g,bx(.62,.5,.85),(i*3+n)%4?BR:BD,[sin(q)*1.42,.72+cos(q)*1.3,.1],{r:[0,0,-q]})}else{R(g,.7,5,L,[.8,1.2,.3],null,null,0);moss(g,.8,[-.25,1.9,0],[1.3,.4,1.1])}if(n===2)for(let i=0;i<4;i++)add(g,torus(.26,.08,6,9),0x3a3d50,[-.9+i*.55,2.05-abs(i-1.5)*.16,.75],{r:[i%2?PI/2:0,0,0],s:[1.3,.9,1]});m.v.push(g)}return m},(m,s)=>{m.root.rotation.y=s.dir||0;m.v.forEach((g,i)=>g.visible=i===(s.r||0)%3)},.92,true);
+ // 드러난 심장: 금빛 덩어리를 쇠사슬과 깨진 창살이 감싸고 있다
+ H3.def('calam:heart',()=>{const root=new TH.Group,b=G(root,0,1.7,0),m={root,b};const h=m.h=G(b,0,0,0);for(const k of[-1,1])R(h,.98,k+5,0xf08a1e,[k*.74,.42,0],[1,1.08,.95],[0,0,k*.35]);add(h,facet(new TH.ConeGeometry(1.5,2.1,8),0xe0701c),0xe0701c,[0,-.85,0],{r:[PI,0,0]});add(h,ball(.5,12,9),L1(0xffe48a),[0,.2,.8],{s:[1.1,1.1,.4],noLine:true});for(const P of[[[-1,.9],[-.4,.5],[-.5,0],[0,-.5]],[[-.4,.5],[.4,.75],[.95,.3]]]){const c=G(h,0,0,.98);crack(c,P,.13,0xfffbe0,.1)}
+  for(const[x,y,r,z]of[[-.42,1.35,.3,.34],[.38,1.5,.36,-.18],[.0,1.2,.24,.02]]){add(h,cyl(r,r*1.15,.9,8),0x8894ae,[x,y,-.15],{r:[0,0,z]});add(h,cyl(r*.68,r*.68,.06,8),L1(0xffc04a),[x-Math.sin(z)*.47,y+.46,-.15],{r:[0,0,z],noLine:true})}
+  for(const k of[-1,1])for(let i=0;i<3;i++)R(h,.34-.05*i,i+k+4,A,[k*(1.5-.38*i),.3-.75*i,.35],[.8,1.2,1],[0,0,-k*.5],0);m.r=[0,1].map(i=>{const o=G(b,0,0,0);o.rotation.set(1.2+i*.5,0,i*1.1);for(let j=0;j<18;j++)add(o,torus(.17,.055,6,9),0x3a3d50,[cos(j*TAU/18)*1.75,sin(j*TAU/18)*1.75,0],{r:[j%2?PI/2:0,0,j*TAU/18],s:[1.3,.85,1]});return o});return m},(m,s)=>{const t=s.time||0,k=1+.1*Math.pow(abs(sin(t*4.4)),3)+(s.hit?.06:0);m.h.scale.set(k,k,k);m.root.rotation.y=.35*sin(t*.9)+(s.dir||0);m.b.position.y=1.75+.12*sin(t*2.2);m.r.forEach((o,i)=>{o.rotation.z=t*(i?-.5:.6)})},1.1,true);
+})();

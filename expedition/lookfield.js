@@ -79,9 +79,9 @@ L.field=(g,z,v,k,t,o)=>{if(!L.on||!BL()||!BL().field())return false;if(L.okTex&&
  u.uLo.value=H3.ql>1?1:0;u.uT.value=t;if(L.sunFit)L.sunFit(v);rig(v.px,v.py);flash();plant(v);
  const E=o.crop?[H3.at(0,o.crop[1]*32),H3.at(o.crop[0]*32,v.GH)]:[H3.at(0,0),H3.at(v.GW,v.GH)];F_.fE.value.set(E[0][0],E[0][1],E[1][0],E[1][1]);
  const keep=[ground.material,ground.scale.clone(),ground.position.clone()],r=a*1.5/U*1.3;ground.material=gm;ground.scale.set(r*2,r*2,1);ground.position.set(c[0],0,c[1]);
- const vis=scene.children.map(o=>o.visible);for(const o of scene.children)if(!o.isLight)o.visible=false;ground.visible=blades.visible=rocksG.visible=sun.visible=true;
+ const vis=scene.children.map(o=>o.visible);for(const o of scene.children)if(!o.isLight)o.visible=false;ground.visible=blades.visible=rocksG.visible=sun.visible=true;if(window.FLIFE)FLIFE.plant(v);
  const kg=k*H3.q*(L.gq?L.gq():1),w=Math.max(16,Math.round(v.w*kg)),h=Math.max(16,Math.round(v.h*kg));fit(w,h);look.yaw=H3.yaw||0;look(v.w/U,v.h/U,c[0],c[1]);look.yaw=0;R.render(scene,cam);g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(cv,0,H3._.H()-h,w,h,0,0,g.canvas.width,g.canvas.height);g.restore();
- scene.children.forEach((o,i)=>{o.visible=vis[i]});ground.visible=blades.visible=rocksG.visible=false;ground.material=keep[0];ground.scale.copy(keep[1]);ground.position.copy(keep[2]);return true};
+ scene.children.forEach((o,i)=>{o.visible=vis[i]});ground.visible=blades.visible=rocksG.visible=false;if(window.FLIFE)FLIFE.hide();ground.material=keep[0];ground.scale.copy(keep[1]);ground.position.copy(keep[2]);return true};
 // 어미 두꺼비의 못: 솟는 물과 연잎을 새 칠의 밝기로 누른다. 켜고 끄면 index.html의 lkM이 옛것과 바꾼다
 {const d=H3._.defs['fd:pond'],PW=new TH.ShaderMaterial({uniforms:Object.assign({},u),vertexShader:`varying vec3 vW,vN,vC;varying vec2 vO;void main(){mat4 mm=modelMatrix;vC=color;vO=position.xz;vN=normalize(mat3(mm)*normal);vec4 w=mm*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:`precision highp float;
 `+LIGHT+`varying vec3 vW,vN,vC;varying vec2 vO;void main(){vec2 p=vW.xz;vec3 n=normalize(vN),v=normalize(vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]));float r=length(vO),q=texture2D(ta,p*.055+vec2(uT*.012,-uT*.009)).b,q2_=texture2D(tb,p*.11-vec2(uT*.02,uT*.013)).g,w1=sin(r*26.-uT*2.1+q*7.),w2=sin(dot(p,vec2(1.3,2.1))+uT*.9+q2_*6.);

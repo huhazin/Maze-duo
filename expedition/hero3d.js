@@ -411,8 +411,8 @@ H3.frame = (g, v, k, ents) => { SL.length = 0;
 H3.solo = (g, name, s, x, y, h) => {
   for (const q of trails) q.visible = false;
   for (const q in pool) for (const m of pool[q]) m.root.visible = false; if (still) still.visible = false; for (const c of chunks.values()) c.visible = false;
-  const m = take(name, 0), n = Math.min(1000, Math.ceil(h)); m.root.visible = true; m.root.position.set(0, 0, 0); m.root.scale.set(1, 1, 1); m.root.rotation.x = m.root.rotation.z = 0; if (m.look && m.look !== '|') { m.look = null; for (const o of m.skin.body) o.material = charMat; for (const o of m.skin.line) o.material = lines['']; } posed(m, defs[name], s);
-  fit(n, n); look(VIEW, VIEW, 0, 0, MID); R.render(scene, cam); g.drawImage(cv, 0, H - n, n, n, x - h / 2, y - h * (0.5 + MID * Math.cos(TILT) / VIEW), h, h);
+  const m = take(name, 0), n = Math.min(1000, Math.ceil(h)); m.root.visible = true; m.root.position.set(0, 0, 0); m.root.scale.set(1, 1, 1); m.root.rotation.x = m.root.rotation.z = 0; if (m.look && m.look !== '|') { m.look = null; for (const o of m.skin.body) o.material = charMat; for (const o of m.skin.line) o.material = lines['']; } posed(m, defs[name], s); const PL = s && s.lkp && H3.soloLook && H3.soloLook(); if (PL) { m.look = 'pt'; for (const q of trails) q.visible = false; for (const o of m.skin.body) o.material = PL.m; for (const o of m.skin.line) o.material = PL.l; }
+  fit(n, n); look(VIEW, VIEW, 0, 0, MID); R.render(scene, cam); { const e = 2, r = h / n, X0 = x - h / 2, Y0 = y - h * (0.5 + MID * Math.cos(TILT) / VIEW); g.drawImage(cv, e, H - n + e, n - 2 * e, n - 2 * e, X0 + e * r, Y0 + e * r, h - 2 * e * r, h - 2 * e * r); } // 가장자리에 앞 그림의 줄이 묻지 않게
 };
 H3.def('hero', buildHero, poseHero, 1, true, m => [[m.axe, [0, 0.55, 0], [0, 1.5, 0]]]); H3.def('maren', buildMaren, poseMaren, 0.94, true);
 H3.kit = { bake, charMat, TH, PI, add, G, S, mat, ball, dome, cyl, cone, torus, lathe, limb, horn, cape, eyes, lerp, ease, part, strike, leap, HITP, heroAtk, poseHero, buildHero, ramp };
